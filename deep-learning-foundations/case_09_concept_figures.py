@@ -318,7 +318,7 @@ def plot_negsample():
     pitch = 11.5
     top = n * pitch
 
-    fig, ax = new_diagram((7.6, 4.4), (0, 100), (-8, top + 14))
+    fig, ax = new_diagram((7.6, 4.4), (0, 108), (-8, top + 14))
     patches, inner = [], []
 
     def bx_(center_, text, **kw):
@@ -327,23 +327,33 @@ def plot_negsample():
         inner.append(t)
         return p, t
 
+    def edge_arrow(start, end, color):
+        # 箭头两端正好落在框边上（box 外圈有 pad = 0.8，annotate 默认两端各缩 2pt）
+        ax.annotate("", xy=end, xytext=start,
+                    arrowprops={"arrowstyle": "->", "color": color, "lw": 1.2,
+                                "shrinkA": 0, "shrinkB": 0})
+
+    pad = 0.8
     mid = top / 2
     bx_((16, mid), f"中心词\n{center}", width=24, height=9.5,
         fontsize=12.5, fc="#eef3fa")
-    bx_((60, top), f"正样本：{pos}\n$\sigma$ = {after[pos]:.2f}",
-        width=27, height=9.5, fontsize=12.5, fc="#ffffff", ec=GREEN)
-    arrow(ax, (24.5, mid + 1.6), (46.5, top - 0.4), color=GREEN)
+    src = (16 + 12 + pad, mid)               # 中心词框的右边沿
+    tgt_x, tgt_w, tgt_h = 96, 19, 14
+    tgt_left = tgt_x - tgt_w / 2 - pad       # 目标框的左边沿
+    rows = [(pos, top, 27, 9.5, GREEN)]
     for i, w in enumerate(negs):
-        y = top - pitch * (i + 1) - 1.0
-        bx_((60, y), f"负样本 {i + 1}：{w}  $\sigma$ = {after[w]:.2f}",
-            width=29, height=8.5, fontsize=12.5, fc="#ffffff", ec=VERMILION)
-        ax.plot([24.5, 45.5], [mid - 1.2, y + 0.6],
-                color=VERMILION, lw=1.1, zorder=1, alpha=0.6)
-    bx_((89, mid), "目标：\n正样本推上去\n负样本压下来", width=21,
-        height=14, fontsize=12.5)
-    arrow(ax, (74.5, top), (78, mid + 3), color=GREEN)
-    arrow(ax, (74.5, 0), (78, mid - 3), color=VERMILION)
-    ax.text(50, top + 10.5, "随机初始化 + 15 步 SGD 之后的 $\sigma$ 分数",
+        rows.append((w, top - pitch * (i + 1) - 1.0, 29, 8.5, VERMILION))
+    ends = [mid + 5 - 2 * k for k in range(len(rows))]   # 目标框左边上分开落点
+    for k, (w, y, wd, ht, col) in enumerate(rows):
+        label = (f"正样本：{w}\n$\\sigma$ = {after[w]:.2f}" if k == 0 else
+                 f"负样本 {k}：{w}  $\\sigma$ = {after[w]:.2f}")
+        bx_((60, y), label, width=wd, height=ht, fontsize=12.5,
+            fc="#ffffff", ec=col)
+        edge_arrow(src, (60 - wd / 2 - pad, y), col)
+        edge_arrow((60 + wd / 2 + pad, y), (tgt_left, ends[k]), col)
+    bx_((tgt_x, mid), "目标：\n正样本推上去\n负样本压下来", width=tgt_w,
+        height=tgt_h, fontsize=12.5)
+    ax.text(53, top + 10.5, "随机初始化 + 15 步 SGD 之后的 $\sigma$ 分数",
             ha="center", va="center", fontsize=14, color="#444444")
 
     check_layout(fig, ax, patches, inner)

@@ -76,30 +76,30 @@ def f3():
     fig, ax = plt.subplots(figsize=(7.6, 4.0))
     ax.set_xlim(0, 7.6); ax.set_ylim(0, 4.0); ax.axis("off")
     ax.set_title("Stage 1 / 2：param group 拍平，再按 DP rank 切段")
-    x0, ybar, cell_w, gap = 0.62, 2.78, 0.47, 0.055
+    x0, ybar, cell_w, gap = 0.18, 2.78, 0.425, 0.03
     colors = [C["blue"] + "55", C["orange"] + "66", C["green"] + "66", "#dddddd"]
-    labels = ["A0", "A1", "A2", "A3", "A4", "B0", "B1", "B2", "B3", "C0", "C1", "pad"]
-    groups = [0] * 5 + [1] * 4 + [2] * 2 + [3]
-    text(ax, 3.8, 3.66, "例：A 有 5 个元素，B 有 4 个，C 有 2 个；总数 11，补 1 个 pad 到 12",
+    labels = ["A0", "A1", "A2", "A3", "A4", "B0", "B1", "B2", "B3", "C0", "C1", "C2", "C3", "C4", "pad", "pad"]
+    groups = [0] * 5 + [1] * 4 + [2] * 5 + [3] * 2
+    text(ax, 3.8, 3.66, "例：A 有 5 个元素，B 有 4 个，C 有 5 个；总数 14，补 2 个 pad 到 16",
          ha="center", va="center", fontsize=11, color="#111111")
     for i, (label, group) in enumerate(zip(labels, groups)):
         box(ax, x0 + i * (cell_w + gap), ybar, cell_w, 0.43, label,
             fc=colors[group], ec="#555555", fs=11)
-    text(ax, x0 + 1.30, 3.31, "A (5)", ha="center", fontsize=11, color="#111111")
-    text(ax, x0 + 3.74, 3.31, "B (4)", ha="center", fontsize=11, color="#111111")
-    text(ax, x0 + 5.57, 3.31, "C + pad", ha="center", fontsize=11, color="#111111")
+    text(ax, x0 + 1.12, 3.31, "A (5)", ha="center", fontsize=11, color="#111111")
+    text(ax, x0 + 3.17, 3.31, "B (4)", ha="center", fontsize=11, color="#111111")
+    text(ax, x0 + 5.22, 3.31, "C (5)", ha="center", fontsize=11, color="#111111")
 
     rank_w = 1.56
     rank_gap = 0.28
     rank_x = [0.30 + i * (rank_w + rank_gap) for i in range(4)]
     for rank, x in enumerate(rank_x):
-        text(ax, x + rank_w / 2, 2.36, f"rank {rank}：元素 {rank * 3}–{rank * 3 + 2}",
+        text(ax, x + rank_w / 2, 2.36, f"rank {rank}：元素 {rank * 4}–{rank * 4 + 3}",
              row="rank-labels", ha="center", va="center", fontsize=11, color="#111111")
         ax.annotate("", xy=(x + rank_w / 2, 1.75), xytext=(x + rank_w / 2, 2.13),
                     arrowprops=dict(arrowstyle="->", color="#555555", lw=1.0))
         p = box(ax, x, 1.02, rank_w, 0.74, "", fc="#f5f8fc", ec="#444444")
         box_title(ax, x + rank_w / 2, 1.58, "fp32 主参数副本", in_box=p)
-        text(ax, x + rank_w / 2, 1.24, "3 个元素", in_box=p, ha="center", va="center", fontsize=11)
+        text(ax, x + rank_w / 2, 1.24, "4 个元素", in_box=p, ha="center", va="center", fontsize=11)
     text(ax, 3.8, 0.48, "每个 rank 更新自己的 fp32 段；更新后转回低精度参数分区",
          ha="center", va="center", fontsize=11, color="#111111")
     save(fig, "deepspeed-f3-flat-partition")

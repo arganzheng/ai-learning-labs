@@ -23,8 +23,8 @@ def main():
     X, y = olivetti_faces()
     n, d = X.shape
     print(f"数据：{n} 张 64×64 = {d} 维的人脸，{len(np.unique(y))} 个人每人 10 张（不同表情、眼镜、光照）")
-    Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)   # 每人 7 张训、3 张测
-    print(f"划分：每人 7 张训练（{len(Xtr)}）、3 张测试（{len(Xte)}）")
+    Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)   # 分层：每人 7 或 8 张训，其余测
+    print(f"划分：{len(Xtr)} 张训练、{len(Xte)} 张测试，按人分层（每人 7 或 8 张训练，其余测试）")
 
     # 1. PCA：平均脸 + 特征脸
     pca = PCA(n_components=150, whiten=False, random_state=0).fit(Xtr)

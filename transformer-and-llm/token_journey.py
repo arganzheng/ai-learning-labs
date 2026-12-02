@@ -2,8 +2,8 @@
 
 一个自带 KV cache 的极小 GPT（结构与 nanoGPT 一致），做六件事：
   1. 训练侧前向：打印每一站的形状（B=2, T=5, d=8, V=16）
-  2. 一次前向算 T 个 loss：teacher forcing，逐位置 loss
-  3. 反向：哪些参数拿到梯度、为反向保存了多少激活
+  2. 一次前向算 T 个 loss：teacher forcing，逐位置 loss；位置 0 的 16 个概率
+  3. 反向：哪些参数拿到梯度（wpe 没查到的行梯度为 0）、为反向保存了多少激活
   4. 优化器走一步：同一 batch 的 loss 下降
   5. 推理侧：prefill → decode；有 / 无 KV cache 的输出逐 token 一致
   6. 计时：T=512、d=64、4 层，无 cache 每步重算 vs 有 cache 只算一个 token
@@ -118,6 +118,11 @@ for t in range(T):
     print(f"  位置 {t}: 看到 {x[0, :t+1].tolist()} → 预测第 {t+1} 个 token，正确答案 {y[0, t].item():2d}，"
           f"模型给它的概率 {F.softmax(logits[0, t], -1)[y[0, t]].item():.3f}，loss {per_pos[t].item():.3f}")
 print(f"T 个 loss 的平均 = {per_pos.mean().item():.4f}（就是上面的 loss；两句话一起平均）")
+p0 = F.softmax(logits[0, 0], -1)                    # 位置 0 的 16 个 logits 过 softmax，得到 16 个概率
+print("位置 0 的 16 个概率（下标 = token 编号）:")
+print("  " + "  ".join(f"{i}:{p0[i].item():.3f}" for i in range(8)))
+print("  " + "  ".join(f"{i}:{p0[i].item():.3f}" for i in range(8, V)))
+print(f"  和 = {p0.sum().item():.3f}；均匀乱猜是 1/16 = {1 / V:.4f}；正确答案 3 的概率 {p0[3].item():.4f}，loss = -ln({p0[3].item():.4f}) = {-math.log(p0[3].item()):.3f}")
 
 # ---------------------------------------------------------------------------
 # 3. 反向：谁拿到梯度、为反向保存了什么
@@ -127,6 +132,9 @@ loss.backward()
 n_params = sum(p.numel() for p in model.parameters())
 for name, p in list(model.named_parameters())[:6]:
     print(f"  {name:28s} 参数 {str(tuple(p.shape)):12s} 梯度范数 {p.grad.norm().item():.4f}")
+print(f"  wpe.weight.grad 各行的范数（T = {T}，前向只查了第 0～{T - 1} 行）:")
+gn = model.wpe.weight.grad.norm(dim=1).tolist()      # 一行 = 一个位置的向量
+for r0 in (0, 4): print("    " + "  ".join(f"第 {i} 行 {gn[i]:.4f}" for i in range(r0, r0 + 4)))
 print(f"  ……共 {sum(1 for _ in model.parameters())} 个参数张量、{n_params:,} 个数，每个都有 .grad")
 print(f"  为了算这些梯度，前向时每层要存下：LayerNorm 的输入、Q/K/V、attention 权重 [B,h,T,T]、FFN 的 4d 维中间量……")
 print(f"  这就是「激活值」显存：与 B × T 成正比，训练长上下文时它比参数本身还大（第十篇算账）")

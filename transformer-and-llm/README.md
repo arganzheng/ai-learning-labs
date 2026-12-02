@@ -31,6 +31,7 @@
 | `tools/gen_attention_by_hand_svg.py` | 同上 | 六步手算图 | 无 |
 | `position_two_methods.py` | 同上 | 两种给位置的方法用「猫追狗」/「狗追猫」算一遍：加位置向量 vs 转角度（RoPE），并画配图 | NumPy（配图需 matplotlib） |
 | `token_journey.py` | [02 一个 token 的旅程](https://arganzheng.life/transformer-token-journey-training-and-inference.html) | 带 KV cache 的极小 GPT：训练侧形状、逐位置 loss、梯度、一步更新；prefill / decode；有无 cache 一致性与计时 | PyTorch |
+| `token_journey_train_length.py` | 同上 | 训练的 T 小于上下文长度上限时，超出的位置逐位置的 loss：可训练位置表 / 固定正弦位置 / 训练取满三个模型对照 | PyTorch |
 | `tools/gen_token_journey_svg.py` | 同上 | 训练一步图、prefill / decode 图 | 无 |
 | `nanogpt_model.py` | [03 nanoGPT model.py 逐行](https://arganzheng.life/nanogpt-model-py-line-by-line.html) | 原样 vendored 的 nanoGPT `model.py`（MIT） | PyTorch |
 | `nanogpt_walkthrough.py` | 同上 | 极小配置的参数表与前向形状、GPT-2 small 参数量、与 HF GPT-2 对拍、`generate` 三种设置（`--no-hf` 跳过需要 transformers 的部分） | PyTorch, transformers |

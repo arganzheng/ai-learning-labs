@@ -4,7 +4,7 @@
   1. 训练侧前向：打印每一站的形状（B=2, T=5, d=8, V=16）
   2. 一次前向算 T 个 loss：teacher forcing，逐位置 loss；位置 0 的 16 个概率
   3. 反向：哪些参数拿到梯度（wpe 没查到的行梯度为 0）、为反向保存了多少激活
-  4. 优化器走一步：同一 batch 的 loss 下降
+  4. 优化器走一步：同一 batch 的 loss 下降；连续更新时正确答案的概率怎么变
   5. 推理侧：prefill → decode；有 / 无 KV cache 的输出逐 token 一致
   6. 计时：T=512、d=64、4 层，无 cache 每步重算 vs 有 cache 只算一个 token
 
@@ -118,6 +118,12 @@ for t in range(T):
     print(f"  位置 {t}: 看到 {x[0, :t+1].tolist()} → 预测第 {t+1} 个 token，正确答案 {y[0, t].item():2d}，"
           f"模型给它的概率 {F.softmax(logits[0, t], -1)[y[0, t]].item():.3f}，loss {per_pos[t].item():.3f}")
 print(f"T 个 loss 的平均 = {per_pos.mean().item():.4f}（就是上面的 loss；两句话一起平均）")
+z0 = logits[0, 0]                                   # 位置 0 的 16 个 logits（分数）
+print("位置 0 的 16 个 logits（下标 = token 编号）:")
+print("  " + "  ".join(f"{i}:{z0[i].item():+.3f}" for i in range(8)))
+print("  " + "  ".join(f"{i}:{z0[i].item():+.3f}" for i in range(8, V)))
+print(f"  softmax：token 3 的 e^z = {z0[3].exp().item():.3f}，16 个 e^z 的和 = {z0.exp().sum().item():.3f}，"
+      f"概率 = {z0[3].exp().item():.3f} / {z0.exp().sum().item():.3f} = {(z0[3].exp() / z0.exp().sum()).item():.4f}")
 p0 = F.softmax(logits[0, 0], -1)                    # 位置 0 的 16 个 logits 过 softmax，得到 16 个概率
 print("位置 0 的 16 个概率（下标 = token 编号）:")
 print("  " + "  ".join(f"{i}:{p0[i].item():.3f}" for i in range(8)))
@@ -143,10 +149,25 @@ print(f"  这就是「激活值」显存：与 B × T 成正比，训练长上�
 # 4. 优化器走一步
 # ---------------------------------------------------------------------------
 section("4. AdamW 走一步：同一个 batch 的 loss 下降")
+import copy
+twin = copy.deepcopy(model)                           # 另拷一份，在同一个 batch 上多走几步，看正确答案的概率怎么变（不影响后面的推理）
 opt = torch.optim.AdamW(model.parameters(), lr=1e-2)
 before = loss.item(); opt.step(); opt.zero_grad(set_to_none=True)
 _, after = model(x, y)
 print(f"  更新前 {before:.4f} → 更新后 {after.item():.4f}（同一 batch；真实训练每步换一个新 batch）")
+print("  同一个 batch 连续更新：位置 0（看到 [5]，正确答案 3）的 logit、概率和 loss")
+opt2 = torch.optim.AdamW(twin.parameters(), lr=1e-2); twin.zero_grad(set_to_none=True)
+for step in range(101):
+    lg, ls = twin(x, y)
+    if step in (0, 1, 2, 5, 10, 20, 50, 100):
+        pr = F.softmax(lg[0, 0], -1)
+        print(f"    更新 {step:3d} 步：token 3 的 logit {lg[0, 0, 3].item():+.3f}  概率 {pr[3].item():.3f}  "
+              f"位置 0 的 loss {-math.log(pr[3].item()):.3f}  batch 的 loss {ls.item():.4f}")
+    if step == 100: p100 = pr
+    opt2.zero_grad(set_to_none=True); ls.backward(); opt2.step()
+print("  更新 100 步之后位置 0 的 16 个概率:")
+print("    " + "  ".join(f"{i}:{p100[i].item():.3f}" for i in range(8)))
+print("    " + "  ".join(f"{i}:{p100[i].item():.3f}" for i in range(8, V)))
 
 # ---------------------------------------------------------------------------
 # 5. 推理侧：prefill → decode，有 / 无 KV cache 一致

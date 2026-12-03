@@ -4,11 +4,15 @@
   1. 训练侧前向：打印每一站的形状（B=2, T=5, d=8, V=16）
   2. 一次前向算 T 个 loss：teacher forcing，逐位置 loss；位置 0 的 16 个概率
   3. 反向：哪些参数拿到梯度（wpe 没查到的行梯度为 0）、为反向保存了多少激活
-  4. 优化器走一步：同一 batch 的 loss 下降；连续更新时正确答案的概率怎么变
+  4. 优化器走一步：一个参数的 g、m、v、改动与手算对拍；不清零时 .grad 累加；
+     同一 batch 的 loss 下降；连续更新时正确答案的概率怎么变
+  4b. 采样：同一组 logits 上的贪心、温度、top-k
   5. 推理侧：prefill → decode；有 / 无 KV cache 的输出逐 token 一致
+  5b. 序列长到上下文上限后裁掉最左边的 token：位置全变，旧 K、V 作废
   6. 计时：T=512、d=64、4 层，无 cache 每步重算 vs 有 cache 只算一个 token
+  6b. 生成长度 → 加速比；一次前向 1 个 token 与 384 个 token 的耗时
 
-运行：python token_journey.py    依赖：torch（CPU）
+运行：python token_journey.py    依赖：torch（CPU）；6b 在老笔记本 CPU 上约 2 分钟
 """
 import math, time
 import torch
@@ -152,7 +156,38 @@ section("4. AdamW 走一步：同一个 batch 的 loss 下降")
 import copy
 twin = copy.deepcopy(model)                           # 另拷一份，在同一个 batch 上多走几步，看正确答案的概率怎么变（不影响后面的推理）
 opt = torch.optim.AdamW(model.parameters(), lr=1e-2)
-before = loss.item(); opt.step(); opt.zero_grad(set_to_none=True)
+before = loss.item()
+W = model.wte.weight                                  # 看 wte.weight 第 3 行（token 3 的向量）的前 4 个数
+w_old, g = W[3, :4].detach().clone(), W.grad[3, :4].clone()
+lnw = model.blocks[0].ln_1.weight                     # 再看一个梯度很小的参数
+lnw_old, lng = lnw[0].item(), lnw.grad[0].item()
+opt.step()
+st = opt.state[W]                                     # 优化器为 wte.weight 保存的状态
+m, v = st["exp_avg"][3, :4], st["exp_avg_sq"][3, :4]
+lr, b1, b2, eps, wd = 1e-2, 0.9, 0.999, 1e-8, 0.01    # AdamW 的默认 betas、eps、weight_decay
+fmt = lambda t, f: "  ".join(format(a, f) for a in t.tolist())
+print("  wte.weight[3, 0:4]（token 3 的向量的前 4 个数）在这一步里：")
+print(f"    更新前的参数 w            {fmt(w_old, '+.5f')}")
+print(f"    梯度 g = .grad            {fmt(g, '+.5f')}")
+print(f"    m = exp_avg    = 0.1 g    {fmt(m, '+.6f')}")
+print(f"    v = exp_avg_sq = 0.001 g² {fmt(v, '.3e')}")
+mh, vh = m / (1 - b1), v / (1 - b2)                   # 第 1 步的偏差修正：除以 1 - β^1
+print(f"    修正后 m̂ = m / 0.1        {fmt(mh, '+.5f')}")
+print(f"    修正后 √v̂ = √(v / 0.001)  {fmt(vh.sqrt(), '.5f')}")
+print(f"    Adam 的一步 lr·m̂/(√v̂+eps) {fmt(lr * mh / (vh.sqrt() + eps), '+.5f')}")
+print(f"    权重衰减 lr·wd·w          {fmt(lr * wd * w_old, '+.7f')}")
+print(f"    手算的新参数              {fmt(w_old - lr * wd * w_old - lr * mh / (vh.sqrt() + eps), '+.5f')}")
+print(f"    优化器写回的新参数        {fmt(W[3, :4].detach(), '+.5f')}")
+print(f"  梯度很小的参数 blocks.0.ln_1.weight[0]：梯度 {lng:+.6f}，参数 {lnw_old:.5f} → {lnw[0].item():.5f}，"
+      f"变化 {lnw[0].item() - lnw_old:+.5f}")
+g1 = W.grad[3, :4].clone()                            # 不清零就再反向一次：梯度是累加的
+_, l2 = twin(x, y); twin.zero_grad(set_to_none=True); l2.backward(); ga = twin.wte.weight.grad[3, :4].clone()
+_, l2 = twin(x, y); l2.backward(); gb = twin.wte.weight.grad[3, :4].clone()
+print("  不调 zero_grad，同一个 batch 再反向一次（参数没变）：")
+print(f"    第 1 次反向之后的 .grad   {fmt(ga, '+.5f')}")
+print(f"    第 2 次反向之后的 .grad   {fmt(gb, '+.5f')}   是第 1 次的 {(gb / ga).mean().item():.1f} 倍")
+twin.zero_grad(set_to_none=True)
+opt.zero_grad(set_to_none=True)
 _, after = model(x, y)
 print(f"  更新前 {before:.4f} → 更新后 {after.item():.4f}（同一 batch；真实训练每步换一个新 batch）")
 print("  同一个 batch 连续更新：位置 0（看到 [5]，正确答案 3）的 logit、概率和 loss")
@@ -164,10 +199,27 @@ for step in range(101):
         print(f"    更新 {step:3d} 步：token 3 的 logit {lg[0, 0, 3].item():+.3f}  概率 {pr[3].item():.3f}  "
               f"位置 0 的 loss {-math.log(pr[3].item()):.3f}  batch 的 loss {ls.item():.4f}")
     if step == 100: p100 = pr
+    if step == 20: z20 = lg[0, 0].detach().clone()   # 留着给第 5 节的采样用
     opt2.zero_grad(set_to_none=True); ls.backward(); opt2.step()
 print("  更新 100 步之后位置 0 的 16 个概率:")
 print("    " + "  ".join(f"{i}:{p100[i].item():.3f}" for i in range(8)))
 print("    " + "  ".join(f"{i}:{p100[i].item():.3f}" for i in range(8, V)))
+
+section("4b. 从分布里抽一个 token：贪心、温度、top-k（用更新 20 步之后位置 0 的 16 个 logits）")
+def show(tag, p): print(f"  {tag}\n    " + "  ".join(f"{i}:{p[i].item():.3f}" for i in range(8)) + "\n    " + "  ".join(f"{i}:{p[i].item():.3f}" for i in range(8, V)))
+p_t1 = F.softmax(z20, -1); show("温度 1（原样 softmax）的 16 个概率:", p_t1)
+print(f"  贪心：取概率最大的，token {p_t1.argmax().item()}，每次都一样")
+gen = torch.Generator().manual_seed(0)
+draw = lambda p: torch.multinomial(p, 10, replacement=True, generator=gen).tolist()
+print(f"  温度 1，按概率抽 10 次:   {draw(p_t1)}")
+p_t05 = F.softmax(z20 / 0.5, -1); show("温度 0.5（logits 先除以 0.5）的 16 个概率:", p_t05)
+print(f"  温度 0.5，按概率抽 10 次: {draw(p_t05)}")
+p_t2 = F.softmax(z20 / 2.0, -1)
+print(f"  温度 2：最大的概率从 {p_t1.max().item():.3f} 降到 {p_t2.max().item():.3f}，抽 10 次: {draw(p_t2)}")
+topv, topi = z20.topk(3); zk = torch.full_like(z20, float("-inf")); zk[topi] = topv; p_k = F.softmax(zk, -1)
+print("  top-k = 3：只留分数最高的 3 个 token，其余概率变成 0，留下的重新归一:")
+print("    " + "、".join(f"token {i}（{p_t1[i].item():.3f} → {p_k[i].item():.3f}）" for i in topi.tolist()))
+print(f"  top-k = 3，按概率抽 10 次: {draw(p_k)}")
 
 # ---------------------------------------------------------------------------
 # 5. 推理侧：prefill → decode，有 / 无 KV cache 一致
@@ -194,6 +246,23 @@ with torch.no_grad():
         nxt = logits[:, -1].argmax(-1, keepdim=True)
 print(f"  无 cache 生成: {seq_a[0].tolist()}\n  有 cache 生成: {seq_b[0].tolist()}\n  两者一致: {torch.equal(seq_a, seq_b)}")
 
+section("5b. 序列长到上下文上限 8 之后：裁掉最左边的 token，旧的 K、V 不能再用")
+def layer_k(seq):                                     # 无 cache 前向一遍，取出每层的 K：[层][B, h, T, d_h]
+    cs = [{"k": None, "v": None} for _ in range(L)]; model(seq, caches=cs); return [c["k"][0] for c in cs]
+with torch.no_grad():
+    full = torch.tensor([[3, 7, 1, 14, 0, 0, 0, 0]])  # 上面生成的 8 个 token，已到上限
+    try: model(torch.cat([full, torch.tensor([[0]])], 1))
+    except Exception as e: print(f"  直接送进 9 个 token：{type(e).__name__}（wpe 只有 8 行，位置 8 查不到）")
+    nxt = model(full)[0][:, -1].argmax(-1, keepdim=True)
+    seq9 = torch.cat([full, nxt], 1); cond = seq9[:, -CTX:]          # nanoGPT 的做法：idx[:, -block_size:]
+    print(f"  第 9 个 token 是 {nxt.item()}；裁掉最左边 1 个之后送进模型的是 {cond[0].tolist()}")
+    print("  留下的 7 个旧 token，位置编号各减 1：" + "  ".join(f"{t}:{i + 1}→{i}" for i, t in enumerate(cond[0, :-1].tolist())))
+    k_old, k_new = layer_k(full), layer_k(cond)       # 同一批 token：裁之前在位置 1～7，裁之后在位置 0～6
+    for li in range(L):
+        diff = (k_old[li][:, 1:, :] - k_new[li][:, :-1, :]).abs()
+        print(f"  第 {li} 层：这 7 个 token 裁之前与裁之后的 K，最大相差 {diff.max().item():.4f}（K 的数值范围 ±{k_old[li].abs().max().item():.4f}）")
+    print(f"  所以 cache 里的 K、V 全部作废：这一步要把 {CTX} 个 token 重新前向一遍，之后每生成一个 token 都是如此")
+
 # ---------------------------------------------------------------------------
 # 6. 计时：为什么 KV cache 让 decode 从 O(T²) 变成 O(T)
 # ---------------------------------------------------------------------------
@@ -215,3 +284,30 @@ print(f"  无 cache（每步重算整段，长度 256→512）: {t_full:.2f} s")
 print(f"  有 cache（每步只算 1 个 token）       : {t_cache:.2f} s   快 {t_full / t_cache:.1f} 倍")
 print(f"  代价：cache 里存着 4 层 × K、V × 512 token × 64 维 × 4 B = {kv_bytes / 1024:.0f} KiB；"
       f"Llama-3-8B 每个 token 的 KV 是 128 KiB（第六篇）")
+
+section("6b. 生成长度 → 加速比（同一个模型，prompt 256 个 token）")
+def gen_time(n_new, use_cache):
+    with torch.no_grad():
+        t0 = time.perf_counter()
+        if not use_cache:
+            seq = prompt.clone()
+            for _ in range(n_new):
+                lg, _ = big(seq); seq = torch.cat([seq, lg[:, -1].argmax(-1, keepdim=True)], 1)
+        else:
+            cs = [{"k": None, "v": None} for _ in range(4)]
+            lg, _ = big(prompt, caches=cs); nx = lg[:, -1].argmax(-1, keepdim=True); n = prompt.size(1)
+            for _ in range(n_new):
+                lg, _ = big(nx, caches=cs, pos_offset=n); n += 1; nx = lg[:, -1].argmax(-1, keepdim=True)
+        return time.perf_counter() - t0
+print("  生成个数  无 cache 算的位置数  有 cache 算的位置数  位置数之比   无 cache    有 cache   实测加速比")
+for n_new in (16, 64, 256, 768):
+    pos_full = sum(256 + k for k in range(n_new)); pos_cache = 256 + n_new
+    tf = min(gen_time(n_new, False) for _ in range(3)); tc = min(gen_time(n_new, True) for _ in range(3))
+    print(f"  {n_new:6d}  {pos_full:14,d}  {pos_cache:16,d}  {pos_full / pos_cache:9.1f}   {tf:7.3f} s  {tc:7.3f} s  {tf / tc:8.1f}")
+with torch.no_grad():
+    def once(T_, reps=200):
+        xx = torch.randint(0, 256, (1, T_)); t0 = time.perf_counter()
+        for _ in range(reps): big(xx)
+        return (time.perf_counter() - t0) / reps * 1e3
+    t1, t384 = once(1), once(384)
+print(f"  一次前向的耗时：1 个 token {t1:.3f} ms，384 个 token {t384:.3f} ms，位置数差 384 倍，耗时只差 {t384 / t1:.1f} 倍")

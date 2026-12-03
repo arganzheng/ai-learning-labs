@@ -9,7 +9,7 @@
   4b. 采样：同一组 logits 上的贪心、温度、top-k
   5. 推理侧：prefill → decode；有 / 无 KV cache 的输出逐 token 一致
   5b. 序列长到上下文上限后裁掉最左边的 token：位置全变，旧 K、V 作废
-  6. 计时：T=512、d=64、4 层，无 cache 每步重算 vs 有 cache 只算一个 token
+  6. 计时：d=64、4 层，prompt 256 + 生成 256，无 cache 每步重算 vs 有 cache 只算一个 token
   6b. 生成长度 → 加速比；一次前向 1 个 token 与 384 个 token 的耗时
 
 运行：python token_journey.py    依赖：torch（CPU）；6b 在老笔记本 CPU 上约 2 分钟
@@ -266,7 +266,7 @@ with torch.no_grad():
 # ---------------------------------------------------------------------------
 # 6. 计时：为什么 KV cache 让 decode 从 O(T²) 变成 O(T)
 # ---------------------------------------------------------------------------
-section("6. 计时：T=512、d=64、4 层 4 头，生成 256 个 token（CPU）")
+section("6. 计时：d=64、4 层 4 头，prompt 256 个 token、生成 256 个（CPU）")
 big = TinyGPT(vocab=256, d=64, n_layer=4, n_head=4, block_size=1024).eval()
 prompt = torch.randint(0, 256, (1, 256))
 with torch.no_grad():

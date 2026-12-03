@@ -123,7 +123,7 @@ svg(920, 480, ''.join(b), 'transformer-02-two-dynamic-lines.svg')
 # 形状取自 token_journey.py 第 1 段的实际输出（expected/token_journey.txt）
 st = [('输入 idx', (2, 5), None, '#ddd', '每个 token 一个整数编号'),
       ('wte 查表', (2, 5, 8), 8, BLUE, '每个 token 一个 8 维向量'),
-      ('+ wpe 查表', (5, 8), 8, BLUE, '5 个位置各一个向量，广播加到每句上'),
+      ('+ wpe 查表', (5, 8), 8, BLUE, '5 个位置各一个向量，广播加到每段上'),
       ('block0.attn.c_attn', (2, 5, 24), 24, PUR, 'Q、K、V 一次算出（3d）再切开'),
       ('block0.attn 输出', (2, 5, 8), 8, PUR, '加回残差流'),
       ('block0.mlp.c_fc', (2, 5, 32), 32, ORG, 'FFN 放大到 4d'),

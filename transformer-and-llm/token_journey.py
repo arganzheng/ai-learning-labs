@@ -269,24 +269,7 @@ with torch.no_grad():
 section("6. 计时：d=64、4 层 4 头，prompt 256 个 token、生成 256 个（CPU）")
 big = TinyGPT(vocab=256, d=64, n_layer=4, n_head=4, block_size=1024).eval()
 prompt = torch.randint(0, 256, (1, 256))
-with torch.no_grad():
-    t0 = time.perf_counter(); seq = prompt.clone()
-    for _ in range(256):
-        lg, _ = big(seq); seq = torch.cat([seq, lg[:, -1].argmax(-1, keepdim=True)], 1)
-    t_full = time.perf_counter() - t0
-    t0 = time.perf_counter(); caches = [{"k": None, "v": None} for _ in range(4)]
-    lg, _ = big(prompt, caches=caches); nxt = lg[:, -1].argmax(-1, keepdim=True); n = prompt.size(1)
-    for _ in range(256):
-        lg, _ = big(nxt, caches=caches, pos_offset=n); n += 1; nxt = lg[:, -1].argmax(-1, keepdim=True)
-    t_cache = time.perf_counter() - t0
-kv_bytes = 4 * 2 * 512 * 64 * 4   # 4 层 × (K+V) × 512 token × d=64 × fp32 4 B
-print(f"  无 cache（每步重算整段，长度 256→512）: {t_full:.2f} s")
-print(f"  有 cache（每步只算 1 个 token）       : {t_cache:.2f} s   快 {t_full / t_cache:.1f} 倍")
-print(f"  代价：cache 里存着 4 层 × K、V × 512 token × 64 维 × 4 B = {kv_bytes / 1024:.0f} KiB；"
-      f"Llama-3-8B 每个 token 的 KV 是 128 KiB（第六篇）")
-
-section("6b. 生成长度 → 加速比（同一个模型，prompt 256 个 token）")
-def gen_time(n_new, use_cache):
+def gen_time(n_new, use_cache, per_step=None):
     with torch.no_grad():
         t0 = time.perf_counter()
         if not use_cache:
@@ -297,17 +280,51 @@ def gen_time(n_new, use_cache):
             cs = [{"k": None, "v": None} for _ in range(4)]
             lg, _ = big(prompt, caches=cs); nx = lg[:, -1].argmax(-1, keepdim=True); n = prompt.size(1)
             for _ in range(n_new):
+                t1 = time.perf_counter()
                 lg, _ = big(nx, caches=cs, pos_offset=n); n += 1; nx = lg[:, -1].argmax(-1, keepdim=True)
+                if per_step is not None: per_step.append(time.perf_counter() - t1)
         return time.perf_counter() - t0
+gen_time(64, False); gen_time(256, True)                               # 预热
+t_full = min(gen_time(256, False) for _ in range(5)); t_cache = min(gen_time(256, True) for _ in range(5))   # 各取 5 次里最快的一次
+kv_bytes = 4 * 2 * 512 * 64 * 4   # 4 层 × (K+V) × 512 token × d=64 × fp32 4 B
+print(f"  无 cache（每步重算整段，长度 256→512）: {t_full:.2f} s")
+print(f"  有 cache（每步只算 1 个 token）       : {t_cache:.2f} s   快 {t_full / t_cache:.1f} 倍")
+print(f"  代价：cache 里存着 4 层 × K、V × 512 token × 64 维 × 4 B = {kv_bytes / 1024:.0f} KiB；"
+      f"Llama-3-8B 每个 token 的 KV 是 128 KiB（第六篇）")
+
+section("6b. 生成长度 → 加速比（同一个模型，prompt 256 个 token）")
 print("  生成个数  无 cache 算的位置数  有 cache 算的位置数  位置数之比   无 cache    有 cache   实测加速比")
 for n_new in (16, 64, 256, 768):
     pos_full = sum(256 + k for k in range(n_new)); pos_cache = 256 + n_new
-    tf = min(gen_time(n_new, False) for _ in range(3)); tc = min(gen_time(n_new, True) for _ in range(3))
+    if n_new == 256: tf, tc = t_full, t_cache                         # 第 6 段量过的那一组，不再重量
+    else: tf = min(gen_time(n_new, False) for _ in range(5)); tc = min(gen_time(n_new, True) for _ in range(5))
     print(f"  {n_new:6d}  {pos_full:14,d}  {pos_cache:16,d}  {pos_full / pos_cache:9.1f}   {tf:7.3f} s  {tc:7.3f} s  {tf / tc:8.1f}")
 with torch.no_grad():
     def once(T_, reps=200):
-        xx = torch.randint(0, 256, (1, T_)); t0 = time.perf_counter()
-        for _ in range(reps): big(xx)
-        return (time.perf_counter() - t0) / reps * 1e3
+        xx = torch.randint(0, 256, (1, T_)); best = float("inf")
+        for _ in range(3):                                            # 取 3 轮里最快的一轮
+            t0 = time.perf_counter()
+            for _ in range(reps): big(xx)
+            best = min(best, (time.perf_counter() - t0) / reps * 1e3)
+        return best
     t1, t384 = once(1), once(384)
 print(f"  一次前向的耗时：1 个 token {t1:.3f} ms，384 个 token {t384:.3f} ms，位置数差 384 倍，耗时只差 {t384 / t1:.1f} 倍")
+
+section("6c. 有 cache 时每一步 decode 的耗时：cache 越长越慢多少，慢在哪")
+runs = []
+for _ in range(5):
+    ps = []; gen_time(768, True, ps); runs.append(ps)
+best = [min(r[i] for r in runs) for i in range(768)]                  # 每一步取 5 次里最快的一次
+for a in (0, 256, 704):
+    print(f"  cache 里已有 {256 + a:4d}~{256 + a + 64:4d} 个 token：每步 {sum(best[a:a + 64]) / 64 * 1e3:.3f} ms")
+with torch.no_grad():
+    print("  其中把新 token 的 K、V 接到 cache 上（4 层合计）：")
+    for S in (256, 1024):
+        k = torch.randn(1, 4, S, 16); nk = torch.randn(1, 4, 1, 16); buf = torch.empty(1, 4, 1025, 16)
+        t0 = time.perf_counter()
+        for _ in range(2000): torch.cat([k, nk], 2); torch.cat([k, nk], 2)
+        t_cat = (time.perf_counter() - t0) / 2000 * 4 * 1e3
+        t0 = time.perf_counter()
+        for _ in range(2000): buf[:, :, S:S + 1] = nk; buf[:, :, S:S + 1] = nk
+        t_pre = (time.perf_counter() - t0) / 2000 * 4 * 1e3
+        print(f"    cache 里已有 {S:4d} 个 token：torch.cat（复制整份 cache）{t_cat:.3f} ms；写进预先分配好的张量 {t_pre:.3f} ms")

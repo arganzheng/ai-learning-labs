@@ -1,5 +1,5 @@
-"""rl_ledger.py -- 第一版（RL 后训练基础设施 01）：一步 RL 的三本账。
-https://arganzheng.life/rl-step-anatomy-rollout-reward-train.html
+"""rl_ledger.py -- 第一版（RL 后训练基础设施 02）：一步 RL 的三本账。
+https://arganzheng.life/rl-step-ledger-flops-bytes-seconds.html
 
 一步 GRPO / PPO 里生成、打分、训练三段各做多少 FLOP、占多少显存、
 在给定 MFU 假设下花多少秒，以及整步的 GPU 利用率上限。纯标准库。

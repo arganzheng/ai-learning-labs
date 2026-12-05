@@ -1,4 +1,4 @@
-"""rl_ledger.py -- 第一版（RL 后训练基础设施 02）：一步 RL 的三本账。
+"""rl_ledger.py -- 第一版（RL 后训练基础设施 04）：一步 RL 的三本账。
 https://arganzheng.life/rl-step-ledger-flops-bytes-seconds.html
 
 一步 GRPO / PPO 里生成、打分、训练三段各做多少 FLOP、占多少显存、

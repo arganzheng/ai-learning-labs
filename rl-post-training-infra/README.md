@@ -1,6 +1,6 @@
 # RL 后训练基础设施：rollout 与训练如何共享一组 GPU — 配套代码
 
-博客系列：[《RL 后训练基础设施：rollout 与训练如何共享一组 GPU》](https://arganzheng.life/rl-post-training-infrastructure.html)（八篇，Infra 地图 09）。贯穿脚本 `rl_ledger.py` 是"RL 一步账本"：第一篇建立三段（生成 / 打分 / 训练）的 FLOPs、显存与时间账，后面各篇给它加系统形态、切换、同步、异步等维度。
+博客系列：[《RL 后训练基础设施：rollout 与训练如何共享一组 GPU》](https://arganzheng.life/rl-post-training-infrastructure.html)（十一篇，Infra 地图 11）。贯穿脚本 `rl_ledger.py` 是"RL 一步账本"：第一篇建立三段（生成 / 打分 / 训练）的 FLOPs、显存与时间账，后面各篇给它加系统形态、切换、同步、异步等维度。
 
 | 文件 | 文章 | 内容 | 依赖 |
 |---|---|---|---|

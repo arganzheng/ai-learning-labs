@@ -10,22 +10,22 @@
 | [`cpp-for-ai-infra/`](cpp-for-ai-infra/) | C++ 在 AI-Infra：从对象模型到算子扩展 | Infra L1 | C++17 编译器 + make |
 | [`transformer-and-llm/`](transformer-and-llm/) | Transformer 与 LLM：结构、实现与演进（14 篇）+ 预训练：从 tokenizer 到训练配方（5 篇：`pretrain_e2e/` 端到端流水线、`llm_cost_09`–`_12` 及配套实验） | Infra L2 · 算法 L4（成本表两张地图共享；预训练只在算法地图） | 纯 Python；部分实验 NumPy / PyTorch；tokenizer 对比需 tiktoken + tokenizers |
 | [`algorithm-tooling/`](algorithm-tooling/) | 算法工程师的工具箱：从一个想法到一次能跑的实验 | 算法 L1 | numpy、torch（CPU）、pandas、matplotlib；04 需 transformers / peft / trl + 下载 Qwen2.5-0.5B |
-| [`gpu-kernel-engineering/`](gpu-kernel-engineering/) | GPU Kernel 工程（11：Ascend C Add 对照） | Infra L3（05） | NumPy 账本可用 CPU；编译/CPU 调试需 CANN，性能需昇腾 NPU |
+| [`gpu-kernel-engineering/`](gpu-kernel-engineering/) | GPU Kernel 工程（12：Ascend C Add 对照） | Infra L2（06） | NumPy 账本可用 CPU；编译/CPU 调试需 CANN，性能需昇腾 NPU |
 | [`classical-ml/`](classical-ml/) | LLM 时代的经典机器学习：只讲它在哪里重现（10 篇） | 算法 L2 | numpy、scikit-learn、scipy、matplotlib；07 / 08 / 09 的句向量需 transformers + 本地缓存的 Qwen2.5-0.5B |
 | [`multimodal/`](multimodal/) | 多模态：从视觉编码器到扩散模型（9 篇正文各一个 toy） | 算法 L7 | numpy、scikit-learn、matplotlib、torch（CPU）；不下载模型 |
-| [`large-scale-training/`](large-scale-training/) | 大规模训练工程：从并行策略到容错恢复（02 并行篇：4 个 CPU 进程真跑 ZeRO / TP / CP / PP / EP） | Infra L4（07） | torch（CPU，gloo 后端） |
+| [`large-scale-training/`](large-scale-training/) | 大规模训练工程：从并行策略到容错恢复（02 并行篇：4 个 CPU 进程真跑 ZeRO / TP / CP / PP / EP） | Infra L4（09） | torch（CPU，gloo 后端） |
 | [`math-for-ai/`](math-for-ai/) | 算法工程师的数学：从矩阵形状到策略梯度（05 / 07 / 08 的例子与图） | 算法 L0 | numpy、torch（CPU）、matplotlib；两段需 transformers + 本地缓存的 gpt2 / Qwen2.5-0.5B tokenizer |
 | [`deep-learning-foundations/`](deep-learning-foundations/) | 深度学习基础：从反向传播到残差 | 算法 L3 | NumPy；05 / 06 需 PyTorch（CPU） |
 | [`post-training/`](post-training/) | 后训练：从 SFT 到可验证奖励 | 算法 L5 | PyTorch + transformers / trl / peft；MPS 或 CUDA |
-| [`rl-post-training-infra/`](rl-post-training-infra/) | RL 后训练基础设施：rollout 与训练如何共享一组 GPU | Infra L4（09） | 纯 Python（账本）；后续实验需 verl + 8 卡 |
-| [`diffusion-inference-infra/`](diffusion-inference-infra/) | 扩散模型推理基础设施：从一次去噪到一个生成服务 | Infra L4（10） | 纯 Python（账本） |
+| [`rl-post-training-infra/`](rl-post-training-infra/) | RL 后训练基础设施：rollout 与训练如何共享一组 GPU | Infra L4（11） | 纯 Python（账本）；后续实验需 verl + 8 卡 |
+| [`diffusion-inference-infra/`](diffusion-inference-infra/) | 多模态与生成模型的推理基础设施：从一张图的编码到一段视频的生成 | Infra L4（12） | 纯 Python（账本） |
 | [`coding-interview/`](coding-interview/) | 面试手撕代码：从 LeetCode 中等题到 Transformer 组件（19 篇） | 独立系列，不属于三张地图 | `python/` 标准库；`java/` JDK 21；`ai/` numpy + torch（CPU）；`infra/` C++17 + make |
 
-尚未收录代码的系列（PyTorch 深度实践、通信与互联、vLLM、AI 平台工程、开源贡献、应用地图）会在有可运行示例时按同样方式加目录。
+尚未收录代码的系列（PyTorch 深度实践、ML 编译器、通信与互联、vLLM、多模态与生成模型训练、算子工程、AI 平台工程、开源贡献、应用地图）会在有可运行示例时按同样方式加目录。
 
 ## 需要什么硬件
 
-**绝大部分不需要 GPU。** 上表里除 `post-training/`（Mac 的 MPS 或一张消费级显卡；模型是 Qwen2.5-0.5B）和 `rl-post-training-infra/` 的 verl 实验（8 卡，仓里只有账本）之外，所有脚本在笔记本 CPU 上跑完，每个目录的 `make test` 几分钟。博客里的"千卡""H100"是在算账，不是运行要求；文章中标注"本地实测"的数字，就是在 CPU 或一张卡上测出来的。建议在 IDE 里打断点、单步看每一步张量的形状与数值——反向传播、两层网络、小型 Transformer、LoRA 都是可以逐行跟的规模。真正需要 NVIDIA 卡的是博客 Infra 地图的 05 GPU Kernel 与 06 通信系列，它们暂无本仓目录。
+**绝大部分不需要 GPU。** 上表里除 `post-training/`（Mac 的 MPS 或一张消费级显卡；模型是 Qwen2.5-0.5B）和 `rl-post-training-infra/` 的 verl 实验（8 卡，仓里只有账本）之外，所有脚本在笔记本 CPU 上跑完，每个目录的 `make test` 几分钟。博客里的"千卡""H100"是在算账，不是运行要求；文章中标注"本地实测"的数字，就是在 CPU 或一张卡上测出来的。建议在 IDE 里打断点、单步看每一步张量的形状与数值——反向传播、两层网络、小型 Transformer、LoRA 都是可以逐行跟的规模。真正需要 NVIDIA 卡的是博客 Infra 地图的 06 GPU Kernel 与 08 通信系列，它们的 CUDA / NCCL 实验暂未收录。
 
 ## 使用
 

@@ -1,6 +1,6 @@
 # 大规模训练工程：从并行策略到容错恢复 — 配套实验
 
-博客系列：[总纲](https://arganzheng.life/large-scale-training-from-parallelism-to-fault-tolerance.html)（Infra 地图 07）。
+博客系列：[总纲](https://arganzheng.life/large-scale-training-from-parallelism-to-fault-tolerance.html)（Infra 地图 09）。
 
 | 脚本 | 文章 | 子实验 | 运行时间 |
 |---|---|---|---|

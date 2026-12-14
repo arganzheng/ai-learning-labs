@@ -93,7 +93,7 @@ def exp_lstm():
         loss = F.cross_entropy(logits.reshape(-1, V), y.reshape(-1))
         opt.zero_grad(set_to_none=True); loss.backward(); nn.utils.clip_grad_norm_(model.parameters(), 1.0); opt.step(); sched.step()
     print(f"  {steps} 步 {time.time() - t0:.0f}s")
-    print(f"  对照 nanoGPT 同预算（Transformer 系列第四篇）：step 0 4.17 → step 2000 val 1.66（train 1.50）。"
+    print(f"  对照 nanoGPT 同预算（Transformer 系列第四篇）：step 0 4.17 → step 1750 val 1.66（train 1.50，最后一次评估）。"
           f"LSTM：{hist[0][2]:.2f} → {hist[-1][2]:.2f}（train {hist[-1][1]:.2f}）。")
     print("  解读：同一份数据、相近的参数量、同样多的步数，字符级 LSTM 与 4 层小 Transformer 落在同一量级（1.71 vs 1.66）——1 MB 的莎士比亚上看不出 Transformer 的优势；"
           "LSTM 甚至快得多（27 s vs 7 分钟），因为 nanoGPT 的小 batch 在 MPS 上是 kernel 启动瓶颈，不是算力瓶颈。"
@@ -108,7 +108,7 @@ def exp_lstm():
     ax.plot(st, [h[1] for h in hist], "o-", ms=3, c=C["blue"], label="LSTM train")
     ax.plot(st, [h[2] for h in hist], "s-", ms=3, c=C["red"], label="LSTM val")
     ng = [(0, 4.1676, 4.1649), (250, 2.8491, 2.8662), (500, 2.3961, 2.4026), (750, 2.1386, 2.1655), (1000, 1.8985, 1.9509),
-          (1250, 1.6965, 1.8532), (1500, 1.5555, 1.7179), (1750, 1.4989, 1.6616), (2000, 1.4977, 1.6599)]
+          (1250, 1.6965, 1.8532), (1500, 1.5555, 1.7179), (1750, 1.4989, 1.6616)]
     ax.plot([r[0] for r in ng], [r[2] for r in ng], "^--", ms=3, c=C["gray"], label="nanoGPT 4 层 val（Transformer 04）")
     ax.axhline(np.log(V), ls=":", c=C["gray"], lw=0.8); ax.text(1300, np.log(V) - 0.25, f"ln {V} = {np.log(V):.2f}（65 个字符乱猜）", fontsize=10.5, color=C["gray"])
     ax.set_xlabel("步（batch 12×64 字符）"); ax.set_ylabel("loss（每字符）"); ax.legend(fontsize=10.5); ax.set_title("同一份莎士比亚、同一预算：LSTM vs 小 Transformer")

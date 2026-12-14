@@ -11,7 +11,7 @@
   step 1750  train loss 1.5906, val loss 1.7226
   step 2000  train loss 1.5800, val loss 1.7102
   2000 步 27s
-  对照 nanoGPT 同预算（Transformer 系列第四篇）：step 0 4.17 → step 2000 val 1.66（train 1.50）。LSTM：4.17 → 1.71（train 1.58）。
+  对照 nanoGPT 同预算（Transformer 系列第四篇）：step 0 4.17 → step 1750 val 1.66（train 1.50，最后一次评估）。LSTM：4.17 → 1.71（train 1.58）。
   解读：同一份数据、同样多的参数、同样多的步数，字符级 LSTM 与 4 层小 Transformer 落在同一量级——1 MB 的莎士比亚上看不出 Transformer 的优势。差别在两处：（一）LSTM 每步只能看一个字符、状态是 256 个数，上下文再长也只能靠这 256 个数记；Transformer 直接看 64 个字符；（二）时间：LSTM 的 64 步是顺序的，Transformer 的 64 个位置是并行的一次矩阵乘——第七章的两个致命缺点，在这个规模上还不致命，规模上去就是。
 
   生成 400 字符（temperature 0.8）：

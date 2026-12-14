@@ -1,4 +1,4 @@
-# Vendored from https://github.com/karpathy/nanoGPT/blob/master/model.py (MIT License, Andrej Karpathy).
+# Vendored from https://github.com/karpathy/nanoGPT/blob/93a43d9a5c22450bbf06e78da2cb6eeef084b717/model.py (MIT License, Andrej Karpathy).
 # Unmodified copy for the blog series《Transformer 与 LLM》03/04; run nanogpt_walkthrough.py to exercise it.
 """
 Full definition of a GPT Language Model, all of it in this single file.

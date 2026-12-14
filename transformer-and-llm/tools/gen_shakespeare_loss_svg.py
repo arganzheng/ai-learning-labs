@@ -3,7 +3,7 @@ import re, sys, math
 EXP = "/Users/argan/Code/ai-learning-labs/transformer-and-llm/expected/"
 OUT = sys.argv[1] if len(sys.argv) > 1 else "/Users/argan/Code/arganzheng.github.com/img/in-post/transformer-04-shakespeare-loss-by-depth.svg"
 FONT = "font-family=\"-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif\""
-runs = [("L2", "2 层（0.40M）", '#c98a00'), ("base", "4 层（0.80M）", '#1f6fb2'), ("L8", "8 层（1.59M）", '#c0392b')]
+runs = [("L2", "2 层（0.40M）", '#c98a00'), ("base", "4 层（0.80M）", '#1f6fb2'), ("L8", "8 层（1.58M）", '#c0392b')]
 data = {}
 for key, _, _ in runs:
     pts = []

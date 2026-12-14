@@ -140,18 +140,15 @@ def f3():
     cell(12.5, 3.4, 2.86, "optimizer.step\n本 rank 的 1/2 段", C["purple"] + "22", h=0.54)
     # 通信流：reduce-scatter 的盒子和前向+反向盒子的末尾在时间轴上重叠
     cell(8.0, 4.0, 1.38, "reduce-scatter\ngrad_data\n（与末尾反向重叠）", C["orange"] + "33", h=0.96)
-    cell(12.3, 3.5, 1.38, "all-gather\nparam_data\n（发出，不等）", C["green"] + "33", h=0.96)
-    cell(0.55, 3.9, 1.38, "all-gather\n（上一 step 发出）\n前向 pre-hook 里等", C["green"] + "33", h=0.96)
+    cell(0.55, 4.6, 1.38, "all-gather param_data\n第一个 pre-hook 当场发出\n其余 bucket 逐个接力", C["green"] + "33", h=0.96)
     # 常驻
     cell(0.15, 15.7, 0.42, "bf16 参数（完整）· fp32 梯度 buffer（完整）\nfp32 主参数 + m + v（1/2）——整个训练期不释放",
          "#ffffff", h=0.72)
-    # 三条带标签的关系：等待（上指）、触发（下指）、发起（下指）。箭头居中对准下方通信盒
-    ax.annotate("", xy=(2.5, 2.86), xytext=(2.5, 2.34), arrowprops=dict(arrowstyle="->", color="#666666", lw=1.0))
-    text(ax, 2.65, 2.60, "前向 pre-hook 等它完成", ha="left", va="center", fontsize=ARROW_LABEL_SIZE, color="#111111", in_box=compute_lane)
+    # 两条带标签的关系：等待（上指）、触发（下指）。箭头居中对准下方通信盒
+    ax.annotate("", xy=(2.85, 2.86), xytext=(2.85, 2.34), arrowprops=dict(arrowstyle="->", color="#666666", lw=1.0))
+    text(ax, 3.0, 2.60, "前向 pre-hook 等它完成", ha="left", va="center", fontsize=ARROW_LABEL_SIZE, color="#111111", in_box=compute_lane)
     ax.annotate("", xy=(11.0, 2.34), xytext=(11.0, 2.86), arrowprops=dict(arrowstyle="->", color="#666666", lw=1.0))
     text(ax, 10.85, 2.60, "末个 micro-batch 反向触发", ha="right", va="center", fontsize=ARROW_LABEL_SIZE, color="#111111", in_box=compute_lane)
-    ax.annotate("", xy=(14.05, 2.34), xytext=(14.05, 2.86), arrowprops=dict(arrowstyle="->", color="#666666", lw=1.0))
-    text(ax, 14.2, 2.60, "step 发起", ha="left", va="center", fontsize=ARROW_LABEL_SIZE, color="#111111", in_box=compute_lane)
     ax.set_title("一个 DP rank 的一个 step：两次 DP 通信都与计算重叠（ZeRO-1 的 2N）")
     save(fig, "megatron-f3-step-swimlane")
 

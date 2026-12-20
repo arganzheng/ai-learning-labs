@@ -7,8 +7,9 @@
       同目录的 rmsnorm_backward.py（用它的 report）。
 版本要求：PyTorch >= 2.4。低于 2.4 时脚本打印一句提示后退出（退出码 1），不抛调用栈。
       x86_64 macOS 上能装的最后一个版本是 2.2.2，所以在 Intel Mac 上跑不了；
-      文章里没有贴这个脚本的输出，其余脚本的输出来自 2.2.2。
+      文章里这个脚本的输出来自 Linux、PyTorch 2.14.0（CPU），其余脚本的输出来自 2.2.2。
 运行：python rmsnorm_custom_op.py
+      python rmsnorm_custom_op.py --compile   只跑 torch.compile 的验证（需要 C++ 编译器）
 
 对应文章：《算子开发（07）：带反向的算子》第五、八章。
 """
@@ -95,5 +96,34 @@ def main():
     report("(c) custom_op 版", rms_norm(xf, wf, eps))
 
 
+def compile_check():
+    """custom_op 进 torch.compile：前向、反向和 eager 比，数图中断。"""
+    eps = 1e-5
+    torch.manual_seed(0)
+    x0, w0, g0 = torch.randn(8, 16), torch.randn(16), torch.randn(8, 16)
+
+    xe, we = x0.clone().requires_grad_(True), w0.clone().requires_grad_(True)
+    ye = rms_norm(xe, we, eps)
+    ye.backward(g0)
+
+    compiled = torch.compile(rms_norm, fullgraph=True)
+    xc, wc = x0.clone().requires_grad_(True), w0.clone().requires_grad_(True)
+    yc = compiled(xc, wc, eps)
+    yc.backward(g0)
+
+    exp = torch._dynamo.explain(rms_norm)(
+        x0.clone().requires_grad_(True), w0.clone().requires_grad_(True), eps
+    )
+    print(f"graph_count       : {exp.graph_count}")
+    print(f"graph_break_count : {exp.graph_break_count}")
+    print(f"graph_ops         : {[[str(n.target) for n in g.graph.nodes if n.op == 'call_function'] for g in exp.graphs]}")
+    print(f"y      max diff   : {(yc - ye).abs().max().item():.3e}")
+    print(f"x.grad max diff   : {(xc.grad - xe.grad).abs().max().item():.3e}")
+    print(f"w.grad max diff   : {(wc.grad - we.grad).abs().max().item():.3e}")
+
+
 if __name__ == "__main__":
-    main()
+    if "--compile" in sys.argv:
+        compile_check()
+    else:
+        main()

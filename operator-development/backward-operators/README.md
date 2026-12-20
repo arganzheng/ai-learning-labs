@@ -8,7 +8,7 @@
 |---|---|---|---|
 | `autograd_graph.py` | `silu(y1) * y2` 建出的图、节点保存的张量 | 在 2.2.2 上跑过 | 第三章第 1 节的输出块 |
 | `rmsnorm_backward.py` | RMSNorm 的原语版与 `torch.autograd.Function` 版；手算核对、有限差分、`gradcheck`、保存的张量 | 在 2.2.2 上跑过 | 前 10 行对第五章第 4 节，其余对第五章第 5 节 |
-| `rmsnorm_custom_op.py` | RMSNorm 的 `torch.library.custom_op` + `register_autograd` 版；`gradcheck`、`opcheck` | **2.4 及以上** | 文章没有贴输出（见下） |
+| `rmsnorm_custom_op.py` | RMSNorm 的 `torch.library.custom_op` + `register_autograd` 版；`gradcheck`、`opcheck` | **2.4 及以上** | 第五章第 4、5 节和第八章第 3 节的输出块（PyTorch 2.14.0 CPU） |
 | `inplace_after_save.py` | 保存之后原地修改，反向时报错 | 在 2.2.2 上跑过 | 第六章第 1 节的输出块 |
 | `recompute_rng.py` | 带 dropout 的一段在 `torch.utils.checkpoint` 下恢复 / 不恢复 RNG 状态 | 在 2.2.2 上跑过 | 第七章第 5 节的输出块 |
 
@@ -23,5 +23,5 @@ python recompute_rng.py
 ```
 
 - 文章里的输出都来自 PyTorch 2.2.2（CPU，x86_64 macOS 上能装的最后一个版本）。随机输入都固定了种子，重跑输出不变。
-- `rmsnorm_custom_op.py` 用到的 `torch.library.custom_op` 从 2.4 起才有。低于 2.4 时脚本打印一句提示后退出（退出码 1），不抛调用栈；它没有在 2.2.2 的机器上跑过，文章里也没有它的输出。
+- `rmsnorm_custom_op.py` 用到的 `torch.library.custom_op` 从 2.4 起才有。低于 2.4 时脚本打印一句提示后退出（退出码 1），不抛调用栈；文章里它的输出来自 Linux、PyTorch 2.14.0（CPU）；`--compile` 只跑 `torch.compile` 的验证，需要 C++ 编译器。
 - `inplace_after_save.py` 的报错文本随版本略有不同：2.2.2 写 `output 0 of AddBackward0`，v2.14.0 的源码会写成 `output 0 of Add`，提示里多了 `check_nan=False`。

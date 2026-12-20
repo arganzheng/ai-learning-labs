@@ -1,6 +1,6 @@
 # backward-operators
 
-《算子开发（11）：带反向的算子》的练习代码。只依赖 torch 和标准库，CPU 上就能跑。
+《算子开发（11）：带反向的算子》的练习代码。除 `triton_rmsnorm_fwd_bwd.py` 外只依赖 torch 和标准库，CPU 上就能跑。
 
 对应文章：[《算子开发（11）：带反向的算子》](https://arganzheng.life/operators-with-backward.html)。
 
@@ -9,6 +9,7 @@
 | `autograd_graph.py` | `silu(y1) * y2` 建出的图、节点保存的张量 | 在 2.2.2 上跑过 | 第三章第 1 节的输出块 |
 | `rmsnorm_backward.py` | RMSNorm 的原语版与 `torch.autograd.Function` 版；手算核对、有限差分、`gradcheck`、保存的张量 | 在 2.2.2 上跑过 | 前 10 行对第五章第 4 节，其余对第五章第 5 节 |
 | `rmsnorm_custom_op.py` | RMSNorm 的 `torch.library.custom_op` + `register_autograd` 版；`gradcheck`、`opcheck` | **2.4 及以上** | 第五章第 4、5 节和第八章第 3 节的输出块（PyTorch 2.14.0 CPU） |
+| `triton_rmsnorm_fwd_bwd.py` | RMSNorm 的前向、反向各一个 Triton kernel（`dw` 两步归约，另带 `tl.atomic_add` 对照），用 `custom_op` + `register_autograd` 接成算子；与原语版对拍、`gradcheck`、`opcheck` | **2.4 及以上**，另需 `triton>=3.8`；有 NVIDIA GPU，或用 `TRITON_INTERPRET=1` 在 CPU 上跑 | 第五章第 6 节（输出待补） |
 | `inplace_after_save.py` | 保存之后原地修改，反向时报错 | 在 2.2.2 上跑过 | 第六章第 1 节的输出块 |
 | `recompute_rng.py` | 带 dropout 的一段在 `torch.utils.checkpoint` 下恢复 / 不恢复 RNG 状态 | 在 2.2.2 上跑过 | 第七章第 5 节的输出块 |
 
@@ -18,6 +19,8 @@
 python autograd_graph.py
 python rmsnorm_backward.py
 python rmsnorm_custom_op.py     # 需要 PyTorch 2.4 及以上
+python triton_rmsnorm_fwd_bwd.py                      # 有 NVIDIA GPU；需要 triton>=3.8
+TRITON_INTERPRET=1 python triton_rmsnorm_fwd_bwd.py   # 没有 GPU：解释器在 CPU 上逐个 program 执行
 python inplace_after_save.py    # 预期以 RuntimeError 结束，退出码 1
 python recompute_rng.py
 ```

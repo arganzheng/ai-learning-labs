@@ -5,7 +5,7 @@
 运行：python kv_layouts.py（几秒钟；没有随机数）
 输出：两种布局各四行：stride、一个格子的 K / V 下标、两个 head 的间距、CPU 拆法能不能用。
 
-对应文章：《算子开发（04）：attention 后端与 KV cache》第四章。
+对应文章：《算子开发（05）：attention 后端与 KV cache》第四章。
 """
 
 import torch

@@ -1,6 +1,6 @@
 """把 MoE 层拆成几段再拼起来：照 vLLM modular_kernel.py 的分法写的 CPU 小模型。
 
-对应文章《算子开发（05）：MoE 层》第四章第 10 节、第七章第 3 节。
+对应文章《算子开发（07）：MoE 层（上）》第四章第 10 节、《算子开发（08）：MoE 层（下）》第四章第 3 节。
 依赖：torch（CPU 即可，在 PyTorch 2.2.2 上运行过）+ 标准库；与 moe_min.py 放在同一目录（要 import 它）。
 运行：在本目录下 python moe_modular.py（无参数；固定了种子，重跑输出不变）
 

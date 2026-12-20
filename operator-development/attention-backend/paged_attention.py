@@ -7,7 +7,7 @@ CPU 即可，在 PyTorch 2.2.2 上跑过），不需要 GPU 和其他包。
 输出：手算例子两行，再是四步各一行的 slot_mapping、seq_lens、与对照实现的最大误差；
 误差不小于 1e-5 时断言失败。
 
-对应文章：《算子开发（04）：attention 后端与 KV cache》第二、三章。
+对应文章：《算子开发（05）：attention 后端与 KV cache》第二、三章。
 """
 
 import math

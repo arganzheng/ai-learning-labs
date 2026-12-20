@@ -8,14 +8,16 @@
 |---|---|---|
 | `w4a16_linear.py` | W4A16：4 bit 权重量化、打包进 int32、解包前向；两种打包布局的对比 | 手算例子对第二章第 2 节的表；K=256、N=64 一段对第三章第 3、4 节的输出块 |
 | `scaled_mm.py` | int8 与 FP8（E4M3）的 scaled_mm | 手算例子对第二章第 5、6 节的表；K=256、N=64 一段和「对照」一段对第三章第 5 节的两个输出块 |
+| `format_roofline.py` | Llama 3 8B 的 `qkv_proj` 在 BF16、W4A16、FP8 W8A8 三种格式、M = 8 与 M = 4096 下的 FLOPs、字节数和 H100 上的时间下界，以及交叉点 | 第五章第 4 节的输出块 |
 
 ## 运行
 
-只依赖 PyTorch（CPU 即可，在 PyTorch 2.2.2 上跑过）：
+前两个只依赖 PyTorch（CPU 即可，在 PyTorch 2.2.2 上跑过），`format_roofline.py` 只用 Python 标准库：
 
 ```bash
 python w4a16_linear.py
 python scaled_mm.py
+python format_roofline.py   # 只用标准库，不需要 PyTorch
 ```
 
 随机种子固定为 0，重跑输出不变。

@@ -1,6 +1,6 @@
 """采样：手算例子、top-k / top-p 过滤 + 抽样、Gumbel-max、每请求 seed、不存状态的噪声。
 
-对应文章《算子开发（06）：每步动态选择的算子——all-reduce 与采样》第八、九章。
+对应文章《算子开发（10）：采样算子——每步按请求选实现》第二、三章。
 依赖：torch（CPU 即可，在 PyTorch 2.2.2 上运行过）+ 标准库。
 运行：python sampling.py（无参数；固定了种子，重跑输出不变）
 
@@ -12,7 +12,7 @@ import math
 import torch
 
 
-# ---------- 第九章第 1 节：top-k / top-p 过滤 ----------
+# ---------- 第三章第 1 节：top-k / top-p 过滤 ----------
 def apply_top_k_top_p(logits, k, p):
     """logits: [B, V]；k: [B] 整数；p: [B] 浮点。"""
     logits_sort, logits_idx = logits.sort(dim=-1, descending=False)   # 升序
@@ -26,7 +26,7 @@ def apply_top_k_top_p(logits, k, p):
     return torch.empty_like(logits).scatter_(-1, logits_idx, logits_sort)
 
 
-# ---------- 第九章第 2 节：两种抽法 ----------
+# ---------- 第三章第 2 节：两种抽法 ----------
 def sample_multinomial(logits, generator=None):
     probs = logits.softmax(dim=-1)
     return torch.multinomial(probs, num_samples=1, generator=generator).view(-1)
@@ -38,7 +38,7 @@ def sample_gumbel(logits, generator=None):
     return (logits.double() + g).argmax(dim=-1)
 
 
-# ---------- 第九章第 3 节：每请求一个 generator ----------
+# ---------- 第三章第 3 节：每请求一个 generator ----------
 def sample_gumbel_per_request(logits, generators):
     """generators: {行号: torch.Generator}；没有的行用全局随机源。"""
     u = torch.rand(logits.shape, dtype=torch.float64)
@@ -54,7 +54,7 @@ def run(batch_rows, my_index):
     return [int(sample_gumbel_per_request(logits, gens)[my_index]) for _ in range(8)]
 
 
-# ---------- 第九章第 4 节：不存状态的噪声 ----------
+# ---------- 第三章第 4 节：不存状态的噪声 ----------
 def _splitmix64(z):
     mask = (1 << 64) - 1
     z = (z + 0x9E3779B97F4A7C15) & mask
@@ -86,13 +86,13 @@ def sample_gumbel_counter(logits_row, seed, pos, temperature=1.0):
 def main():
     torch.manual_seed(0)
 
-    print("== 第九章第 1 节：过滤 ==")
+    print("== 第三章第 1 节：过滤 ==")
     z = torch.tensor([[2.0, 1.0, 0.5, 0.0, -1.0, -2.0]]) / 0.5
     f = apply_top_k_top_p(z, torch.tensor([3]), torch.tensor([0.9]))
     print(f[0].tolist())
     print([round(v, 4) for v in f.softmax(-1)[0].tolist()])
 
-    print("== 第九章第 2 节：两种抽法 ==")
+    print("== 第三章第 2 节：两种抽法 ==")
     N = 200_000
     big = f.expand(N, -1)
     a = sample_multinomial(big, torch.Generator().manual_seed(0))
@@ -100,13 +100,13 @@ def main():
     print((torch.bincount(a, minlength=6) / N).tolist())
     print((torch.bincount(b, minlength=6) / N).tolist())
 
-    print("== 第九章第 3 节：每请求 seed ==")
+    print("== 第三章第 3 节：每请求 seed ==")
     row, other = z[0], torch.randn(6)
     print(run([row], 0))
     print(run([other, row], 1))
     print(run([row, other, other], 0))
 
-    print("== 第九章第 4 节：不存状态的噪声 ==")
+    print("== 第三章第 4 节：不存状态的噪声 ==")
     print([sample_gumbel_counter(z[0], seed=42, pos=p) for p in range(10)])
     print([sample_gumbel_counter(z[0], seed=42, pos=p) for p in range(10)])
     print([sample_gumbel_counter(z[0], seed=43, pos=p) for p in range(10)])
@@ -116,7 +116,7 @@ def main():
         cnt[sample_gumbel_counter(f[0], seed=s, pos=0)] += 1
     print([c / 20000 for c in cnt])
 
-    print("== 附加：第八章第 3 节的 Gumbel-max 手算 ==")
+    print("== 附加：第二章第 3 节的 Gumbel-max 手算 ==")
     for u in ([0.30, 0.95], [0.30, 0.60]):
         g = [-math.log(-math.log(v)) for v in u]
         s = [4.0 + g[0], 2.0 + g[1]]

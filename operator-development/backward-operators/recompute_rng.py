@@ -5,7 +5,7 @@
       checkpoint 的 use_reentrant=False 需要 2.0 及以上。种子固定，重跑输出不变。
 运行：python recompute_rng.py
 
-对应文章：《算子开发（07）：带反向的算子》第七章第 5 节。
+对应文章：《算子开发（11）：带反向的算子》第七章第 5 节。
 """
 
 import torch

@@ -11,7 +11,7 @@
 运行：python rmsnorm_custom_op.py
       python rmsnorm_custom_op.py --compile   只跑 torch.compile 的验证（需要 C++ 编译器）
 
-对应文章：《算子开发（07）：带反向的算子》第五、八章。
+对应文章：《算子开发（11）：带反向的算子》第五、八章。
 """
 
 import sys

@@ -1,8 +1,8 @@
 # backward-operators
 
-《算子开发（07）：带反向的算子》的练习代码。只依赖 torch 和标准库，CPU 上就能跑。
+《算子开发（11）：带反向的算子》的练习代码。只依赖 torch 和标准库，CPU 上就能跑。
 
-对应文章：[《算子开发（07）：带反向的算子》](https://arganzheng.life/operators-with-backward.html)。
+对应文章：[《算子开发（11）：带反向的算子》](https://arganzheng.life/operators-with-backward.html)。
 
 | 脚本 | 内容 | PyTorch 版本 | 预期输出在文章哪里 |
 |---|---|---|---|

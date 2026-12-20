@@ -12,6 +12,12 @@
 
 再用同一套代码跑 Mamba2：beta = 1、不做 delta 修正时它就是带逐 token 衰减的
 线性注意力，C、B、dt * x 分别当 q、k、v。
+
+后两段：
+- 块内衰减比 exp(G_i - G_j) 要先掩码再取指数：块长 64、每 token g = -2 时，
+  先取指数的写法在 fp32 下出 NaN；
+- 把块起点状态 S0 从下三角方程组里拆出去（FLA 的 u、w）：u、w 各块独立，
+  串行的只剩 U = u - w S。
 """
 
 import torch
@@ -41,20 +47,51 @@ def chunk_forward(q, k, v, g, beta, S0, delta=True):
     n = q.shape[0]
     G = torch.cumsum(g, 0)                               # log 累计衰减，gamma_i = exp(G_i)
     gam = torch.exp(G)
-    Gam = torch.exp(G[:, None] - G[None, :])             # gamma_i / gamma_j
-    lower = torch.tril(torch.ones(n, n, dtype=q.dtype), -1)
+    causal = torch.ones(n, n, dtype=torch.bool).tril()   # j <= i 为 True
+    # Gam[i, j] = gamma_i / gamma_j；j > i 处先填 -inf，取指数后为 0
+    Gam = (G[:, None] - G[None, :]).masked_fill(~causal, float("-inf")).exp()
     if delta:
         # (I + M) U = R：下三角方程组，M 是块内 token 两两之间 k 的相似度
-        M = beta[:, None] * Gam * (k @ k.T) * lower
+        M = (beta[:, None] * Gam * (k @ k.T)).tril(-1)
         R = beta[:, None] * (v - gam[:, None] * (k @ S0))
         U = torch.linalg.solve_triangular(torch.eye(n, dtype=q.dtype) + M, R,
                                           upper=False, unitriangular=True)
     else:
         U = v
-    causal = torch.tril(torch.ones(n, n, dtype=q.dtype))
-    out = gam[:, None] * (q @ S0) + ((q @ k.T) * Gam * causal) @ U   # 块间项 + 块内项
+    out = gam[:, None] * (q @ S0) + ((q @ k.T) * Gam) @ U   # 块间项 + 块内项
     S_end = gam[-1] * S0 + k.T @ (torch.exp(G[-1] - G)[:, None] * U)
     return out, S_end
+
+
+def chunk_forward_exp_first(q, k, v, g, beta, S0):
+    """反例：先对整个 n x n 取指数再乘掩码。上三角 exp 上溢成 inf，inf * 0 = NaN。"""
+    n = q.shape[0]
+    G = torch.cumsum(g, 0)
+    gam = torch.exp(G)
+    Gam = torch.exp(G[:, None] - G[None, :])             # 上三角是 exp(正数)
+    lower = torch.tril(torch.ones(n, n, dtype=q.dtype), -1)
+    M = beta[:, None] * Gam * (k @ k.T) * lower          # inf * 0 = NaN
+    R = beta[:, None] * (v - gam[:, None] * (k @ S0))
+    U = torch.linalg.solve_triangular(torch.eye(n, dtype=q.dtype) + M, R,
+                                      upper=False, unitriangular=True)
+    causal = torch.tril(torch.ones(n, n, dtype=q.dtype))
+    out = gam[:, None] * (q @ S0) + ((q @ k.T) * Gam * causal) @ U
+    S_end = gam[-1] * S0 + k.T @ (torch.exp(G[-1] - G)[:, None] * U)
+    return out, S_end
+
+
+def chunk_u_w(k, v, g, beta):
+    """与块起点状态无关的部分：u = (I+M)^-1 beta v，w = (I+M)^-1 beta gamma k。"""
+    n = k.shape[0]
+    G = torch.cumsum(g, 0)
+    causal = torch.ones(n, n, dtype=torch.bool).tril()
+    Gam = (G[:, None] - G[None, :]).masked_fill(~causal, float("-inf")).exp()
+    A = torch.eye(n, dtype=k.dtype) + (beta[:, None] * Gam * (k @ k.T)).tril(-1)
+    u = torch.linalg.solve_triangular(A, beta[:, None] * v,
+                                      upper=False, unitriangular=True)
+    w = torch.linalg.solve_triangular(A, (beta * torch.exp(G))[:, None] * k,
+                                      upper=False, unitriangular=True)
+    return u, w
 
 
 def chunked(q, k, v, g, beta, S0, C=4, delta=True):
@@ -124,3 +161,56 @@ if __name__ == "__main__":
     y_chk, _ = chunked(Cm, B, dt[:, None] * x, A * dt, torch.ones(T, dtype=torch.float64),
                        torch.zeros(N, P, dtype=torch.float64), C=4, delta=False)
     print(f"Mamba2 递推 与 按块线性注意力：输出最大差 {(y_ref - y_chk).abs().max().item():.2e}")
+
+    # 块内衰减比：块长 64、每 token g = -2（alpha = e^-2 ≈ 0.135），fp32
+    print()
+    n = 64
+    g = torch.full((n,), -2.0)
+    G = torch.cumsum(g, 0)
+    diff = G[:, None] - G[None, :]
+    print(f"块长 {n}：G_i - G_j 最大 {diff.max().item():.0f}")
+    for dt_ in (torch.float32, torch.float16):
+        limit = torch.log(torch.tensor(torch.finfo(dt_).max, dtype=torch.float32)).item()
+        print(f"  {str(dt_):14s} 的 exp 在指数超过 {limit:.2f} 时上溢")
+    print("先取指数：inf 个数", torch.isinf(torch.exp(diff)).sum().item(),
+          " 再乘掩码后 NaN 个数",
+          torch.isnan(torch.exp(diff) * torch.tril(torch.ones(n, n), -1)).sum().item())
+    causal = torch.ones(n, n, dtype=torch.bool).tril()
+    safe = diff.masked_fill(~causal, float("-inf")).exp()
+    print("先掩码：inf 个数", torch.isinf(safe).sum().item(),
+          " NaN 个数", torch.isnan(safe).sum().item())
+    q, k, v, _, beta = make_inputs(n, dk, dv, torch.float32)
+    S0 = torch.zeros(dk, dv)
+    o_rec, S_rec = recurrent(q, k, v, g, beta, S0)
+    o_bad, S_bad = chunk_forward_exp_first(q, k, v, g, beta, S0)
+    o_ok, S_ok = chunk_forward(q, k, v, g, beta, S0)
+    print(f"先取指数的 chunk_forward：{n} 行输出里 "
+          f"{torch.isnan(o_bad).any(1).sum().item()} 行含 NaN，"
+          f"末状态含 NaN {torch.isnan(S_bad).any().item()}")
+    print(f"先掩码的 chunk_forward：输出最大差 {(o_ok - o_rec).abs().max().item():.2e}"
+          f"  末状态最大差 {(S_ok - S_rec).abs().max().item():.2e}")
+    # 反向：torch.where 在前向里选掉了 inf，梯度里仍是 0 * inf = NaN
+    m = torch.tensor([True, False])
+    x1 = torch.tensor([1.0, 100.0], requires_grad=True)
+    torch.where(m, x1.exp(), torch.zeros(2)).sum().backward()
+    x2 = torch.tensor([1.0, 100.0], requires_grad=True)
+    x2.masked_fill(~m, float("-inf")).exp().sum().backward()
+    print("反向：先 exp 再 where", x1.grad.tolist(), " 先掩码再 exp", x2.grad.tolist())
+
+    # 把 S0 拆出去：第一遍各块的 u、w 互不依赖，第二遍沿块串行，只做 U = u - w S
+    print()
+    T, C = 10, 4
+    q, k, v, g, beta = make_inputs(T, dk, dv, torch.float64)
+    S0 = torch.randn(dk, dv, dtype=torch.float64)          # 非零的初始状态（续算）
+    uw = [chunk_u_w(k[s:s + C], v[s:s + C], g[s:s + C], beta[s:s + C])
+          for s in range(0, T, C)]
+    S = S0
+    for c, s in enumerate(range(0, T, C)):
+        u, w = uw[c]
+        U = u - w @ S
+        G = torch.cumsum(g[s:s + C], 0)
+        S = torch.exp(G[-1]) * S + k[s:s + C].T @ (torch.exp(G[-1] - G)[:, None] * U)
+    _, S_rec = recurrent(q, k, v, g, beta, S0)
+    _, S_chk = chunked(q, k, v, g, beta, S0, C=C)
+    print(f"u、w 两遍 与 递推：末状态最大差 {(S - S_rec).abs().max().item():.2e}"
+          f"  与 chunked：{(S - S_chk).abs().max().item():.2e}")

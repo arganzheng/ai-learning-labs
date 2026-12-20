@@ -11,12 +11,17 @@
 这里比较的是缩放的粒度，结果取决于 E4M3 真实的非均匀间距，所以用 torch.float8_e4m3fn
 做真正的转换（先饱和到 ±448，再按最近偶数舍入），矩阵乘仍是 float32 的。
 
-脚本分五段：
+脚本分八段：
   1. 手算例子：三种 scale 的求法与量化结果；
-  2. 同一组带尖峰的输入，四种 recipe 各走 4 步：输出误差与状态；
-  3. 宽动态范围的输入：每行一个量级，逐行比误差；
-  4. 两份布局：行方向与列方向分别量化，结果是否相同；
-  5. 无状态的 recipe：state_dict 与重算两遍。
+  2. 同一组带尖峰的输入，四种 recipe（current 分 scale 取不取 2 的幂两种）各走 4 步：输出误差与状态；
+  3. 第 4 步的尖峰取 40 与 40000：尖峰行、无尖峰行分开统计误差和变成 0 的元素；
+  4. 跨行的量级差：每行一个量级，逐行比误差；
+  5. 行内的通道异常值：每行第 5 列是 50000，按与异常值的距离分组比误差；
+  6. 反向的梯度：current 默认的 E5M2 与按块、MXFP8 默认的 E4M3；
+  7. 两份布局：行方向与列方向分别量化，结果是否相同；
+  8. 无状态的 recipe：state_dict 与重算两遍。
+
+矩阵乘是 float32 的 F.linear，不模拟 FP8 Tensor Core 内部的有限精度累加。
 """
 
 import copy
@@ -34,10 +39,20 @@ def cast_e4m3(t):
     return t.clamp(-FP8_MAX, FP8_MAX).to(E4M3).to(torch.float32)
 
 
+E5M2_MAX = 57344.0  # E5M2 能表示的最大值
+E5M2 = torch.float8_e5m2
+
+
+def qdq_per_tensor_e5m2(t):
+    """整个张量一个 scale，转成 E5M2：scale = 57344 / amax（不取 2 的幂），先饱和再转换。"""
+    scale = E5M2_MAX / t.abs().max()
+    return (t * scale).clamp(-E5M2_MAX, E5M2_MAX).to(E5M2).to(torch.float32) / scale
+
+
 def scale_from_amax(amax, pow2):
     """scale = 448 / amax；pow2 时向下取到 2 的整数次幂（TE 的做法：把尾数位清零）。
 
-    amax 为 0 时 scale 取 1（TE 的 compute_scale_from_amax 也是这样）。
+    amax 为 0 时 scale 取 1（TE 的 compute_scale_from_amax 也是这样）。MXFP8 另有规则，见 qdq_mxfp8。
     """
     amax = amax.to(torch.float32)
     safe = torch.where(amax > 0, amax, torch.ones_like(amax))
@@ -75,6 +90,8 @@ def qdq_mxfp8(t, block=32):
 
     TE 存的是还原用的系数 X = 2 ** ceil(log2(amax / 448))（向上取整，保证 amax / X <= 448），
     E8M0 编码 = log2(X) + 127。量化：x / X 转 E4M3；还原：乘回 X。
+    全 0 的块：TE 的 float_to_e8m0（非 Blackwell 分支）对 0 直接返回编码 0，即 X = 2 ** -127；
+    块里全是 0，除以 X 还是 0，这里照它写。
     """
     *lead, k = t.shape
     tb = t.reshape(*lead, k // block, block)
@@ -94,14 +111,17 @@ class FakeFP8LinearRecipe(nn.Module):
 
     recipe：
       "delayed"  整个张量一个 scale，取自 amax 历史（长度 4、取最大）；状态登记成 buffer；
-      "current"  整个张量一个 scale，取自这一步的 amax；
+      "current"  整个张量一个 scale，取自这一步的 amax；pow2=True 时 scale 取 2 的整数次幂
+                 （TE 里设 NVTE_FP8_CURRENT_SCALING_POWER_2_SCALES=1），默认不取；
       "block"    输入 1 x 128、权重 128 x 128，scale 取 2 的整数次幂（TE Float8BlockScaling 的默认）；
       "mxfp8"    输入、权重都沿 K 每 32 个一块，scale 是 E8M0。
+    只模拟前向（输入和权重都是 E4M3）；反向梯度的格式见 section6。
     """
 
-    def __init__(self, in_features, out_features, recipe, history_len=4):
+    def __init__(self, in_features, out_features, recipe, history_len=4, pow2=False):
         super().__init__()
         self.recipe = recipe
+        self.pow2 = pow2
         self.weight = nn.Parameter(torch.randn(out_features, in_features) * 0.05)
         if recipe == "delayed":
             self.register_buffer("scale", torch.ones(2))
@@ -111,7 +131,7 @@ class FakeFP8LinearRecipe(nn.Module):
         if self.recipe == "delayed":
             return qdq_per_tensor(x, self.scale[0])
         if self.recipe == "current":
-            return qdq_per_tensor(x, scale_from_amax(x.abs().max(), pow2=False))
+            return qdq_per_tensor(x, scale_from_amax(x.abs().max(), pow2=self.pow2))
         if self.recipe == "block":
             return qdq_1d(x, 128)[0]
         return qdq_mxfp8(x)[0]
@@ -121,7 +141,7 @@ class FakeFP8LinearRecipe(nn.Module):
         if self.recipe == "delayed":
             return qdq_per_tensor(w, self.scale[1])
         if self.recipe == "current":
-            return qdq_per_tensor(w, scale_from_amax(w.abs().max(), pow2=False))
+            return qdq_per_tensor(w, scale_from_amax(w.abs().max(), pow2=self.pow2))
         if self.recipe == "block":
             return qdq_2d(w, 128)[0]
         return qdq_mxfp8(w)[0]
@@ -148,6 +168,13 @@ class FakeFP8LinearRecipe(nn.Module):
 
 def rel_err(a, ref):
     return ((a - ref).norm() / ref.norm()).item()
+
+
+# scale 取自这一步的三种 recipe；current 分 scale 取不取 2 的幂两种，和按块、MXFP8 只差粒度
+STATELESS = (("current", "current", False),
+             ("current-pow2", "current", True),
+             ("block", "block", True),
+             ("mxfp8", "mxfp8", True))
 
 
 def section1():
@@ -177,12 +204,12 @@ def make_inputs():
 
 
 def section2():
-    print("== 2. 同一组带尖峰的输入，四种 recipe 各走 4 步 ==")
+    print("== 2. 同一组带尖峰的输入，各 recipe 走 4 步 ==")
     xs = make_inputs()
     print("各步输入的 amax：", [round(x.abs().max().item(), 3) for x in xs])
-    for recipe in ("delayed", "current", "block", "mxfp8"):
+    for name, recipe, pow2 in (("delayed", "delayed", False),) + STATELESS:
         torch.manual_seed(0)
-        layer = FakeFP8LinearRecipe(256, 256, recipe)
+        layer = FakeFP8LinearRecipe(256, 256, recipe, pow2=pow2)
         errs = []
         for x in xs:
             y = layer(x)
@@ -191,26 +218,88 @@ def section2():
             spike = layer.quantize_input(x)[0, 5].item()
             layer.end_step()
         n_state = sum(b.numel() for b in layer.buffers())
-        print(f"{recipe:8s} 输出相对误差 = {['%.4f' % e for e in errs]}"
+        print(f"{name:12s} 输出相对误差 = {['%.4f' % e for e in errs]}"
               f"  第 4 步尖峰 40.0 还原成 {spike:.3f}  跨步状态 {n_state} 个数")
 
 
 def section3():
-    print("== 3. 宽动态范围：8 行，第 i 行的量级是 10 的 -i 次方 ==")
-    torch.manual_seed(2)
-    g = torch.randn(8, 256) * torch.tensor([10.0 ** -i for i in range(8)]).unsqueeze(1)
-    cur = qdq_per_tensor(g, scale_from_amax(g.abs().max(), pow2=False))
-    blk = qdq_1d(g, 128)[0]
-    mx = qdq_mxfp8(g)[0]
-    print("行  量级     current  1x128   MXFP8   current 下变成 0 的元素")
-    for i in range(8):
-        zeros = int((cur[i] == 0).sum().item())
-        print(f"{i}   1e-{i}   {rel_err(cur[i], g[i]):7.4f}  {rel_err(blk[i], g[i]):6.4f}  "
-              f"{rel_err(mx[i], g[i]):6.4f}  {zeros:3d} / 256")
+    print("== 3. 第 4 步的尖峰取 40 与 40000：第 0 行有尖峰，第 1 至 3 行没有 ==")
+    x4 = make_inputs()[3]
+    print("尖峰     recipe        尖峰还原成  第 0 行误差  第 1-3 行误差  第 1-3 行变成 0  全局误差")
+    for spike in (40.0, 40000.0):
+        x = x4.clone()
+        x[0, 5] = spike
+        for name, recipe, pow2 in STATELESS:
+            torch.manual_seed(0)
+            layer = FakeFP8LinearRecipe(256, 256, recipe, pow2=pow2)
+            y = layer(x)
+            ref = F.linear(x, layer.weight)
+            qx = layer.quantize_input(x)
+            zeros = int((qx[1:] == 0).sum())
+            print(f"{spike:<8g} {name:12s} {qx[0, 5].item():10.1f}  {rel_err(y[0], ref[0]):10.4f}"
+                  f"  {rel_err(y[1:], ref[1:]):12.4f}  {zeros:6d} / 768  {rel_err(y, ref):8.4f}")
 
 
 def section4():
-    print("== 4. 两份布局：行方向量化与列方向量化 ==")
+    print("== 4. 跨行的量级差：8 行，第 i 行的量级是 10 的 -i 次方 ==")
+    torch.manual_seed(2)
+    g = torch.randn(8, 256) * torch.tensor([10.0 ** -i for i in range(8)]).unsqueeze(1)
+    cur = qdq_per_tensor(g, scale_from_amax(g.abs().max(), pow2=False))
+    cur2 = qdq_per_tensor(g, scale_from_amax(g.abs().max(), pow2=True))
+    blk = qdq_1d(g, 128)[0]
+    mx = qdq_mxfp8(g)[0]
+    print("行  量级    current  current-pow2  1x128   MXFP8   current 下变成 0 的元素")
+    for i in range(8):
+        zeros = int((cur[i] == 0).sum().item())
+        print(f"{i}   1e-{i}  {rel_err(cur[i], g[i]):7.4f}  {rel_err(cur2[i], g[i]):12.4f}  "
+              f"{rel_err(blk[i], g[i]):6.4f}  {rel_err(mx[i], g[i]):6.4f}  {zeros:3d} / 256")
+
+
+def section5():
+    print("== 5. 行内的通道异常值：8 行，每行第 5 列是 50000，其余 255 列标准正态 ==")
+    torch.manual_seed(4)
+    g = torch.randn(8, 256)
+    g[:, 5] = 50000.0
+    col = torch.arange(256)
+    rest = col != 5
+    groups = (rest & (col < 32),                 # 和异常值同一个 32 块
+              (col >= 32) & (col < 128),         # 和异常值同一个 128 块、不同 32 块
+              col >= 128,                        # 另一个 128 块
+              rest)                              # 其余 255 列合计
+    outs = (("current", qdq_per_tensor(g, scale_from_amax(g.abs().max(), pow2=False))),
+            ("current-pow2", qdq_per_tensor(g, scale_from_amax(g.abs().max(), pow2=True))),
+            ("1x128", qdq_1d(g, 128)[0]),
+            ("MXFP8", qdq_mxfp8(g)[0]))
+    print("              第 0-31 列  第 32-127 列  第 128-255 列  其余 255 列  其余列变成 0")
+    for name, q in outs:
+        errs = [rel_err(q[:, m], g[:, m]) for m in groups]
+        zeros = int((q[:, rest] == 0).sum())
+        print(f"{name:12s}  {errs[0]:9.4f}  {errs[1]:11.4f}  {errs[2]:12.4f}  {errs[3]:10.4f}"
+              f"  {zeros:5d} / {8 * 255}")
+
+
+def section6():
+    print("== 6. 反向的梯度：current 默认 E5M2，按块与 MXFP8 默认 E4M3 ==")
+    torch.manual_seed(5)
+    dy = torch.randn(8, 256)
+    torch.manual_seed(2)
+    wide = torch.randn(8, 256) * torch.tensor([10.0 ** -i for i in range(8)]).unsqueeze(1)
+    names = ("current E5M2", "current E4M3", "1x128 E4M3", "MXFP8 E4M3")
+    for label, g in (("标准正态 8x256", dy), ("8 行，第 i 行的量级是 10 的 -i 次方", wide)):
+        print(f"-- {label} --")
+        print("格式与粒度      整体误差  最差一行误差  变成 0 的元素")
+        qs = (qdq_per_tensor_e5m2(g),
+              qdq_per_tensor(g, scale_from_amax(g.abs().max(), pow2=False)),
+              qdq_1d(g, 128)[0],
+              qdq_mxfp8(g)[0])
+        for name, q in zip(names, qs):
+            worst = max(rel_err(q[i], g[i]) for i in range(8))
+            zeros = int((q == 0).sum())
+            print(f"{name:12s}  {rel_err(q, g):10.4f}  {worst:12.4f}  {zeros:6d} / {g.numel()}")
+
+
+def section7():
+    print("== 7. 两份布局：行方向量化与列方向量化 ==")
     torch.manual_seed(3)
     x = torch.randn(256, 256)
     x[7, 200] = 30.0
@@ -232,8 +321,8 @@ def section4():
     print(f"整个张量一个 scale：两份结果不同的元素 {int((a != b).sum())} / {x.numel()}")
 
 
-def section5():
-    print("== 5. 无状态的 recipe：state_dict 与重算 ==")
+def section8():
+    print("== 8. 无状态的 recipe：state_dict 与重算 ==")
     xs = make_inputs()
     for recipe in ("delayed", "current", "block", "mxfp8"):
         torch.manual_seed(0)
@@ -254,3 +343,6 @@ if __name__ == "__main__":
     section3()
     section4()
     section5()
+    section6()
+    section7()
+    section8()

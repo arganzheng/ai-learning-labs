@@ -138,7 +138,6 @@ def run_all(x, W, A_stk, B_stk, seq_lens, req_lora):
     )
     reset_count()
     base_out = mm(x, W)  # 基座：整批一次
-    base_mm = COUNT["mm"]
     out = {}
     for name, fn, args in [
         ("按请求循环", lora_naive, (seq_lens, req_lora)),
@@ -149,7 +148,7 @@ def run_all(x, W, A_stk, B_stk, seq_lens, req_lora):
         reset_count()
         y = fn(x, base_out, A_stk, B_stk, *args)
         out[name] = (y, COUNT["mm"], COUNT["bmm"])
-    return token_lora, base_out, base_mm, out
+    return token_lora, base_out, out
 
 
 # ---------------------------------------------------------------------------
@@ -180,7 +179,7 @@ def hand_example():
     print("槽位 1 的 s1·B（转置后、补到 rank 2）:", B_stk[1].tolist())
 
     seq_lens, req_lora = [1, 1, 1], [0, 1, -1]
-    token_lora, base_out, base_mm, out = run_all(x, W, A_stk, B_stk, seq_lens, req_lora)
+    token_lora, base_out, out = run_all(x, W, A_stk, B_stk, seq_lens, req_lora)
     ref = reference(x, W, adapters, token_lora)
     print("参考 y    :", ref.tolist())
     print("基座矩阵乘 1 次；各版本 LoRA 部分：")
@@ -209,7 +208,7 @@ def bigger_batch():
     req_lora = [0, 2, -1, 0, 0, 1, 3, 2]
     T = sum(seq_lens)
     x = torch.randn(T, IN)
-    token_lora, base_out, base_mm, out = run_all(x, W, A_stk, B_stk, seq_lens, req_lora)
+    token_lora, base_out, out = run_all(x, W, A_stk, B_stk, seq_lens, req_lora)
     ref = reference(x, W, adapters, token_lora)
     print("每个 token 的槽位:", token_lora.tolist())
     seg = torch.unique_consecutive(token_lora)

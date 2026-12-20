@@ -10,6 +10,7 @@
 | `kv_layouts.py` | 同一块缓冲区按 LBNHC、LBHNC 两种布局看成 `[B, H, N, C]` | 第四章第 1 节的输出块 |
 | `fp8_kv_cache.py` | 四个 K 值按 `k_scale` 存成 FP8 E4M3 再读回；两种读法（读入时反量化、scale 并进分数）；scale 取校准值和默认 1.0 的误差对比 | 第四章第 10 节的输出块 |
 | `prefix_and_window.py` | prefix caching 命中两块时的元数据与结果对照；滑动窗口把窗口外的块换成 0 号块后，按窗口读与不按窗口读的对照（导入 `paged_attention.py` 的函数） | 第六章第 9 节的输出块 |
+| `triton_paged_decode.py` | 最小的分页 decode attention Triton kernel：一个 program 负责（请求，query head），按 `block_table` 逐页读 K、V，online softmax 累加；支持 GQA、最后一页不满、`seq_len=0` 的补齐请求；LBNHC、LBHNC 两种布局各对拍一次 `paged_attention.py`。依赖 `triton>=3.8`，没有 GPU 时用 `TRITON_INTERPRET=1` | 第三章第 6 节 |
 
 ## 运行
 
@@ -20,6 +21,7 @@ python paged_attention.py
 python kv_layouts.py
 python fp8_kv_cache.py        # 要有 torch.float8_e4m3fn
 python prefix_and_window.py   # 要和 paged_attention.py 放在同一目录
+python triton_paged_decode.py # 要 triton>=3.8 和 NVIDIA GPU；没有 GPU：TRITON_INTERPRET=1 python triton_paged_decode.py
 ```
 
 `paged_attention.py`、`fp8_kv_cache.py`、`prefix_and_window.py` 的随机种子固定，重跑输出不变；`kv_layouts.py` 没有随机数。

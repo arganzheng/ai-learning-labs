@@ -2,7 +2,8 @@
 
 依赖：只要 PyTorch（CPU 即可，在 PyTorch 2.2.2 上跑过），不需要 GPU 和其他包。
 运行：python scaled_mm.py（几秒钟；随机种子固定为 0，重跑输出不变）
-输出：先是第二章 int8 与 FP8 的手算例子，再是第三章 K=256、N=64 那一层的两个误差。
+输出：先是第二章 int8 与 FP8 的手算例子，再是第三章 K=256、N=64 那一层的两个误差，
+      最后是同一粒度下激活有无异常值的对照。
 
 对应文章：《算子开发（03）：低比特线性层》第二、三章。
 """
@@ -103,6 +104,40 @@ def layer_example():
     print("E4M3 表项数 / 最大值  :", len(E4M3), E4M3[-1].item())
 
 
+def quant_int8_tensor(t: torch.Tensor):
+    """整个张量一个 scale 的 int8，和 quant_fp8 同一粒度。"""
+    scale = t.abs().max() / 127
+    return torch.round(t / scale).clamp(-127, 127), scale
+
+
+def outlier_example():
+    """同一粒度（整个张量一个 scale）下，激活有无异常值时 int8 与 FP8 的误差。"""
+    print("== 对照：激活有无异常值（两种格式都是整个张量一个 scale） ==")
+    torch.manual_seed(0)
+    M, K, N = 4, 256, 64
+    weight = torch.randn(N, K) * 0.05
+    x_plain = torch.randn(M, K)
+    x_outlier = x_plain.clone()
+    x_outlier[:, :2] *= 50  # 256 个通道里有 2 个比其余大 50 倍
+
+    def rel(out, ref):
+        return round(((out - ref).abs().mean() / ref.abs().mean()).item(), 4)
+
+    for name, x in [("无异常值", x_plain), ("有异常值", x_outlier)]:
+        ref = F.linear(x, weight)
+        w_i, w_is = quant_int8_tensor(weight)
+        x_i, x_is = quant_int8_tensor(x)
+        out_i = (x_i @ w_i.t()) * x_is * w_is
+        w_f, w_fs = quant_fp8(weight)
+        x_f, x_fs = quant_fp8(x)
+        out_f = scaled_mm_fp8(x_f, w_f, x_fs, w_fs)
+        zero_i = round((x_i == 0).float().mean().item(), 4)
+        zero_f = round((x_f == 0).float().mean().item(), 4)
+        print(f"{name} int8 误差 {rel(out_i, ref)}  量化成 0 的激活占比 {zero_i}")
+        print(f"{name} fp8  误差 {rel(out_f, ref)}  量化成 0 的激活占比 {zero_f}")
+
+
 if __name__ == "__main__":
     hand_example()
     layer_example()
+    outlier_example()

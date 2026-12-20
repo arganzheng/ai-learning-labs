@@ -1,0 +1,21 @@
+# low-bit-linear
+
+低比特线性层的最小实现，在 CPU 上用 PyTorch 写，目的是看清一个量化线性层由哪几段组成，不追求速度。
+
+对应文章：[《算子开发（03）：低比特线性层》](https://arganzheng.life/low-bit-linear-layer-operators.html)。
+
+| 脚本 | 内容 | 预期输出在文章哪里 |
+|---|---|---|
+| `w4a16_linear.py` | W4A16：4 bit 权重量化、打包进 int32、解包前向；两种打包布局的对比 | 手算例子对第二章第 2 节的表；K=256、N=64 一段对第三章第 3、4 节的输出块 |
+| `scaled_mm.py` | int8 与 FP8（E4M3）的 scaled_mm | 手算例子对第二章第 5、6 节的表；K=256、N=64 一段对第三章第 5 节的输出块 |
+
+## 运行
+
+只依赖 PyTorch（CPU 即可，在 PyTorch 2.2.2 上跑过）：
+
+```bash
+python w4a16_linear.py
+python scaled_mm.py
+```
+
+随机种子固定为 0，重跑输出不变。

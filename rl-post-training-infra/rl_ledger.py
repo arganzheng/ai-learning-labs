@@ -25,6 +25,7 @@ class ModelSpec:
     layers: int
     kv_bytes_per_token: int  # 一个 token 的 K+V 字节数（bf16）
     rollout_dtype_bytes: int = 2  # 推理引擎里权重的字节数（bf16 = 2，FP8 = 1）
+    train_dtype_bytes: int = 4    # 训练器里参数的字节数（verl FSDP 默认 fp32 = 4，Megatron bf16 = 2）
 
 
 def gqa_kv_bytes(layers, kv_heads, head_dim, dtype_bytes=2):
@@ -39,8 +40,9 @@ MODELS = {
     # Llama-3-70B：80 层，GQA 8 × 128 → 320 KiB/token
     "70b": ModelSpec("Llama-3-70B", 70.6e9, 70.6e9, 80, gqa_kv_bytes(80, 8, 128)),
     # DeepSeek-V3：671B 总 / 37B 激活；MLA 每层缓存 c_kv(512)+k_rope(64) → 61×576×2 B ≈ 70 KB/token
-    # 推理侧按官方部署用 FP8 权重
-    "dsv3": ModelSpec("DeepSeek-V3", 671e9, 37e9, 61, 61 * (512 + 64) * 2, rollout_dtype_bytes=1),
+    # 推理侧按官方部署用 FP8 权重；训练侧走 Megatron，参数是 bf16
+    "dsv3": ModelSpec("DeepSeek-V3", 671e9, 37e9, 61, 61 * (512 + 64) * 2, rollout_dtype_bytes=1,
+                      train_dtype_bytes=2),
 }
 
 
@@ -102,8 +104,8 @@ def ledger(m: ModelSpec, c: RLConfig, hw: Hardware):
     f_critic = 8 * Na * all_tokens if c.ppo else 0.0
     f_total = f_gen + f_prefill + f_ref + f_old + f_rm + f_train + f_critic
 
-    # --- 显存（bf16 权重 2 字节/参数；训练状态 16 字节/参数，FSDP 均分到全部卡）---
-    w_bytes = 2 * Nt
+    # --- 显存（训练器参数 fp32 4 字节/参数；训练状态 16 字节/参数，FSDP 均分到全部卡）---
+    w_bytes = m.train_dtype_bytes * Nt          # 参考模型与权重同步都按训练器参数的精度
     train_state = 16 * Nt
     per_gpu_train = train_state / c.gpus
     per_gpu_ref = w_bytes / c.gpus
@@ -167,7 +169,7 @@ def report(m: ModelSpec, c: RLConfig, hw: Hardware):
             print(f"     {k:<18}{fmt(v, 'FLOP')}   {100 * v / r['f_total']:5.1f}%")
     print(f"     {'合计':<18}{fmt(r['f_total'], 'FLOP')}   = {r['f_total'] / (m.n_active * r['all_tokens']):.1f} N 每 token")
     print("  -- 显存")
-    print(f"     bf16 权重 {fmt(r['w_bytes'], 'B')}   训练状态(16/参数) {fmt(r['train_state'], 'B')}"
+    print(f"     训练器权重 {fmt(r['w_bytes'], 'B')}   训练状态(16/参数) {fmt(r['train_state'], 'B')}"
           f"   -> 每卡：训练 {fmt(r['per_gpu_train'], 'B')} + 参考 {fmt(r['per_gpu_ref'], 'B')}"
           f" + 推理权重副本 {fmt(r['per_gpu_rollout_w'], 'B')}")
     print(f"     KV cache 全部序列 {fmt(r['kv_total'], 'B')}（{m.kv_bytes_per_token / 1024:.0f} KiB/token）"

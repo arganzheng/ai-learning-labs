@@ -2,13 +2,25 @@ name: smoke
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
+# a new push to a PR cancels the run of the previous one; runs on main always finish
+concurrency:
+  group: smoke-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
+  # The scripts do not depend on each other: three groups of similar length run in parallel.
   python:
+    name: python (${{ matrix.suite }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [foundations, llm-recipe, llm-rest]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,34 +32,48 @@ jobs:
           pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt
       - name: python-for-ai-infra
+        if: matrix.suite == 'foundations'
         working-directory: python-for-ai-infra
         run: for f in */*.py; do echo "== $f"; python "$f"; done
-      - name: transformer-and-llm
-        working-directory: transformer-and-llm
-        run: |
-          # mtp_nanogpt reads the char-level shakespeare bins produced by nanoGPT's prepare.py
-          python nanogpt/data/shakespeare_char/prepare.py
-          # scaling_law_fit / training_recipe_lab / bpe_from_scratch train small models: --quick keeps them to ~1 min each
-          for f in *.py; do
-            echo "== $f"
-            case "$f" in
-              scaling_law_fit.py|training_recipe_lab.py|bpe_from_scratch.py) python "$f" --quick > /tmp/out.txt ;;
-              *) python "$f" > /tmp/out.txt ;;
-            esac || { cat /tmp/out.txt; exit 1; }
-          done
-          python tools/gen_patch_merge_svg.py /tmp/patch.svg
-          python tools/gen_scaling_svg.py /tmp/scaling.svg
-          python tools/gen_schedule_svg.py /tmp/schedule.svg
-      # post-training/ is not run in CI: it downloads Qwen2.5-0.5B (~1 GB) and fine-tunes it; see its README.
       - name: deep-learning-foundations (--quick)
+        if: matrix.suite == 'foundations'
         working-directory: deep-learning-foundations
         run: |
           for f in 0*.py; do echo "== $f"; python "$f" --quick; done
       - name: coding-interview (python + ai)
+        if: matrix.suite == 'foundations'
         working-directory: coding-interview
         run: |
           python -m unittest discover -s python -p 'p*.py'
           for f in ai/*.py; do echo "== $f"; python "$f" --check; done
+      - name: transformer-and-llm
+        if: matrix.suite != 'foundations'
+        working-directory: transformer-and-llm
+        run: |
+          # mtp_nanogpt reads the char-level shakespeare bins produced by nanoGPT's prepare.py
+          python nanogpt/data/shakespeare_char/prepare.py
+          # llm-recipe runs the two slowest scripts, llm-rest runs every other one (new scripts land there)
+          for f in *.py; do
+            case "$f" in
+              recipe_intuition.py|training_recipe_lab.py) suite=llm-recipe ;;
+              *) suite=llm-rest ;;
+            esac
+            [ "$suite" = "${{ matrix.suite }}" ] || continue
+            echo "== $f"
+            # these train small models: --quick shortens them
+            case "$f" in
+              recipe_intuition.py|scaling_law_fit.py|training_recipe_lab.py|bpe_from_scratch.py) python "$f" --quick > /tmp/out.txt ;;
+              *) python "$f" > /tmp/out.txt ;;
+            esac || { cat /tmp/out.txt; exit 1; }
+          done
+      - name: transformer-and-llm figure generators
+        if: matrix.suite == 'llm-rest'
+        working-directory: transformer-and-llm
+        run: |
+          python tools/gen_patch_merge_svg.py /tmp/patch.svg
+          python tools/gen_scaling_svg.py /tmp/scaling.svg
+          python tools/gen_schedule_svg.py /tmp/schedule.svg
+      # post-training/ is not run in CI: it downloads Qwen2.5-0.5B (~1 GB) and fine-tunes it; see its README.
 
   cpp:
     runs-on: ubuntu-latest

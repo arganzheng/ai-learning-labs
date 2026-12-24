@@ -35,29 +35,30 @@ def compute_chunk_metadata(chunk_size, num_computed, query_start_loc_p):
     return cu_chunk_seqlen, seq_idx, last_chunk_indices
 
 
-# 4 个请求，已按「decode 在前、prefill 在后」排好（reorder_batch_threshold = 1）
-names = ["R0", "R1", "R2", "R3"]
-query_lens = torch.tensor([1, 1, 7, 3])          # 本步各算几个 token
-seq_lens = torch.tensor([10, 7, 13, 3])          # 算完本步后各有几个 token
-block_table = torch.tensor([[5], [2], [7], [3]]) # 不开 prefix caching：每请求 1 列 = 状态槽位
-chunk_size = 4
+def build(names, query_lens, seq_lens, slots, chunk_size):
+    query_lens, seq_lens = torch.tensor(query_lens), torch.tensor(seq_lens)
+    block_table = torch.tensor(slots)[:, None]       # 不开 prefix caching：每请求 1 列 = 状态槽位
+    num_decodes = int((query_lens == 1).sum())
+    query_start_loc = torch.cat([torch.zeros(1, dtype=torch.long), query_lens.cumsum(0)])
+    num_decode_tokens = int(query_start_loc[num_decodes])
+    state_d, state_p = torch.split(block_table, [num_decodes, len(names) - num_decodes])
+    query_start_loc_p = query_start_loc[num_decodes:] - num_decode_tokens
+    num_computed = (seq_lens - query_lens)[num_decodes:]
+    print("query_start_loc       ", query_start_loc.tolist())
+    print("num_decodes / tokens  ", num_decodes, num_decode_tokens)
+    print("state_indices_tensor_d", state_d.tolist())
+    print("state_indices_tensor_p", state_p[:, 0].tolist())
+    print("query_start_loc_p     ", query_start_loc_p.tolist())
+    print("has_initial_states_p  ", (num_computed > 0).tolist())
+    cu, seq_idx, last = compute_chunk_metadata(chunk_size, num_computed.tolist(),
+                                               query_start_loc_p.tolist())
+    print("cu_chunk_seqlen_p     ", cu)
+    print("seq_idx_p             ", seq_idx)
+    print("last_chunk_indices_p  ", last)
 
-num_decodes = int((query_lens == 1).sum())
-query_start_loc = torch.cat([torch.zeros(1, dtype=torch.long), query_lens.cumsum(0)])
-num_decode_tokens = int(query_start_loc[num_decodes])
-state_d, state_p = torch.split(block_table, [num_decodes, len(names) - num_decodes])
-query_start_loc_p = query_start_loc[num_decodes:] - num_decode_tokens
-num_computed = (seq_lens - query_lens)[num_decodes:]
-has_initial_states_p = num_computed > 0
 
-print("query_start_loc       ", query_start_loc.tolist())
-print("num_decodes / tokens  ", num_decodes, num_decode_tokens)
-print("state_indices_tensor_d", state_d.tolist())
-print("state_indices_tensor_p", state_p[:, 0].tolist())
-print("query_start_loc_p     ", query_start_loc_p.tolist())
-print("has_initial_states_p  ", has_initial_states_p.tolist())
-cu, seq_idx, last = compute_chunk_metadata(chunk_size, num_computed.tolist(),
-                                           query_start_loc_p.tolist())
-print("cu_chunk_seqlen_p     ", cu)
-print("seq_idx_p             ", seq_idx)
-print("last_chunk_indices_p  ", last)
+names, slots = ["R1", "R2", "R3", "R4", "R0"], [3, 4, 5, 7, 2]   # decode 在前、prefill 在后
+print("第 n 步：R0 算 prompt 的前 3 个 token")
+build(names, [1, 1, 1, 1, 3], [7, 4, 5, 2, 3], slots, chunk_size=4)
+print("第 n + 1 步：R0 接着算后 7 个（它的 prompt 一共 10 个）")
+build(names, [1, 1, 1, 1, 7], [8, 5, 6, 3, 10], slots, chunk_size=4)

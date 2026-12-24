@@ -1,112 +1,94 @@
-"""reduce-scatter + all-gather = all-reduce，以及「分块 GEMM + 逐块发送」的重叠顺序。
+"""all-reduce 拆成 reduce-scatter 和 all-gather，以及「算完一块就发一块」的顺序。
 
-对应文章《算子开发（09）：通信算子——all-reduce 及其与计算的重叠》第九章。
+对应文章《算子开发（09）：通信算子——all-reduce 及其与计算的重叠》第八、九章。
 依赖：torch（CPU 即可，在 PyTorch 2.2.2 上运行过）+ 标准库。
-运行：python rs_ag_overlap.py（无参数；固定了种子，重跑输出不变）
+运行：python rs_ag_overlap.py
 
-多张「卡」用张量列表模拟：ranks[i] 是第 i 张卡手里的张量。这里只验证数值和
-各块的先后顺序，不涉及真实的跨卡通信，也不测时间。
-每一段的打印语句和文章里对应代码块的调用代码逐字相同。
+多张卡用列表模拟：ranks[i] 是第 i 张卡手里的张量。这里验证的是数值和各块的先后顺序，
+没有跨卡通信，也不说明快慢。真正的两件事同时做，要在 GPU 上用两条 stream。
 """
 
 import torch
 import torch.nn.functional as F
 
+from shm_all_reduce import W, X, partial_sum
 
-# ---------- 第九章第 2 节：reduce-scatter、all-gather 与 all-reduce ----------
-def all_reduce(ranks):
-    total = torch.zeros_like(ranks[0])
-    for t in ranks:
-        total = total + t
-    return [total.clone() for _ in ranks]
+W2 = torch.tensor([[1, 0], [1, 1]], dtype=torch.float32)          # 下一个列并行层，每张卡一行
+
+
+def pad_tokens(x, n):
+    """token 数补到卡数的整数倍，补的行填 0。"""
+    return F.pad(x, (0, 0, 0, -x.shape[0] % n))
+
 
 def reduce_scatter(ranks):
-    """沿第 0 维切成 n 段，rank r 只拿到第 r 段的和。"""
     n = len(ranks)
-    return [sum(t.chunk(n, dim=0)[r] for t in ranks) for r in range(n)]
+    padded = [pad_tokens(t, n) for t in ranks]
+    return [sum(t.chunk(n)[r] for t in padded) for r in range(n)]  # rank r 只拿第 r 段的和
 
-def all_gather(shards):
-    """每个 rank 拿到所有 rank 的段按 rank 顺序拼起来的结果。"""
-    full = torch.cat(shards, dim=0)
+
+def all_gather(shards, num_tokens):
+    full = torch.cat(shards)[:num_tokens]                          # 拼起来，去掉补的行
     return [full.clone() for _ in shards]
 
 
-# ---------- 第九章第 4 节：分块 GEMM + 逐块发送 ----------
-def matmul_reduce_scatter_pipelined(xs, Ws, log):
-    """行并行 GEMM 后接 reduce-scatter，按「先算发给别人的块，最后算自己的」排。
-
-    xs[r]：rank r 手里的输入段 [T, K/n]；Ws[r]：rank r 的权重列 [N, K/n]。
-    返回每个 rank 的输出 [T/n, N]：它负责的那段 token 的完整结果。
-    """
+def matmul_reduce_scatter(xs, Ws, log):
+    """行并行 GEMM + reduce-scatter：按收件人分块算，算完一块发一块。"""
     n = len(xs)
-    out = [None] * n
-    inbox = [[] for _ in range(n)]                 # inbox[dst]：dst 收到的部分和
+    xs = [pad_tokens(x, n) for x in xs]
+    inbox = [[] for _ in range(n)]
     for step in range(1, n + 1):
         for r in range(n):
-            dst = (r + step) % n                   # step = n 时 dst = r，自己那块最后算
-            rows = xs[r].chunk(n, dim=0)[dst]      # 只算 dst 负责的那几行 token
-            part = F.linear(rows, Ws[r])
-            where = "留在本卡" if dst == r else f"发给 rank {dst}"
-            log.append(f"step {step}: rank {r} 算第 {dst} 块，{where}")
+            dst = (r + step) % n                                   # 最后一步轮到自己
+            part = F.linear(xs[r].chunk(n)[dst], Ws[r])            # 只算 dst 要的那几行
             inbox[dst].append(part)
-    for r in range(n):
-        out[r] = sum(inbox[r])
-    return out
+            log.append(f"第 {step} 步 rank {r} 算第 {dst} 段，" + ("留下" if dst == r else f"发给 rank {dst}"))
+    return [sum(parts) for parts in inbox]
 
-def all_gather_matmul_pipelined(shards, W_cols, log):
-    """序列并行的 all-gather 后接列并行 GEMM：先乘自己的段，再乘陆续收到的段。
 
-    shards[r]：rank r 负责的那段 token 的激活 [T/n, K]；W_cols[r]：rank r 的权重行 [N/n, K]。
-    返回每个 rank 的输出 [T, N/n]：所有 token、自己那几列输出。
-    """
+def all_gather_matmul(shards, W_rows, log):
+    """all-gather + 列并行 GEMM：先乘自己那段，再来一段乘一段。"""
     n = len(shards)
     out = []
     for r in range(n):
         pieces = [None] * n
         for step in range(n):
-            src = (r + step) % n                   # step 0 是自己的段，不用等通信
-            pieces[src] = F.linear(shards[src], W_cols[r])
-            log.append(f"rank {r} step {step}: 乘 rank {src} 的段")
-        out.append(torch.cat(pieces, dim=0))
+            src = (r + step) % n                                   # 第 0 步是自己的，不用等
+            pieces[src] = F.linear(shards[src], W_rows[r])
+            log.append(f"rank {r} 第 {step} 步乘 rank {src} 的段")
+        out.append(torch.cat(pieces))
     return out
 
 
 def main():
+    n, T = 2, X.shape[0]
+    ref = F.linear(X, W)
+    ranks = [partial_sum(r, n) for r in range(n)]
+
+    print("== 第八章：reduce-scatter 与 all-gather ==")
+    shards = reduce_scatter(ranks)
+    for r, s in enumerate(shards):
+        print(f"rank {r}", s.int().tolist())
+    print(all(torch.equal(t, ref) for t in all_gather(shards, T)))
+
+    print("== 第九章：分块 GEMM + reduce-scatter ==")
+    log = []
+    out = matmul_reduce_scatter(X.chunk(n, dim=-1), W.chunk(n, dim=-1), log)
+    print("\n".join(log))
+    print([torch.equal(a, b) for a, b in zip(out, shards)])
+
+    print("== 第九章：all-gather + 分块 GEMM ==")
+    log = []
+    cols = all_gather_matmul(shards, W2.chunk(n), log)
+    print("\n".join(log))
+    print([c[:T].reshape(-1).int().tolist() for c in cols])
+    print(torch.equal(torch.cat(cols, dim=-1)[:T], F.linear(ref, W2)))
+
+    print("== 附加：4 张卡、随机的 [30, 8] ==")
     torch.manual_seed(0)
-
-    print("== 第九章第 2 节：两张卡、四个数 ==")
-    ranks = [torch.tensor([1.0, 2.0, 3.0, 4.0]), torch.tensor([10.0, 20.0, 30.0, 40.0])]
-    rs = reduce_scatter(ranks)
-    ag = all_gather(rs)
-    print([t.tolist() for t in rs])
-    print([t.tolist() for t in ag])
-    print(all(torch.equal(a, b) for a, b in zip(ag, all_reduce(ranks))))
-
-    print("== 第九章第 2 节：4 张卡、随机 [8, 6] ==")
-    ranks = [torch.randn(8, 6) for _ in range(4)]
-    ag = all_gather(reduce_scatter(ranks))
-    ar = all_reduce(ranks)
-    print(max(float((a - b).abs().max()) for a, b in zip(ag, ar)))
-
-    print("== 第九章第 4 节：分块 GEMM + reduce-scatter ==")
-    n, T, K, N = 2, 4, 4, 2
-    x = torch.randn(T, K)
-    W = torch.randn(N, K)
-    xs, Ws = x.chunk(n, dim=-1), W.chunk(n, dim=-1)
-    log = []
-    out = matmul_reduce_scatter_pipelined(xs, Ws, log)
-    print("\n".join(log))
-    ref = F.linear(x, W).chunk(n, dim=0)
-    print([round(float((o - r).abs().max()), 7) for o, r in zip(out, ref)])
-
-    print("== 第九章第 4 节：all-gather + 分块 GEMM ==")
-    W2 = torch.randn(N * n, K)
-    shards = x.chunk(n, dim=0)
-    log = []
-    out = all_gather_matmul_pipelined(shards, W2.chunk(n, dim=0), log)
-    print("\n".join(log))
-    ref = F.linear(x, W2).chunk(n, dim=-1)
-    print([round(float((o - r).abs().max()), 7) for o, r in zip(out, ref)])
+    x, w = torch.randn(30, 8), torch.randn(6, 8)
+    out = matmul_reduce_scatter(x.chunk(4, dim=-1), w.chunk(4, dim=-1), [])
+    print("最大差 %.1e" % (torch.cat(out)[:30] - F.linear(x, w)).abs().max())
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@
 运行：python moe_min.py（无参数；随机输入一段固定了种子，重跑输出不变）
 
 输出三段：
-1. 手算例子（4 个 token、4 个专家、top-2、hidden=2）的路由结果、排序索引和两种实现的输出；
+1. 手算例子（R0 的 3 个 token + R1–R4 各 1 个，共 7 个；4 个专家、top-2、hidden=2）的路由结果、排序索引和两种实现的输出；
 2. 按 vLLM moe_align_block_size 的规则补齐到 BLOCK_SIZE_M 之后的 sorted_token_ids / expert_ids；
 3. 随机输入（带门控 SiLU）下两种实现的最大差。
 """
@@ -118,7 +118,9 @@ def align_block_size(topk_ids, block_size, num_experts):
 
 # ---------------------------------------------------------------- 手算例子
 def toy():
-    x = torch.tensor([[1.0, 2.0], [2.0, 0.0], [1.0, 3.0], [-1.0, 1.0]])
+    """7 个 token：t0–t2 是 R0 的（prefill），t3–t6 是 R1–R4 的（decode，各 1 个）。"""
+    x = torch.tensor([[1.0, 2.0], [2.0, 0.0], [1.0, 3.0],
+                      [-1.0, 1.0], [0.0, 1.0], [2.0, 1.0], [1.0, 1.0]])
     # 路由打分取成整数的自然对数，softmax 之后正好是这些整数除以行和
     router_logits = torch.log(
         torch.tensor(
@@ -127,6 +129,9 @@ def toy():
                 [1.0, 1.0, 2.0, 6.0],
                 [3.0, 1.0, 5.0, 1.0],
                 [5.0, 1.0, 1.0, 3.0],
+                [1.0, 6.0, 2.0, 1.0],
+                [5.0, 1.0, 3.0, 1.0],
+                [6.0, 1.0, 1.0, 2.0],
             ]
         )
     )
@@ -165,8 +170,14 @@ def main():
 
     y_naive = moe_naive(x, w1, w2, topk_weights, topk_ids, gated=False)
     y_sorted = moe_sorted(x, w1, w2, topk_weights, topk_ids, gated=False)
-    print("朴素版输出 =", y_naive.tolist())
-    print("排序版输出 =", y_sorted.tolist())
+    x_rep = x.repeat_interleave(2, dim=0)
+    print("14 次专家 FFN（r、token、专家、输出）：")
+    for k, e in enumerate(topk_ids.reshape(-1).tolist()):
+        ffn = expert_ffn(x_rep[k : k + 1], w1[e], w2[e], gated=False)[0].tolist()
+        print("  r=%2d  t%d  e%d  %s" % (k, k // 2, e, ffn))
+    fmt = lambda y: [[round(v, 4) for v in row] for row in y.tolist()]
+    print("朴素版输出 =", fmt(y_naive))
+    print("排序版输出 =", fmt(y_sorted))
     print("最大差     =", (y_naive - y_sorted).abs().max().item())
 
     print("== 2. 补齐到 BLOCK_SIZE_M = 4 ==")

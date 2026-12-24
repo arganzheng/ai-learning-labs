@@ -1,6 +1,6 @@
 """把 MoE 层拆成几段再拼起来：照 vLLM modular_kernel.py 的分法写的 CPU 小模型。
 
-对应文章《算子开发（07）：MoE 层（上）》第七章、《算子开发（08）：MoE 层（下）》第四章第 3 节。
+对应文章《算子开发（07）：MoE 层（上）》第七章、《算子开发（08）：MoE 层（下）》第五章。
 依赖：torch（CPU 即可，在 PyTorch 2.2.2 上运行过）+ 标准库；与 moe_min.py 放在同一目录（要 import 它）。
 运行：在本目录下 python moe_modular.py（无参数；固定了种子，重跑输出不变）
 
@@ -10,7 +10,7 @@
   WeightAndReduce        ←→ TopKWeightAndReduce
   MoEKernel              ←→ FusedMoEKernel（检查激活格式后把两段拼起来）
   select_experts         ←→ oracle 的 try_backend 循环
-  block_config_for       ←→ try_get_optimal_moe_config（按 token 数取最近的键）
+  tuned_block_m          ←→ try_get_optimal_moe_config（按 token 数取最近的键）
 """
 
 from enum import Enum
@@ -218,34 +218,51 @@ def select_experts(candidates, config, activation_format):
 
 
 # ---------------------------------------------------------------- 每步：按 token 数查分块参数
-# vLLM v0.35.0 的 configs/E=8,N=7168,device_name=NVIDIA_H100_80GB_HBM3.json 的全部 18 个键
+# vLLM v0.35.0 的 configs/E=512,N=256,device_name=NVIDIA_H100_80GB_HBM3,dtype=fp8_w8a8,block_shape=[128,128].json
+# 的全部 18 个键：Qwen3-Next-80B-A3B 的 FP8 版，两张 H100 张量并行（中间维 512 切成每张卡 256）
 # fmt: off
 TUNED = {
-    1: {"BLOCK_SIZE_M": 16, "BLOCK_SIZE_N": 64, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 64, "num_warps": 4, "num_stages": 4},
-    2: {"BLOCK_SIZE_M": 16, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 32, "num_warps": 8, "num_stages": 4},
-    4: {"BLOCK_SIZE_M": 16, "BLOCK_SIZE_N": 32, "BLOCK_SIZE_K": 256, "GROUP_SIZE_M": 16, "num_warps": 4, "num_stages": 4},
-    8: {"BLOCK_SIZE_M": 16, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 32, "num_warps": 8, "num_stages": 4},
-    16: {"BLOCK_SIZE_M": 16, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 1, "num_warps": 4, "num_stages": 4},
-    24: {"BLOCK_SIZE_M": 16, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 1, "num_warps": 4, "num_stages": 4},
-    32: {"BLOCK_SIZE_M": 16, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 1, "num_warps": 4, "num_stages": 4},
-    48: {"BLOCK_SIZE_M": 32, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 1, "num_warps": 4, "num_stages": 4},
-    64: {"BLOCK_SIZE_M": 32, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 1, "num_warps": 4, "num_stages": 4},
-    96: {"BLOCK_SIZE_M": 32, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 64, "num_warps": 4, "num_stages": 4},
-    128: {"BLOCK_SIZE_M": 64, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 1, "num_warps": 4, "num_stages": 4},
-    256: {"BLOCK_SIZE_M": 64, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 64, "num_warps": 4, "num_stages": 4},
-    512: {"BLOCK_SIZE_M": 64, "BLOCK_SIZE_N": 256, "BLOCK_SIZE_K": 64, "GROUP_SIZE_M": 32, "num_warps": 4, "num_stages": 4},
-    1024: {"BLOCK_SIZE_M": 128, "BLOCK_SIZE_N": 256, "BLOCK_SIZE_K": 64, "GROUP_SIZE_M": 16, "num_warps": 8, "num_stages": 4},
-    1536: {"BLOCK_SIZE_M": 128, "BLOCK_SIZE_N": 256, "BLOCK_SIZE_K": 64, "GROUP_SIZE_M": 64, "num_warps": 8, "num_stages": 4},
-    2048: {"BLOCK_SIZE_M": 128, "BLOCK_SIZE_N": 256, "BLOCK_SIZE_K": 64, "GROUP_SIZE_M": 32, "num_warps": 8, "num_stages": 4},
-    3072: {"BLOCK_SIZE_M": 128, "BLOCK_SIZE_N": 256, "BLOCK_SIZE_K": 64, "GROUP_SIZE_M": 64, "num_warps": 8, "num_stages": 4},
-    4096: {"BLOCK_SIZE_M": 128, "BLOCK_SIZE_N": 256, "BLOCK_SIZE_K": 64, "GROUP_SIZE_M": 16, "num_warps": 8, "num_stages": 4},
+    1: {"BLOCK_SIZE_M": 16, "BLOCK_SIZE_N": 64, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 1, "num_warps": 4, "num_stages": 5},
+    2: {"BLOCK_SIZE_M": 8, "BLOCK_SIZE_N": 64, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 1, "num_warps": 4, "num_stages": 4},
+    4: {"BLOCK_SIZE_M": 8, "BLOCK_SIZE_N": 64, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 1, "num_warps": 4, "num_stages": 4},
+    8: {"BLOCK_SIZE_M": 16, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 1, "num_warps": 4, "num_stages": 3},
+    16: {"BLOCK_SIZE_M": 16, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 32, "num_warps": 4, "num_stages": 3},
+    24: {"BLOCK_SIZE_M": 16, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 1, "num_warps": 4, "num_stages": 3},
+    32: {"BLOCK_SIZE_M": 16, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 1, "num_warps": 4, "num_stages": 2},
+    48: {"BLOCK_SIZE_M": 16, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 1, "num_warps": 4, "num_stages": 3},
+    64: {"BLOCK_SIZE_M": 16, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 256, "GROUP_SIZE_M": 1, "num_warps": 4, "num_stages": 3},
+    96: {"BLOCK_SIZE_M": 16, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 1, "num_warps": 4, "num_stages": 3},
+    128: {"BLOCK_SIZE_M": 16, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 256, "GROUP_SIZE_M": 1, "num_warps": 4, "num_stages": 3},
+    256: {"BLOCK_SIZE_M": 16, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 256, "GROUP_SIZE_M": 1, "num_warps": 4, "num_stages": 3},
+    512: {"BLOCK_SIZE_M": 16, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 256, "GROUP_SIZE_M": 1, "num_warps": 4, "num_stages": 3},
+    1024: {"BLOCK_SIZE_M": 32, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 1, "num_warps": 4, "num_stages": 3},
+    1536: {"BLOCK_SIZE_M": 32, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 1, "num_warps": 4, "num_stages": 3},
+    2048: {"BLOCK_SIZE_M": 64, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 16, "num_warps": 4, "num_stages": 4},
+    3072: {"BLOCK_SIZE_M": 64, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 32, "num_warps": 4, "num_stages": 4},
+    4096: {"BLOCK_SIZE_M": 64, "BLOCK_SIZE_N": 128, "BLOCK_SIZE_K": 128, "GROUP_SIZE_M": 32, "num_warps": 4, "num_stages": 4},
 }
 # fmt: on
 
 
-def block_config_for(num_tokens, tuned=TUNED):
-    key = min(tuned.keys(), key=lambda m: abs(m - num_tokens))
-    return key, tuned[key]
+def tuned_block_m(num_tokens, tuned=TUNED):
+    """try_get_optimal_moe_config 的查表：取最近的键。返回 (键, BLOCK_SIZE_M)。"""
+    key = min(tuned, key=lambda m: abs(m - num_tokens))
+    return key, tuned[key]["BLOCK_SIZE_M"]
+
+
+def default_block_m(num_tokens):
+    """没有调优文件时 get_default_config 对 FP8 分块格式给的值。"""
+    return 16 if num_tokens <= 64 else 64
+
+
+def padded_rows(rows_per_expert, block_m):
+    """每个专家的行数向上补齐到 block_m 的整数倍，一共占几行。"""
+    return sum(-(-n // block_m) * block_m for n in rows_per_expert)
+
+
+def skips_sorting(num_tokens, top_k, num_experts):
+    """naive_block_assignment 里和 token 数有关的那一条。"""
+    return num_tokens * top_k * 4 <= num_experts
 
 
 def main():
@@ -289,9 +306,22 @@ def main():
         print("NotImplementedError:", err)
 
     print("== 4. 每步按 token 数查分块参数 ==")
-    for num_tokens in (1, 3, 20, 40, 300, 5000):
-        key, cfg = block_config_for(num_tokens)
-        print("M = %4d → 取键 %4d → BLOCK_SIZE_M = %3d" % (num_tokens, key, cfg["BLOCK_SIZE_M"]))
+    for num_tokens in (7, 300, 1024, 5000):
+        key, tuned_m = tuned_block_m(num_tokens)
+        print("M = %4d：调优文件取键 %4d，BLOCK_SIZE_M = %2d；没有文件时默认 %2d"
+              % (num_tokens, key, tuned_m, default_block_m(num_tokens)))
+
+    print("== 5. 14 行有效数据，块取多大就补到多少行 ==")
+    for block_m in (4, 16, 64, 128):
+        total = padded_rows([5, 2, 4, 3], block_m)
+        print("块 %3d：%3d 行，有效 %d%%" % (block_m, total, round(1400 / total)))
+
+    print("== 6. 要不要排序 ==")
+    for name, top_k, num_experts in (("手算例子", 2, 4), ("Qwen3-Next", 10, 512)):
+        for num_tokens in (7, 13):
+            print("%s，M = %2d：%d 行，%d 个专家 → %s"
+                  % (name, num_tokens, num_tokens * top_k, num_experts,
+                     "不排序" if skips_sorting(num_tokens, top_k, num_experts) else "排序"))
 
 
 if __name__ == "__main__":

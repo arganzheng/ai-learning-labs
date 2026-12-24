@@ -6,8 +6,8 @@
 
 | 脚本 | 内容 | 预期输出在文章哪里 |
 |---|---|---|
-| `lora_min.py` | 把各 adapter 按槽位堆成 `[max_loras, ...]` 的大张量（rank 小的补 0，缩放系数并进 B）；四个版本：按请求循环、SGMV 按段、按 adapter 分组、gather（BGMV）；和 float64 参考对数、数矩阵乘次数；bf16 下按 vLLM 测试的容忍度比对；vLLM Triton kernel 每步要的五个元数据张量 | 手算例子一段对第二章第 2 节的表；「大一点的批」和 bf16 两段对第三章第 5、6 节的输出块；最后一段对第四章第 4 节的输出块 |
-| `triton_lora_shrink_expand.py` | 最小的分组 LoRA GPU kernel：`lora_shrink`、`lora_expand` 两个 Triton kernel，吃 `lora_grouped` 的排序索引表（按槽位排好的行号、每组槽位号、起点、行数），grid 按（M 块，N 块或 split-K 份，组）开，按行号间接取 `x`、不复制权重，shrink 做 split-K 并原子加进 float32 缓冲区；和 `lora_min.py` 的 float64 参考对拍（多个 adapter、混入不挂的行、token 数不整除块长、整批不挂） | 第三章第 7 节（输出待在 Linux 上补） |
+| `lora_min.py` | 把各 adapter 按槽位堆成 `[max_loras, ...]` 的大张量（rank 小的补 0，缩放系数并进 B）；四个版本：按请求循环、SGMV 按段、按 adapter 分组、gather（BGMV）；和 float64 参考对数、数矩阵乘次数；bf16 下按 vLLM 测试的容忍度比对；vLLM Triton kernel 每步要的五个元数据张量 | 手算例子（5 个请求、7 个 token）一段对第二章第 3 节的图和第三章第 5 节的输出块；「大一点的批」和 bf16 两段对第三章第 5、6 节的输出块；最后一段对第四章第 4 节的图 |
+| `triton_lora_shrink_expand.py` | 最小的分组 LoRA GPU kernel：`lora_shrink`、`lora_expand` 两个 Triton kernel，吃 `lora_grouped` 的排序索引表（按槽位排好的行号、每组槽位号、起点、行数），grid 按（M 块，N 块或 split-K 份，组）开，按行号间接取 `x`、不复制权重，shrink 做 split-K 并原子加进 float32 缓冲区；和 `lora_min.py` 的 float64 参考对拍（多个 adapter、混入不挂的行、token 数不整除块长、整批不挂） | 第三章第 7 节 |
 
 ## 运行
 

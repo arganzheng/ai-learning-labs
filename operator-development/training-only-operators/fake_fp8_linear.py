@@ -1,14 +1,13 @@
 """带 amax 历史的「假 FP8 线性层」：delayed scaling 的状态、更新时机、进 checkpoint、重计算。
 
 依赖：torch（CPU 即可）+ 标准库。
-版本要求：在 PyTorch 2.2.2 上跑过，文章里的输出来自这个版本；没有用到更新版本才有的接口。
+版本要求：在 PyTorch 2.2.2 上跑过，文章里的输出来自这个版本；torch.float8_e4m3fn 要 2.1 及以上。
 运行：python fake_fp8_linear.py
       随机数都固定了种子（第 2 至 4 段的权重用种子 0，输入用种子 1），重跑输出不变。
 
-对应文章：《算子开发（13）：FP8 训练算子：缩放系数从哪来》第二、三、五章。
+对应文章：《算子开发（13）：FP8 训练算子：缩放系数从哪来》第三、四章。
 
-量化是模拟的：乘 scale、四舍五入到整数、超出 ±448 的饱和、再除回 scale。
-它只模拟「缩放 + 舍入 + 饱和」，不模拟 E4M3 的非均匀间距，也不做真正的 FP8 矩阵乘。
+量化用真实的 E4M3 舍入（torch.float8_e4m3fn），矩阵乘仍是 float32 的，不是 FP8 矩阵乘。
 
 脚本分四段：
   1. 手算例子：三步的 amax 历史定第四步的 scale；
@@ -28,8 +27,9 @@ FP8_MAX = 448.0  # E4M3 能表示的最大值
 
 
 def fake_quant(t, scale):
-    """模拟「转成 FP8 再转回来」。"""
-    return torch.clamp(torch.round(t * scale), -FP8_MAX, FP8_MAX) / scale
+    """乘 scale、转成 E4M3、再转回来除掉 scale。torch 的转换不饱和，所以先截到 ±448。"""
+    q = (t * scale).clamp(-FP8_MAX, FP8_MAX).to(torch.float8_e4m3fn)
+    return q.to(torch.float32) / scale
 
 
 class _FakeFP8Base(nn.Module):
@@ -67,7 +67,7 @@ class FakeFP8Linear(_FakeFP8Base):
     def __init__(self, in_features, out_features, history_len=4, algo="max"):
         super().__init__()
         self.algo = algo
-        self.weight = nn.Parameter(torch.randn(out_features, in_features) * 0.5)
+        self.weight = nn.Parameter(torch.randn(out_features, in_features) * 0.002)
         self.register_buffer("scale", torch.ones(2))
         self.register_buffer("amax_history", torch.zeros(history_len, 2))
 
@@ -78,7 +78,7 @@ class FakeFP8LinearExtra(_FakeFP8Base):
     def __init__(self, in_features, out_features, history_len=4, algo="max"):
         super().__init__()
         self.algo = algo
-        self.weight = nn.Parameter(torch.randn(out_features, in_features) * 0.5)
+        self.weight = nn.Parameter(torch.randn(out_features, in_features) * 0.002)
         self.scale = torch.ones(2)
         self.amax_history = torch.zeros(history_len, 2)
 

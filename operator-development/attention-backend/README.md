@@ -6,10 +6,10 @@
 
 | 脚本 | 内容 | 预期输出在文章哪里 |
 |---|---|---|
-| `paged_attention.py` | 分配 KV cache、按 `slot_mapping` 写、按 `block_table` 读并计算，和不分页的参考实现对照（prefill、decode、混合 batch 四步） | 手算例子对第二章第 1 节的表；全部输出在第三章第 4 节的输出块 |
+| `paged_attention.py` | 分配 KV cache、按 `slot_mapping` 写、按 `block_table` 读并计算，和不分页的参考实现对照（prefill、混合 batch、补齐的 decode 三步） | 手算例子对第二章第 1 节的图与表；5 个请求 7 个 token 的元数据对第二章第 5 节的图、压缩行格式对第四章第 3 节的图；R1 逐页读对第三章第 6 节的动画；对照部分在第三章第 4 节的输出块 |
 | `kv_layouts.py` | 同一块缓冲区按 LBNHC、LBHNC 两种布局看成 `[B, H, N, C]` | 第四章第 1 节的输出块 |
-| `fp8_kv_cache.py` | 四个 K 值按 `k_scale` 存成 FP8 E4M3 再读回；两种读法（读入时反量化、scale 并进分数）；scale 取校准值和默认 1.0 的误差对比 | 第四章第 10 节的输出块 |
-| `prefix_and_window.py` | prefix caching 命中两块时的元数据与结果对照；滑动窗口把窗口外的块换成 0 号块后，按窗口读与不按窗口读的对照（导入 `paged_attention.py` 的函数） | 第六章第 9 节的输出块 |
+| `fp8_kv_cache.py` | 四个 K 值按 `k_scale` 存成 FP8 E4M3 再读回；两种读法（读入时反量化、scale 并进分数）；scale 取校准值和默认 1.0 的误差对比 | 第五章第 4 节的输出块 |
+| `prefix_and_window.py` | prefix caching 命中两块时的元数据与结果对照；滑动窗口把窗口外的块换成 0 号块后，按窗口读与不按窗口读的对照（导入 `paged_attention.py` 的函数） | 第七章第 9 节的输出块 |
 | `triton_paged_decode.py` | 最小的分页 decode attention Triton kernel：一个 program 负责（请求，query head），按 `block_table` 逐页读 K、V，online softmax 累加；支持 GQA、最后一页不满、`seq_len=0` 的补齐请求；LBNHC、LBHNC 两种布局各对拍一次 `paged_attention.py`。依赖 `triton>=3.8`，没有 GPU 时用 `TRITON_INTERPRET=1` | 第三章第 6 节 |
 
 ## 运行

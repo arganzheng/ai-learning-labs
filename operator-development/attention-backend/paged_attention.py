@@ -4,7 +4,7 @@
 依赖：只要 PyTorch 2.1 及以上（scaled_dot_product_attention 的 scale 参数是 2.1 加的；
 CPU 即可，在 PyTorch 2.2.2 上跑过），不需要 GPU 和其他包。
 运行：python paged_attention.py（几秒钟；随机种子固定为 0，重跑输出不变）
-输出：手算例子两行，再是四步各一行的 slot_mapping、seq_lens、与对照实现的最大误差；
+输出：手算例子两行，5 个请求 7 个 token 的元数据，R1 逐页读的中间量，再是三步各一行的 slot_mapping、seq_lens、与对照实现的最大误差；
 误差不小于 1e-5 时断言失败。
 
 对应文章：《算子开发（05）：attention 后端与 KV cache》第二、三章。
@@ -132,21 +132,70 @@ def hand_example():
               f"  输出 {[round(x, 4) for x in out[0, h].tolist()]}")
 
 
+# ---------- 全文的例子：5 个请求、7 个本步 token 的元数据，以及 R1 逐页读 ----------
+
+def batch_example():
+    block_size = 4
+    # （名字，已算过几个，本步几个，占的块）；decode 的请求在前，prefill 的 R0 在后
+    reqs = [("R1", 6, 1, [3, 1]), ("R2", 3, 1, [4]), ("R3", 4, 1, [5, 6]), ("R4", 1, 1, [7]),
+            ("R0", 0, 3, [2])]
+    query_start_loc = torch.tensor([0] + [r[2] for r in reqs]).cumsum(0)
+    seq_lens = torch.tensor([r[1] + r[2] for r in reqs])
+    block_table = torch.tensor([r[3] + [0] * (2 - len(r[3])) for r in reqs])
+    positions = torch.cat([torch.arange(c, c + n) for _, c, n, _ in reqs])
+    slot_mapping = compute_slot_mapping(block_table, query_start_loc, positions, block_size)
+    pages = (seq_lens + block_size - 1) // block_size
+    print("== 5 个请求、7 个 token ==")
+    print("query_start_loc =", query_start_loc.tolist())
+    print("seq_lens        =", seq_lens.tolist())
+    print("block_table     =", block_table.tolist())
+    print("slot_mapping    =", slot_mapping.tolist())
+    # FlashInfer 要的压缩行格式
+    print("paged_kv_indptr        =", [0] + pages.cumsum(0).tolist())
+    print("paged_kv_indices       =", [b for r in reqs for b in r[3]])
+    print("paged_kv_last_page_len =", ((seq_lens - 1) % block_size + 1).tolist())
+
+
+def online_softmax_example():
+    """R1 的 7 个 token 分两页读，边读边更新 m、l、acc。1 个 head、head_dim 2。"""
+    q = torch.tensor([1.0, 1.0])
+    k = torch.tensor([[1.0, 0], [0, 1], [2, 0], [1, 1], [0, 2], [3, 0], [1, 0]])
+    v = torch.tensor([[1.0, 0], [0, 1], [1, 1], [2, 0], [0, 2], [1, 0], [0, 1]])
+    scale = 1 / math.sqrt(2)
+    m, l, acc = torch.tensor(float("-inf")), torch.tensor(0.0), torch.zeros(2)
+    print("== R1 逐页读 ==")
+    for page in range(2):
+        s = (k[page * 4:page * 4 + 4] @ q) * scale
+        m_new = torch.maximum(m, s.max())
+        alpha = torch.exp(m - m_new)
+        p = torch.exp(s - m_new)
+        l = l * alpha + p.sum()
+        acc = acc * alpha + p @ v[page * 4:page * 4 + 4]
+        m = m_new
+        r4 = lambda x: [round(e, 4) for e in x.flatten().tolist()]
+        print(f"第 {page} 页: 分数 {r4(s)} alpha {alpha:.4f} p {r4(p)} -> m {m:.4f} l {l:.4f} acc {r4(acc)}")
+    whole = torch.softmax((k @ q) * scale, dim=0) @ v
+    print("acc / l =", [round(x, 4) for x in (acc / l).tolist()],
+          " 一次算完 =", [round(x, 4) for x in whole.tolist()])
+
+
 # ---------- 驱动：一个最小的「调度器 + 每步前向」 ----------
 
 def main():
     torch.manual_seed(0)
     hand_example()
+    batch_example()
+    online_softmax_example()
 
-    num_blocks, block_size = 8, 4
+    num_blocks, block_size = 9, 4
     num_q_heads, num_kv_heads, head_dim = 4, 2, 8
     scale = 1 / math.sqrt(head_dim)
     key_cache, value_cache = alloc_kv_cache(num_blocks, block_size, num_kv_heads, head_dim)
 
     # 调度器的状态：每个请求一行块号（0 表示还没分到）、已经算过多少个 token
-    block_table = torch.zeros((3, 3), dtype=torch.long)
-    num_computed = [0, 0, 0]
-    history = [([], []), ([], []), ([], [])]  # 对照用：每个请求连续存放的 K、V
+    block_table = torch.zeros((5, 3), dtype=torch.long)
+    num_computed = [0] * 5
+    history = [([], []) for _ in range(5)]  # 对照用：每个请求连续存放的 K、V
 
     def step(name, reqs, query_lens, pad_to=None):
         # 1. 调度器给出这一步的元数据
@@ -191,15 +240,15 @@ def main():
         assert max_diff < 1e-5
 
     print("== 分页 attention 对照 ==")
-    block_table[0, :2] = torch.tensor([3, 1])  # 请求 A：6 个 token，要 2 块
-    block_table[1, :1] = torch.tensor([4])     # 请求 B：3 个 token，要 1 块
-    step("prefill A、B", reqs=[0, 1], query_lens=[6, 3])
-    step("decode  A、B（补齐到 4 行）", reqs=[0, 1], query_lens=[1, 1], pad_to=4)
-    block_table[1, 1] = 2                      # B 的第 5 个 token 要新块
-    step("decode  A、B", reqs=[0, 1], query_lens=[1, 1])
-    block_table[0, 2] = 7                      # A 的第 9 个 token 要新块
-    block_table[2, :2] = torch.tensor([5, 6])  # 新请求 C：5 个 token
-    step("混合：A、B decode + C prefill", reqs=[0, 1, 2], query_lens=[1, 1, 5])
+    block_table[1, :2] = torch.tensor([3, 1])  # R1：6 个 token，要 2 块
+    block_table[2, 0], block_table[3, 0], block_table[4, 0] = 4, 5, 7
+    step("prefill R1–R4", reqs=[1, 2, 3, 4], query_lens=[6, 3, 4, 1])
+    # 全文的例子：R1–R4 各 decode 1 个 token，R0 刚进来、prefill 3 个；decode 的排在前面
+    block_table[3, 1] = 6                      # R3 的第 5 个 token 要新块
+    block_table[0, 0] = 2                      # 新请求 R0
+    step("混合：R1–R4 decode + R0 prefill", reqs=[1, 2, 3, 4, 0], query_lens=[1, 1, 1, 1, 3])
+    block_table[2, 1] = 8                      # R2 的第 5 个 token 要新块
+    step("decode（5 行补齐到 8 行）", reqs=[1, 2, 3, 4, 0], query_lens=[1] * 5, pad_to=8)
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@
 
 CPU 上没有 FP8 矩阵乘：FP8 的数先无损转回 float32 再乘，数值上等于 FP8 Tensor Core 乘、FP32 累加。
 
-对应文章：《算子开发（05）：attention 后端与 KV cache》第四章「FP8 与 NVFP4 KV cache：scale 从哪来，读取时谁来反量化」。
+对应文章：《算子开发（05）：attention 后端与 KV cache》第五章「FP8 与 NVFP4 KV cache」。
 """
 
 import torch

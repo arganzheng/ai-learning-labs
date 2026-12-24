@@ -3,11 +3,11 @@
 依赖：只要 PyTorch（CPU 即可，在 PyTorch 2.2.2 上跑过），不需要 GPU 和其他包。
 运行：python lora_min.py（一两秒；随机种子固定为 0，重跑输出不变）
 输出：
-  1. 第二章的手算例子（hidden 4、rank 2、三个请求分别挂 adapter 0 / 1 / 无）；
+  1. 第二章的手算例子（hidden 4、max rank 2、5 个请求共 7 个 token，挂 adapter 0 / 1 / 无）；
   2. 四个版本（按请求循环、SGMV 按段、按 adapter 分组、gather）在手算例子上的结果与矩阵乘次数；
   3. 一个大一点的批（8 个请求、4 个 adapter、rank 不同）上四个版本和 float64 参考的误差；
   4. bf16 下 gather 版（中间结果 float32）对按请求循环的差，以及按 vLLM 测试的容忍度是否通过；
-  5. vLLM 的 Triton kernel 每步要的五个元数据张量在一个 6 token 例子上的值。
+  5. vLLM 的 Triton kernel 每步要的五个元数据张量在手算例子的 7 个 token 上的值。
 
 对应文章：《算子开发（04）：LoRA：按请求挂不同 adapter 的线性层》第二、三章。
 """
@@ -155,7 +155,7 @@ def run_all(x, W, A_stk, B_stk, seq_lens, req_lora):
 # 1. 手算例子
 # ---------------------------------------------------------------------------
 def hand_example():
-    print("=== 手算例子：hidden 4、max rank 2，请求 0 挂 adapter 0、请求 1 挂 adapter 1、请求 2 不挂 ===")
+    print("=== 手算例子：hidden 4、max rank 2，5 个请求共 7 个 token ===")
     W = torch.tensor(
         [[1.0, 0, 0, 1], [0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 0, 1]]
     )  # [in, out]
@@ -165,23 +165,36 @@ def hand_example():
     A1 = torch.tensor([[1.0], [0], [1], [1]])  # [4, 1]，rank 1
     B1 = torch.tensor([[0.0, 1, 0, 1]])  # [1, 4]
     s1 = 2.0  # alpha = 2，r = 1
-    x = torch.tensor([[1.0, 2, 0, 1], [0, 1, 1, 2], [2, 0, 1, 1]])
+    x = torch.tensor(
+        [
+            [1.0, 2, 0, 1],  # t0：R0（prefill，3 个 token），adapter 0
+            [0, 2, 1, 0],  # t1：R0
+            [1, 0, 1, 1],  # t2：R0
+            [2, 0, 1, 1],  # t3：R1，不挂
+            [0, 1, 1, 2],  # t4：R2，adapter 1
+            [1, 1, 0, 0],  # t5：R3，adapter 0
+            [2, 0, 1, 0],  # t6：R4，adapter 0
+        ]
+    )
     adapters = [(A0, B0, s0), (A1, B1, s1)]
 
     print("基座 xW   :", (x @ W).tolist())
-    print("请求 0 xA0     :", (x[0] @ A0).tolist())
-    print("请求 0 (xA0)B0 :", ((x[0] @ A0) @ B0).tolist(), " × s0 =", (s0 * (x[0] @ A0) @ B0).tolist())
-    print("请求 1 xA1     :", (x[1] @ A1).tolist())
-    print("请求 1 (xA1)B1 :", ((x[1] @ A1) @ B1).tolist(), " × s1 =", (s1 * (x[1] @ A1) @ B1).tolist())
+    print("t0 xA0     :", (x[0] @ A0).tolist())
+    print("t0 (xA0)B0 :", ((x[0] @ A0) @ B0).tolist(), " × s0 =", (s0 * (x[0] @ A0) @ B0).tolist())
+    print("t4 xA1     :", (x[4] @ A1).tolist())
+    print("t4 (xA1)B1 :", ((x[4] @ A1) @ B1).tolist(), " × s1 =", (s1 * (x[4] @ A1) @ B1).tolist())
 
     A_stk, B_stk = stack_adapters(adapters, max_loras=2, max_rank=2, in_dim=4, out_dim=4)
     print("槽位 1 的 A（转置后、补到 rank 2）:", A_stk[1].tolist())
     print("槽位 1 的 s1·B（转置后、补到 rank 2）:", B_stk[1].tolist())
 
-    seq_lens, req_lora = [1, 1, 1], [0, 1, -1]
+    seq_lens, req_lora = [3, 1, 1, 1, 1], [0, -1, 1, 0, 0]
     token_lora, base_out, out = run_all(x, W, A_stk, B_stk, seq_lens, req_lora)
     ref = reference(x, W, adapters, token_lora)
-    print("参考 y    :", ref.tolist())
+    print("每个 token 的槽位:", token_lora.tolist())
+    print("参考 y：")
+    for t, row in enumerate(ref.tolist()):
+        print(f"  t{t} {row}")
     print("基座矩阵乘 1 次；各版本 LoRA 部分：")
     for name, (y, n_mm, n_bmm) in out.items():
         same = torch.equal(y.double(), ref)
@@ -262,8 +275,8 @@ def kernel_meta(token_lora, max_loras):
 
 
 def show_meta():
-    print("=== vLLM 的 kernel 元数据：6 个 token，max_loras = 3 ===")
-    token_lora = torch.tensor([0, 0, 0, -1, 1, 0])  # t0..t5：R0 三个 token、R1、R2、R3
+    print("=== vLLM 的 kernel 元数据：7 个 token，max_loras = 3 ===")
+    token_lora = torch.tensor([0, 0, 0, -1, 1, 0, 0])  # t0..t6：R0 三个 token、R1、R2、R3、R4
     order, active, num_tok, start = kernel_meta(token_lora, max_loras=3)
     print("token_lora_mapping              :", token_lora.tolist())
     print("token_indices_sorted_by_lora_ids:", order.tolist())

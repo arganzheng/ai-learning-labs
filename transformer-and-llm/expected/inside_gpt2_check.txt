@@ -1,0 +1,21 @@
+loading weights from pretrained gpt: gpt2
+forcing vocab_size=50257, block_size=1024, bias=True
+number of parameters: 123.65M
+== 1. 手写 attention 路径 vs Hugging Face GPT-2
+  The cat sat …：logits 最大差 9.54e-05（logits 最大绝对值 165），attention 权重最大差 1.55e-06
+  评测文本第 0 段：logits 最大差 4.43e-04（logits 最大绝对值 294），attention 权重最大差 5.87e-06
+  评测文本第 1 段：logits 最大差 1.32e-04（logits 最大绝对值 258），attention 权重最大差 4.59e-06
+
+== 2. 套上 hook、什么都不关时的 loss vs 原模型
+  原模型 3.611342，套 hook 3.611342，差 0.00e+00
+  （对照：关掉 L0H1 时是 3.697156，说明 hook 确实改得动结果）
+
+== 3. 各部件贡献之和 = 最后的 logit
+  'The Eiffel Tower is located in the city of' → ' Paris'：27 项之和 -94.92765，实际 logit -94.92766，差 1.15e-05
+  'The Eiffel Tower is located in the city of' → ' London'：27 项之和 -95.25203，实际 logit -95.25201，差 1.53e-05
+  'Michael Jordan plays the sport of' → ' basketball'：27 项之和 -75.56142，实际 logit -75.56143，差 1.02e-05
+  'Michael Jordan plays the sport of' → ' football'：27 项之和 -76.01589，实际 logit -76.01589，差 7.08e-08
+
+结果：第 1 项通过，第 2 项通过，第 3 项通过
+
+画图数据已存 out/inside_gpt2_check.json

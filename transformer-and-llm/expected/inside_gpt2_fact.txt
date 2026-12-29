@@ -1,0 +1,24 @@
+loading weights from pretrained gpt: gpt2
+forcing vocab_size=50257, block_size=1024, bias=True
+number of parameters: 123.65M
+== 按顺序找一句答案能进前 5 的
+  'Michael Jordan plays the sport of' → ' basketball'：概率 0.1353，第 1 名　前 5：' basketball' 0.135  ' football' 0.086  ' golf' 0.056  ' hockey' 0.036  ' rugby' 0.027
+
+选中 'Michael Jordan plays the sport of'；主语 = ['Michael', ' Jordan']，最后一个 token 是位置 1 的 ' Jordan'
+不改动时 ' basketball' 的概率 0.1353
+
+  层　　　　1. 主语末 token 看不到主语其他 token　2. 主语末 token 处 FFN 换平均　3. 最后一个 token 看不到主语
+  0～2                   0.0001              0.0488              0.0052
+  1～3                   0.0000              0.0841              0.0074
+  2～4                   0.0149              0.0952              0.0071
+  3～5                   0.0268              0.1010              0.0283
+  4～6                   0.0573              0.0901              0.1207
+  5～7                   0.1112              0.0989              0.1458
+  6～8                   0.2982              0.0948              0.0610
+  7～9                   0.1549              0.1166              0.0266
+  8～10                  0.1845              0.1395              0.0340
+  9～11                  0.1727              0.1301              0.0413
+  全部                    0.0000              0.0384              0.0000
+  改回来之后：0.1353
+
+画图数据已存 out/inside_gpt2_fact.json

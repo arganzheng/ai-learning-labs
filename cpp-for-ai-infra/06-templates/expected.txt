@@ -1,0 +1,25 @@
+== ex01_add
+sizeof(T)=4 out[0]=4
+sizeof(T)=8 out[0]=4
+== ex02_deduce_err
+does not compile, as intended
+== ex03_type_map
+8 bytes, x=0.5
+== ex04_runtime_err
+does not compile, as intended
+== ex05_capture
+by_value: 5, by_ref: 9
+== ex06_handwritten
+sizeof(T)=4 p[0]=10
+sizeof(T)=8 p[0]=30
+== ex07_macro
+4 bytes
+8 bytes
+== ex08_array_ref
+numel=24, sizeof(IntView)=16
+== ex09_if_constexpr
+3 3.5
+== ex10_requires_err
+does not compile, as intended
+== ex11_comma_err
+does not compile, as intended

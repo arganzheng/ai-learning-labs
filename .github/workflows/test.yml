@@ -109,11 +109,14 @@ jobs:
       - run: pip install pybind11
       # ThreadSanitizer needs a lower mmap randomisation than the runner's default
       - run: sudo sysctl vm.mmap_rnd_bits=28
-      - name: 01 syntax, 02 compilation model
+      # 02 prints the memory map of the linked program with gdb
+      - run: command -v gdb || (sudo apt-get update -q && sudo apt-get install -y -q gdb)
+      - name: 01 syntax, 02 compilation model, 03 project layout
         working-directory: cpp-for-ai-infra
         run: |
           (cd 01-syntax && ./run.sh)
           (cd 02-compilation-model && ./run.sh)
+          (cd 03-project-layout && ./run.sh)
       - name: mini-c10
         working-directory: cpp-for-ai-infra/mini-c10
         run: ./run.sh
@@ -130,6 +133,7 @@ jobs:
       - run: pip install numpy torch==2.14.0 --index-url https://download.pytorch.org/whl/cpu
       - working-directory: cpp-for-ai-infra/02-compilation-model/libtorch
         run: ./run.sh
+      - run: cpp-for-ai-infra/03-project-layout/wheel.sh
 
   java:
     runs-on: ubuntu-latest

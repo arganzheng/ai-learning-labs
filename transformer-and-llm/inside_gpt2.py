@@ -267,7 +267,7 @@ def check(model):
             worst_sum = max(worst_sum, err)
             print(f"  {text!r} → {(right, wrong)[w]!r}：27 项之和 {r['sum'][w]:.5f}，实际 logit {r['logit'][w]:.5f}，差 {err:.2e}")
 
-    ok = [worst_logit < 1e-3, abs(base - same) < 1e-6, worst_sum < 1e-3]
+    ok = [worst_logit < 1e-3 and worst_att < 1e-4, abs(base - same) < 1e-6, worst_sum < 1e-3]
     print("\n结果：" + "，".join(f"第 {i + 1} 项{'通过' if v else '不通过'}" for i, v in enumerate(ok)))
     save_json("check", {"max_logit_diff": worst_logit, "max_attention_diff": worst_att,
                         "loss": base, "loss_hooked": same, "max_contrib_error": worst_sum})

@@ -20,6 +20,11 @@ run nm -C "$out/add.o"
 run nm -C "$out/main.o"
 run nm "$out/add.o"
 cd "$out"; run $CXX main.o add.o -o app; ./app | tee /dev/stderr | grep -qx 6
+if command -v objdump >/dev/null; then       # the call before and after relocation
+  echo "== main.o"; objdump -d -r -C main.o | grep -A1 'call'
+  echo "== app"; objdump -d -C app | grep -E 'call.*<add'
+fi
+run nm -C app | grep -E ' (add|twice|check|main)'
 
 title "2. a shared library, and how the program finds it"
 run $CXX -shared -o libadd.so add.o
@@ -59,6 +64,16 @@ run $CXX -shared "$out/lib.o" -o "$out/libvis.so"
 if [ "$(uname)" = Linux ]; then run nm -DC "$out/libvis.so"; else run nm -gC "$out/libvis.so"; fi
 run $CXX use_exported.cpp -L"$out" -lvis "-Wl,-rpath,$ORIGIN" -o "$out/ok"; "$out/ok" | grep -qx 3
 must_fail $CXX use_unmarked.cpp -L"$out" -lvis -o "$out/bad"
+
+PYCONFIG=${PYCONFIG:-python3-config}
+if command -v "$PYCONFIG" >/dev/null; then
+  title "5b. PyMODINIT_FUNC exports the function by itself"
+  cd "$root/pyinit"
+  [ "$(uname)" = Darwin ] && undef="-undefined dynamic_lookup" || undef=""
+  run ${CC:-cc} -fPIC -fvisibility=hidden $("$PYCONFIG" --includes) -shared $undef demo.c -o "$out/demo.so"
+  if [ "$(uname)" = Linux ]; then nm -D "$out/demo.so" | grep ' T '; else nm -gU "$out/demo.so"; fi
+  (cd "$out" && "${PYCONFIG%-config}" -c 'import demo; print(demo)')
+fi
 
 title "6. error messages"
 cd "$root/errors"

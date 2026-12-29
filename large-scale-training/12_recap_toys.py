@@ -26,11 +26,10 @@ check("落盘 12N，70B（GB）", 12 * N_70 / 1e9, 847)
 check("激活 34sbh，70B 每层（GB）", 34 * S * B * H / 1e9, 2.28)
 flop_tok = 6 * N_70F + 6 * L * S * H
 check("每 token 6N+6Lsh，70B（GFLOP）", flop_tok / 1e9, 449)
-# 吞吐账用 6N+12Lsh（第七篇的 4.81e11），理论下限对 2.0 是取整
-flop_tp = 6 * N_70F + 12 * L * S * H
-check("每 token 6N+12Lsh，70B（GFLOP）", flop_tp / 1e9, 481)
-t_min = 4e6 * flop_tp / (1024 * 989e12)
-check("理论 step 下限（s，文中取整为 2.0）", t_min, 1.9, tol=0.02)
+# 吞吐账用同一个 6N+6Lsh（因果 mask）；global batch 512 条 × 8192
+t_min = 512 * S * flop_tok / (1024 * 989e12)
+check("理论 step 下限（s）", t_min, 1.86, tol=0.005)
+check("42% MFU 的 step 时间（s）", t_min / 0.42, 4.43, tol=0.005)
 
 # ---- 第二/七篇：气泡 ----
 check("候选 A 气泡 (p-1)/(vm)，p=4 v=4 m=16（%）",
@@ -59,7 +58,7 @@ def G(Td, Tr, Tl, tau, delta):
 
 check("G 场景 A 同步（%）", G(600, 300, 120, 2580, 300), 70.8)
 check("G 场景 B 异步（%）", G(600, 300, 120, 468, 10), 86.7)
-check("G 场景 C 异步+快检测重启（%）", G(60, 30, 60, 468, 10), 94.5)
+check("G 场景 C 异步+快检测+热备节点（%）", G(120, 180, 60, 468, 10), 92.6)
 
 # ---- 第十一篇：成本 ----
 check("1 个 MFU 点 = 30 天 / 42（天）", 30 / 42, 0.71)

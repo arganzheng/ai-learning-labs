@@ -48,7 +48,7 @@ def _arrow(ax, a, b, color="#555555", lw=1.2, ms=11):
 
 
 def five_terms():
-    """F1：损失时间五项，16K 卡场景 B(损失 13.3%) → C(损失 5.5%)。loss-only。"""
+    """F1：损失时间五项，16K 卡场景 B(损失 13.3%) → C(损失 7.4%)。loss-only。"""
     fig, ax = _canvas(7.6, 4.2, (0, 12), (0, 6.4))
     _label(ax, 6, 6.1, "一次故障的损失时间五项（16K 卡，§二.4 场景 B → C）",
            12, weight="bold")
@@ -57,7 +57,7 @@ def five_terms():
             ("δ/τ", RED, C["red"])]
     rows = [
         ("B：$T_d$ = 600s", [5.5, 2.7, 1.1, 2.1, 1.9], "损失 13.3%，G 86.7%"),
-        ("C：$T_d$ = 60s", [0.5, 0.3, 0.5, 2.1, 2.0], "损失 5.5%，G 94.5%"),
+        ("C：$T_d$ = 120s", [1.1, 1.6, 0.5, 2.1, 2.0], "损失 7.4%，G 92.6%"),
     ]
     def mx(v):
         return 1.9 + v / 14 * 8.8
@@ -109,10 +109,10 @@ def five_terms():
         _label(ax, x + 0.3, y + 0.28, tot, 10.5, ha="left", weight="bold")
         if r == 1:
             _label(ax, mx(0) + 0.05, y - 0.42,
-                   "$T_d$ 0.5% · $T_r$ 0.3% · $T_l$ 0.5% · $\\tau/2$ 2.1% · $\\delta/\\tau$ 2.0%",
+                   "$T_d$ 1.1% · $T_r$ 1.6% · $T_l$ 0.5% · $\\tau/2$ 2.1% · $\\delta/\\tau$ 2.0%",
                    10.5, ha="left", color="#444444")
             _label(ax, mx(0) + 0.05, y - 0.78,
-                   "$T_d$ 600 s → 60 s：5.5% → 0.5%（§三.3 心跳检测）",
+                   "$T_d$ 600 s → 120 s：5.5% → 1.1%（固定 section 超时）",
                    10.5, ha="left", color="#444444")
     for gx in range(0, 15, 2):
         ax.plot([mx(gx), mx(gx)], [1.72, 1.86], color="#bbbbbb", lw=0.6, zorder=0)
@@ -123,13 +123,13 @@ def five_terms():
 
 
 def restart_lanes():
-    """F2：三种恢复方式，同一时间轴；区间取 §四.4 表中点。"""
+    """F2：三种恢复方式，同一时间轴；时长取场景 B、C 的假设。"""
     fig, ax = _canvas(7.6, 4.4, (0, 12), (0, 6.6))
-    _label(ax, 6, 6.3, "一次故障的三种恢复路径（同一分钟轴，区间取正文中点）",
+    _label(ax, 6, 6.3, "一次故障的三种恢复路径（同一分钟轴，时长为假设值）",
            12, weight="bold")
-    # 0–18 min → x 2.4–10.8
+    # 0–24 min → x 2.4–10.8
     def mx(v):
-        return 2.4 + v / 18 * 8.4
+        return 2.4 + v / 24 * 8.4
     # 阶段类型颜色：检测 / 重建进程与通信 / 加载 / 回退重算 / 其他
     C_DET, C_REB, C_LOAD, C_REW, C_OTH = RED, BLUE, GRAY, PURPLE, ORANGE
     legend = [("检测", C_DET), ("重建进程与通信", C_REB), ("加载", C_LOAD),
@@ -141,16 +141,14 @@ def restart_lanes():
         lx += 0.78 + len(lname) * 0.19 + 0.5
     # 段（min）：中点估算，见文末 caption；notes 是窄段的秒数
     lanes = [
-        ("进程重启", [
-            ("检测", 10.0, C_DET), ("rendezv", 0.38, C_REB), ("进程+CUDA", 0.92, C_REB),
-            ("comm 初始化", 1.0, C_REB), ("数据集", 0.58, C_OTH),
-            ("加载", 2.0, C_LOAD), ("回退", 2.2, C_REW)],
-         ("rendezv 22s · 进程+CUDA 55s · comm 60s ·",
-          "数据集 35s · 加载 2min · 回退 2.2min")),
-        ("进程内重启", [
-            ("检测", 1.0, C_DET), ("abort+清理", 0.4, C_REB), ("comm 重建", 0.35, C_REB),
-            ("加载", 0.5, C_LOAD), ("回退", 2.2, C_REW)],
-         ("检测 60s · abort 24s · comm 21s · 加载 30s · 回退 2.2min",)),
+        ("torchrun 重启", [
+            ("检测", 10.0, C_DET), ("重启", 5.0, C_REB),
+            ("加载", 2.0, C_LOAD), ("回退", 3.9, C_REW)],
+         ("检测 10min · 重启 5min（含等替换节点）· 加载 2min · 回退 3.9min",)),
+        ("作业内重启", [
+            ("检测", 2.0, C_DET), ("重启", 3.0, C_REB),
+            ("加载", 1.0, C_LOAD), ("回退", 3.9, C_REW)],
+         ("检测 2min · 重启 3min（进程、CUDA、NCCL 全部重建）· 加载 1min · 回退 3.9min",)),
         ("torchft 副本组", [
             ("检测", 0.1, C_DET), ("quorum", 1.0, C_REB), ("heal", 0.5, C_LOAD)],
          ("检测 6s · quorum ≤60s · heal 30s；其余副本组不中断",)),
@@ -160,7 +158,7 @@ def restart_lanes():
         _label(ax, 2.08, y + 0.28, lane, 10, ha="right", weight="bold")
         x = mx(0)
         for name, dur, fc in segs:
-            w = dur / 18 * 8.4
+            w = dur / 24 * 8.4
             p = _card(ax, x, y, w, 0.56, "", fc=fc, ec="#888888", lw=0.6)
             if w >= 2.0:
                 _label(ax, x + w / 2, y + 0.28, f"{name} {dur:.1f}min", 10, in_box=p)
@@ -169,11 +167,11 @@ def restart_lanes():
         for k, ln in enumerate(note):
             _label(ax, mx(0) + 0.05, y - 0.32 - k * 0.32, ln, 10, ha="left",
                    color="#555555")
-    for gx in range(0, 19, 3):
+    for gx in range(0, 25, 3):
         ax.plot([mx(gx), mx(gx)], [0.98, 1.14], color="#bbbbbb", lw=0.6, zorder=0)
         _label(ax, mx(gx), 0.78, f"{gx}", 10, color="#666666")
-    _label(ax, 6, 0.55, "横轴：分钟。段长取 §四.4 / §五.4 / §六 区间中点；回退 $\\tau/2 \\approx 2.2$ min", 10.5)
-    _label(ax, 6, 0.18, "（$\\tau_{opt} \\approx 4.4$ min，$\\delta=10$ s 异步）三行相同；torchft 不经过存储与全局重启。", 10.5)
+    _label(ax, 6, 0.55, "横轴：分钟。前两行是场景 B、C 的假设值；回退 $\\tau/2 \\approx 3.9$ min", 10.5)
+    _label(ax, 6, 0.18, "（$\\tau_{opt} \\approx 7.8$ min，$\\delta=10$ s 异步）前两行相同；torchft 不经过存储与全局重启。", 10.5)
     save(fig, "fault-tolerance-restart-lanes")
 
 

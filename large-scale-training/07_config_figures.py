@@ -162,13 +162,13 @@ def mfu_waterfall():
         _label(ax, g, 0.95, f"{g}", 10, color="#666666")
     items = [
         ("目标", 42.0, 0, BLUE, ""),
-        ("kernel 效率", -1.5, 0, GRAY, ""),
-        ("未重叠通信", -3.0, 0, RED, ""),
-        ("straggler", -2.0, 0, PURPLE, ""),
-        ("CPU 发射", -1.5, 0, RED, ""),
-        ("重计算白算", -1.0, 0, RED, ""),
-        ("PP 气泡", -0.5, 0, GRAY, ""),
-        ("数据等待", -0.5, 0, GRAY, ""),
+        ("kernel 效率", -1.4, 0, GRAY, ""),
+        ("未重叠通信", -2.9, 0, RED, ""),
+        ("straggler", -2.2, 0, PURPLE, ""),
+        ("CPU 发射", -1.6, 0, RED, ""),
+        ("重计算白算", -0.9, 0, RED, ""),
+        ("PP 气泡", -0.6, 0, GRAY, ""),
+        ("数据等待", -0.4, 0, GRAY, ""),
         ("实测", 0, 32.0, ORANGE, ""),
     ]
     level = 42.0
@@ -188,7 +188,7 @@ def mfu_waterfall():
                 _label(ax, level - d / 2, y, f"{d:+.1f}".replace("-", "−"), 10, in_box=p)
             else:  # 窄段的点数标在段右侧
                 _label(ax, level - d + 0.5, y, f"{d:+.1f}".replace("-", "−"), 10, ha="left")
-    _label(ax, 35, 0.35, "四项配置错误（通信、重计算、kernel、CPU）共 6 点先修；straggler 归第九篇；", 10)
+    _label(ax, 35, 0.35, "四项配置错误（通信、重计算、kernel、CPU）共约 7 点先修；straggler 归第九篇；", 10)
     _label(ax, 35, -0.1, "气泡是结构问题；数据等待归第十篇——先修配置错误，再查硬件，最后碰结构。", 10)
     save(fig, "thousand-gpu-configuration-mfu-waterfall")
 

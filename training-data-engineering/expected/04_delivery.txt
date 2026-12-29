@@ -10,10 +10,14 @@ tokenize：262.3B ÷ 390,570 token/s/核 = 187 核·小时；2496 核 0.1 小时
   每片 4096 MiB：   244 片
 训练吞吐：64 × 989 TFLOPS × 40% ÷ (6 × 8e9) = 527,467 token/s，64.4 个 8192 token 的样本/s
   需要的读带宽：2.1 MB/s（全部 rank 合计）
-  Megatron 对象存储读取：每个 reader 只缓存一块 256 MiB；样本顺序打乱后几乎每个样本都落在另一块，
-  每个样本取一整块：64.4 × 256 MiB = 16.1 GiB/s，是需要量的 8,192 倍
-  bin_chunk_nbytes =  1 MiB：  64.4 MiB/s，每秒约 64 个请求，是需要量的 32 倍
-  bin_chunk_nbytes = 64 KiB：   4.0 MiB/s，每秒约 64 个请求，是需要量的 2 倍
+  Megatron 对象存储读取：一个样本里每篇文档各发一次 Range 请求（每个 reader 只缓存一块，文档顺序已打乱）
+    web   每篇平均 771 token → 每个样本约 11.6 篇
+    edu   每篇平均 1,045 token → 每个样本约 8.8 篇
+    synth 每篇平均 360 token → 每个样本约 23.7 篇
+  以 web 为例：每秒 64.4 个样本 × 11.6 篇 = 749 次请求
+  bin_chunk_nbytes = 256 MiB：187 GiB/s，是需要量的 95,300 倍
+  bin_chunk_nbytes =   1 MiB：749 MiB/s，是需要量的 372 倍
+  bin_chunk_nbytes =  64 KiB： 47 MiB/s，是需要量的 23 倍
   web   .idx：276M 篇 × 20 B = 5.5 GB
   edu   .idx：20M 篇 × 20 B = 0.4 GB
   synth .idx：80M 篇 × 20 B = 1.6 GB

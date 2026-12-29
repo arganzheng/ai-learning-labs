@@ -1,0 +1,7 @@
+77 篇，tokenize 0.38 s，203 篇/秒/核
+长度（BERT token，截断到 512）：最短 46，最长 512，截断的 35 篇
+第 3–10 篇的长度：[115, 156, 512, 512, 46, 512, 512, 174]；batch=4 原顺序要算 4096，排序后要算 2744，真实 2539
+batch=16：真实 token 27967；原顺序要算 39424（padding 占 29%）；按长度排序后要算 31456（padding 占 11%）
+打分 137.2 s，0.6 篇/秒（CPU 单线程）
+int_score 分布： {0: 12, 1: 41, 2: 17, 3: 6, 4: 1, 5: 0} ；≥3 的 7 篇
+最高分 3.96：'For those unfamiliar with Cornish, it is classed as a p-Celtic member of the fam'

@@ -271,7 +271,7 @@ def resume_number_line():
     _label(ax, xc - 3.8, y + 0.62, "已消费（不再喂）", 10, ha="center",
            color="#555555")
     _label(ax, 6, 1.15, "跳过 n 个 batch = 这个整数加 n·B；换 DP 度 = 分片方式变、全序不变。", 10)
-    _label(ax, 6, 0.78, "StatefulDataLoader 存的是同一位置的迭代器状态，下一个 batch 同样 [56..63]（不可换 DP）。", 10)
+    _label(ax, 6, 0.78, "迭代器状态式的加载器记的是「本 rank 读到切片里第几篇」，换 DP 后切片变了，这个下标就失效。", 10)
     save(fig, "training-stability-resume-number-line")
 
 

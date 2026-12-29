@@ -9,12 +9,15 @@
     packing 长尾序列长采样（固定 seed）：pad-to-max vs 贪心装进 4096 的利用率，
             并打印一条打包行的 cu_seqlens / position_ids
     resume  (a) Megatron 式整数位置重启（index sampler）
-            (b) torchdata StatefulDataLoader state_dict/load_state_dict
+            (b) 迭代器状态式（按 torchtitan v0.5.0 / Grain 的规则写的纯 Python 小模型，不依赖 grain）：
+                每 rank 切片 + 打包残余 + 预取队列，恢复、换 seed、换 DP 各试一次
 """
+import collections
 import copy
 import json
 import math
 import os
+import random
 import sys
 import tempfile
 
@@ -311,24 +314,111 @@ def cmd_resume():
     print(f"  consumed_train_samples={consumed} → sampler range({consumed},{total})")
     print(f"  恢复后第 1 个 batch = {run2[crash_step]}")
     print(f"  与不中断的第 {crash_step} 步 batch {run1[crash_step]} 相同: {same}")
-    print("\n(b) torchdata StatefulDataLoader")
+    print("\n(b) 迭代器状态式：每 rank 切片 → 打包 → 预取队列")
+    _resume_iterator_state()
+
+
+class RankLoader:
+    """一个 DP rank 的加载器：打乱文档 → 取本 rank 的连续切片 → 拼成定长行 → 预取。
+
+    状态只记「读到切片里第几篇、这篇用掉了多少 token」，残余 token 不存，恢复时重读那一篇。
+    预取队列里每一行都带着「交付它之后」的状态，行被取走时状态才生效。
+    """
+
+    def __init__(self, doc_lens, rank, dp, row_len=8, seed=42, prefetch=2):
+        order = list(range(len(doc_lens)))
+        random.Random(seed).shuffle(order)
+        base, extra = divmod(len(order), dp)
+        start = rank * base + min(rank, extra)
+        self.docs = order[start:start + base + (rank < extra)]
+        self.lens, self.rank, self.dp = doc_lens, rank, dp
+        self.row_len, self.prefetch = row_len, prefetch
+        self.produced = {"next_index": 0, "offset": 0}   # 后台读到哪
+        self.delivered = dict(self.produced)             # 训练取到哪
+        self.queue = collections.deque()
+
+    def _make_row(self):
+        i, off, row, need = self.produced["next_index"], self.produced["offset"], [], self.row_len
+        while need:
+            doc = self.docs[i % len(self.docs)]          # repeat：读完一遍接着读
+            take = min(need, self.lens[doc] - off)
+            row.append((doc, off, off + take))
+            need, off = need - take, off + take
+            if off == self.lens[doc]:
+                i, off = i + 1, 0
+        self.produced = {"next_index": i, "offset": off}
+        return row
+
+    def __next__(self):
+        while len(self.queue) < self.prefetch + 1:
+            row = self._make_row()
+            self.queue.append((row, dict(self.produced)))
+        row, self.delivered = self.queue.popleft()
+        return row
+
+    def state_dict(self):
+        return {"version": 1, "dp_world_size": self.dp, f"dp_rank_{self.rank}": dict(self.delivered)}
+
+    def load_state_dict(self, sd):
+        if sd["dp_world_size"] != self.dp:
+            raise ValueError(f"DP {sd['dp_world_size']} → {self.dp}：拒绝恢复")
+        self.produced = dict(sd[f"dp_rank_{self.rank}"])
+        self.delivered = dict(self.produced)
+        self.queue.clear()
+
+
+def _fmt(row):
+    return " ".join(f"d{d}[{a}:{b}]" for d, a, b in row)
+
+
+def _resume_iterator_state():
+    lens = [random.Random(100 + i).randint(3, 12) for i in range(20)]
+    ref = RankLoader(lens, rank=0, dp=2)
+    print(f"  20 篇文档，dp=2，每行 8 个 token；rank 0 的切片 = {ref.docs}")
+    print(f"  各篇长度 = {[lens[d] for d in ref.docs]}")
+    rows = [next(ref) for _ in range(8)]
+
+    live = RankLoader(lens, rank=0, dp=2)
+    for s in range(3):
+        print(f"  第 {s} 步的行 = {_fmt(next(live))}")
+    sd = live.state_dict()
+    print(f"  第 2 步后 state_dict = {sd}")
+    print(f"  此时后台已读到 {live.produced}，队列里 {len(live.queue)} 行未交付")
+
+    new = RankLoader(lens, rank=0, dp=2)
+    new.load_state_dict(sd)
+    got = [next(new) for _ in range(5)]
+    print(f"  恢复后第 1 行 = {_fmt(got[0])}")
+    print(f"  恢复后 5 行与不中断相同: {got == rows[3:8]}")
+
+    wrong = dict(sd, dp_rank_0=dict(live.produced))
+    skip = RankLoader(lens, rank=0, dp=2)
+    skip.load_state_dict(wrong)
+    print(f"  若误存「后台读到哪」：恢复后第 1 行等于原来的第 {rows.index(next(skip))} 步，漏掉 {len(live.queue)} 行")
+
+    other = RankLoader(lens, rank=0, dp=2, seed=43)
+    other.load_state_dict(sd)
+    row = next(other)
+    print(f"  换 seed 恢复：不报错，第 1 行 = {_fmt(row)}，与原来相同: {row == rows[3]}")
+
+    # 换 DP：先看校验，再看绕过校验会怎样
     try:
-        from torchdata.stateful_dataloader import StatefulDataLoader
-    except ImportError:
-        print("  torchdata 未安装，跳过 (b)")
-        return
-    ds = list(range(96))
-    dl = StatefulDataLoader(ds, batch_size=8, shuffle=False, num_workers=0)
-    it = iter(dl)
-    for _ in range(crash_step):
-        next(it)
-    sd = dl.state_dict()
-    dl2 = StatefulDataLoader(ds, batch_size=8, shuffle=False, num_workers=0)
-    dl2.load_state_dict(sd)
-    b_new = next(iter(dl2)).tolist()
-    print(f"  7 步后 state_dict → 新 loader load_state_dict")
-    print(f"  新 loader 第 1 个 batch = {b_new}")
-    print(f"  与预期 {list(range(56, 64))} 相同: {b_new == list(range(56, 64))}")
+        RankLoader(lens, rank=0, dp=4).load_state_dict(sd)
+    except ValueError as e:
+        print(f"  换 DP 恢复：ValueError: {e}")
+    seen, plan = set(), {}
+    for r in range(2):                                    # dp=2 时前 3 步读过的文档
+        ld = RankLoader(lens, rank=r, dp=2)
+        for _ in range(3):
+            seen |= {d for d, _, _ in next(ld)}
+        plan[r] = ld.delivered["next_index"]
+    again, skipped = set(), set()
+    for r in range(4):                                    # 硬把下标搬到 dp=4 的切片上
+        ld = RankLoader(lens, rank=r, dp=4)
+        k = plan[r % 2]
+        skipped |= set(ld.docs[:k]) - seen
+        again |= set(ld.docs[k:]) & seen
+    print(f"  若绕过校验、把下标 {plan} 照搬到 dp=4：没读过却被跳过 {sorted(skipped)}，读过又要再读 {sorted(again)}")
 
 
 # -------------------------------------------------------------------- main --

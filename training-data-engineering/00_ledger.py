@@ -108,3 +108,25 @@ syn_h = syn_tok / FP_TPS / 3600
 print(f"{EDU_DOCS/1e6:.2f}M 篇 × 4 × {avg_out:.0f} = {syn_tok/1e9:.1f}B token")
 print(f"÷ {FP_TPS} token/s/卡 = {syn_h:,.0f} H100 小时；32 卡 {syn_h/GPUS:.1f} 小时 = {syn_h/GPUS/24:.2f} 天")
 print(f"FinePhrase 全量：100 卡 {FP_GPU_H/100/24:.1f} 天")
+
+print("\n== 第三篇：一个引擎实例 ==")
+# SmolLM2-1.7B-Instruct config.json：24 层，32 个 KV 头（没有 GQA），head_dim 64，bf16
+LAYERS, KV_HEADS, HEAD_DIM, PARAMS = 24, 32, 64, 1.71e9
+TPL = (111 + 137 + 116 + 89) / 4   # 四个模板套上聊天模板后、不含文档的 token 数（SmolLM2 tokenizer 实测）
+edu_doc_tok = edu_tok / EDU_DOCS   # 按 GPT-2 token 计，假设 SmolLM2 tokenizer 的篇长相同
+prompt = edu_doc_tok + TPL
+print(f"每条请求的输入 ≈ {edu_doc_tok:.0f}（文档）+ {TPL:.0f}（模板）= {prompt:.0f} token，输出 {avg_out:.0f}")
+p_tok = EDU_DOCS * 4 * prompt
+print(f"prefill 合计 {p_tok/1e9:.1f}B token，是输出的 {p_tok/syn_tok:.1f} 倍")
+share = EDU_DOCS * (edu_doc_tok + 4 * TPL)
+print(f"文档放在模板前面、四种格式共享文档前缀：prefill {share/1e9:.1f}B token，少 {1-share/p_tok:.0%}")
+pf = 2 * PARAMS * p_tok
+print(f"prefill 算量 2 × {PARAMS:.3g} × {p_tok:.3g} = {pf:.2e} FLOP；按 50% 利用率（假设）{pf/(0.5*989e12)/3600:.0f} H100 小时")
+kv = 2 * LAYERS * KV_HEADS * HEAD_DIM * 2
+print(f"KV cache 每 token {kv:,} B = {kv/1024:.0f} KiB")
+pool = 80e9 * 0.90 - PARAMS * 2 - 4e9   # 4 GB 给激活与 CUDA graph（假设）
+ctx = prompt + avg_out / 2
+print(f"KV 池 ≈ 72 − {PARAMS*2/1e9:.1f}（权重）− 4（假设）= {pool/1e9:.1f} GB → {pool/kv/1e3:.0f}k token")
+print(f"一条在跑的序列平均占 {prompt:.0f} + {avg_out/2:.0f} = {ctx:.0f} token → 同时约 {pool/kv/ctx:.0f} 条（max_num_seqs=2048 不是瓶颈）")
+print(f"每个 decode 步要读：权重 {PARAMS*2/1e9:.1f} GB + 在跑序列的 KV ≈ {pool/1e9:.0f} GB")
+

@@ -1,4 +1,3 @@
-// 故意编不过：忘了 #include <vector>
 #include <cstdio>
 
 int main() {

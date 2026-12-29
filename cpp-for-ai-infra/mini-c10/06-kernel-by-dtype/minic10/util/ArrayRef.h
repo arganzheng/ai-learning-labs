@@ -18,7 +18,15 @@ class ArrayRef {
   ArrayRef(const T* data, size_t size) : data_(data), size_(size) {}
   // 下面两个让 f(vec) 和 f({2, 3}) 都能直接调用 f(ArrayRef)
   ArrayRef(const std::vector<T>& v) : data_(v.data()), size_(v.size()) {}
-  ArrayRef(const std::initializer_list<T>& l) : data_(l.size() == 0 ? nullptr : l.begin()), size_(l.size()) {}
+  // g++ 会提醒：花括号里的数组只活到这条语句结束。直接当参数传没有问题，存成变量就会悬垂
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winit-list-lifetime"
+#endif
+  ArrayRef(const std::initializer_list<T>& l) : data_(l.begin()), size_(l.size()) {}
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
   const T* begin() const { return data_; }
   const T* end() const { return data_ + size_; }

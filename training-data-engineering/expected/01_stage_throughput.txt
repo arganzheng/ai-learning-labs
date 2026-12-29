@@ -1,0 +1,12 @@
+WARC 记录 2817 条，其中 HTML 响应 914 页，读取+解码 1.14 s
+
+段                             输入    留下     耗时 s     篇/秒/核
+正文抽取 Trafilatura             914   855   123.33         7
+语言识别 LanguageFilter          855   744     7.05       121
+GopherRepetitionFilter       744   523    12.54        59
+GopherQualityFilter          523   112     8.67        60
+C4QualityFilter              112    99     2.55        44
+FineWebQualityFilter          99    77     1.74        57
+合计（每个 HTML 页）                914    77   155.88         6
+抽取占 CPU 时间 79%
+写出 77 篇到 survivors.jsonl

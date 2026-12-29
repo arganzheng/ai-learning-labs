@@ -26,7 +26,7 @@ GPUS = 32
 # 在 2013 年的 i7-4770HQ 上单核测得约 8。服务器核按 20 算。
 EXTRACT_PPS = 20
 EXTRACT_SHARE = 0.79           # 01_stage_throughput.py：抽取占作业一各段 CPU 时间的比例
-TOKENIZE_DPS = 213              # 02_score_batches.py：BERT tokenizer 单核每秒篇数（i7-4770HQ）
+TOKENIZE_DPS = 203              # 02_score_batches.py：BERT tokenizer 单核每秒篇数（i7-4770HQ）
 CPU_NODES, CPU_NODE_CORES = 16, 128   # 设定：16 台 128 核 CPU 节点
 
 print("== 语料 ==")

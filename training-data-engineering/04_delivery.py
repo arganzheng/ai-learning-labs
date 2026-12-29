@@ -36,7 +36,7 @@ print(f"三份合计 {total/1e9:.1f}B token × {B_TOK} B = {total*B_TOK/1e12:.2f
 if TOK_PER_S:
     ch = total / TOK_PER_S / 3600
     print(f"tokenize：{total/1e9:.1f}B ÷ {TOK_PER_S:,.0f} token/s/核 = {ch:,.0f} 核·小时；2496 核 {ch/2496:.1f} 小时")
-for mib in (256, 1024, 4096):
+for mib in (64, 256, 1024, 4096):
     print(f"  每片 {mib:>4} MiB：{total*B_TOK/(mib*2**20):>6,.0f} 片")
 # 训练端：8B 模型、64 张 H100、MFU 40%（假设）
 P, GPUS, MFU, PEAK, SEQ = 8e9, 64, 0.40, 989e12, 8192
@@ -111,3 +111,9 @@ for d, name in enumerate(["web", "edu", "synth"]):
     tag = "从未读过却被当成读过（跳过）" if diff > 0 else ("读过的会再读一遍" if diff < 0 else "不变")
     print(f"  {name:5s}：{used1[d]:>7,} → {used2[d]:>7,}，差 {diff:+,}（{tag}）")
 print(f"  新来源 new：{used2[3]:,}，差 +{used2[3]:,}（前 {used2[3]:,} 个样本从未读过却被当成读过）")
+
+# 按行（文档）定权重时，token 比例是多少：Energon 的 BinIdx、Ray Data 的 mix 都按样本数配比
+AVG = {"web": 212.6e9 / 276e6, "edu": 20.9e9 / 19.98e6, "synth": 28.8e9 / (19.98e6 * 4)}
+tok = [w * a for w, a in zip(W1, AVG.values())]
+print("每篇平均 token：" + "，".join(f"{k} {v:.0f}" for k, v in AVG.items()))
+print("按篇数配 0.60 / 0.25 / 0.15 时，token 比例是 " + " / ".join(f"{t/sum(tok):.3f}" for t in tok))

@@ -115,7 +115,9 @@ for d, name in enumerate(["web", "edu", "synth"]):
 print(f"  新来源 new：{used2[3]:,}，差 +{used2[3]:,}（前 {used2[3]:,} 个样本从未读过却被当成读过）")
 
 # 按行（文档）定权重时，token 比例是多少：Energon 的 BinIdx、Ray Data 的 mix 都按样本数配比
-AVG = {"web": 212.6e9 / 276e6, "edu": 20.9e9 / 19.98e6, "synth": 28.8e9 / (19.98e6 * 4)}
+FW_DOCS, EDU_DOCS = 275_924_241, 19_983_600                           # 与 00_ledger.py 相同
+EDU_TOK = 61_337_371_523 / (624_181_992_764 / 212.6e9)                 # 按 Parquet 字节比推算，同 00_ledger.py
+AVG = {"web": 212.6e9 / FW_DOCS, "edu": EDU_TOK / EDU_DOCS, "synth": 28.8e9 / (EDU_DOCS * 4)}
 tok = [w * a for w, a in zip(W1, AVG.values())]
 print("每篇平均 token：" + "，".join(f"{k} {v:.0f}" for k, v in AVG.items()))
 print("按篇数配 0.60 / 0.25 / 0.15 时，token 比例是 " + " / ".join(f"{t/sum(tok):.3f}" for t in tok))

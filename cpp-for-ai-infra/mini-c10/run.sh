@@ -26,7 +26,9 @@ for dir in ${1:-}*/; do
     if [ -f "$dir/examples/demo.py" ]; then PYTHONPATH="build/$dir" "$PYTHON" "$dir/examples/demo.py"; fi
   } | sed "s|$PWD/$dir/||" > "build/$dir/out.txt"   # 去掉绝对路径
   if [ $update = 1 ]; then cp "build/$dir/out.txt" "$dir/expected.txt"; fi
-  diff -u "$dir/expected.txt" "build/$dir/out.txt"
+  # 宏调用跨多行时，__LINE__ 在 g++ 上是第一行，在 clang 上是最后一行，所以比较时忽略行号
+  norm() { sed -E 's/(\.(cpp|h)):[0-9]+/\1:LINE/' "$1"; }
+  diff -u <(norm "$dir/expected.txt") <(norm "build/$dir/out.txt")
   if [ -f "$dir/check.sh" ]; then BUILD="$PWD/build/$dir" bash "$dir/check.sh"; fi
 done
 echo "all steps passed"

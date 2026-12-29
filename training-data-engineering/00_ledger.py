@@ -67,6 +67,39 @@ for v in (11, 20, 100):
     print(f"  抽取速度 {v:>3} 页/秒/核：作业一 {j:>8,.0f} 核·小时，{cpu_total} 核跑 {j/cpu_total:5.1f} 小时")
 print(f"作业二每张卡要配 tokenize 核：{dps:.0f} ÷ {TOKENIZE_DPS} = {dps/TOKENIZE_DPS:.1f} 个；8 卡 {8*dps/TOKENIZE_DPS:.0f} 个（每台 GPU 节点 {H100_NODE_CORES} 核）")
 
+print("\n== 第二篇：去重各步的数据量（NeMo Curator v1.4.0 默认参数）==")
+N = dedup_docs
+R = N - FW_DOCS                  # 去重删掉的篇数
+print(f"去重输入 N ≈ {N/1e6:.0f}M 篇，删掉 R = N − {FW_DOCS/1e6:.0f}M ≈ {R/1e6:.0f}M 篇")
+pq_per_doc = FW_PARQUET_B / FW_DOCS
+print(f"读入 Parquet（按 FineWeb 每篇 {pq_per_doc:,.0f} B 推算）≈ {N*pq_per_doc/1e12:.2f} TB")
+ex_row = 8 + 32 + 4              # int64 id + md5 十六进制字符串 32 B + 字符串偏移 4 B
+print(f"精确去重：每行 {ex_row} B（id + md5），按哈希 shuffle {N*ex_row/1e9:.0f} GB")
+sig = 20 * 13 * 4                # 20 band × 13 个 32 位哈希
+print(f"MinHash 签名：{20*13} 个 × 4 B = {sig} B/篇，合计 {N*sig/1e9:.0f} GB（落盘）")
+lsh_row = 8 + 36 + 4             # int64 id + "bNN_"+md5 约 36 B + 偏移 4 B
+print(f"LSH 一行（id, bucket）≈ {lsh_row} B；每篇每个 band 一行")
+print(f"  每轮 5 个 band：{N*5/1e9:.2f}B 行，{N*5*lsh_row/1e9:.0f} GB；4 轮合计 {N*20*lsh_row/1e9:.0f} GB")
+for g, n in ((8, 1), (24, 3), (32, 4)):
+    print(f"  {g:>2} 卡（{n} 台）：每轮离开本卡 {(g-1)/g:.0%} ≈ {N*5*lsh_row*(g-1)/g/1e9:.0f} GB，跨节点 {(n-1)/n:.0%} ≈ {N*5*lsh_row*(n-1)/n/1e9:.0f} GB")
+print(f"边（两个 int64 = 16 B）：至少 R 条 = {R*16/1e9:.1f} GB；20 个 band 都撞上时最多约 20R = {20*R*16/1e9:.0f} GB（假设）")
+dt_line = 8 * 8 + 4              # datatrove：每桶 8 个 64 位哈希 + 4 B 文档号
+print(f"对照 datatrove（FineWeb 配置 14 桶 × 8 个 64 位）：每篇 {14*dt_line} B，合计 {N*14*dt_line/1e9:.0f} GB")
+print("S 曲线 P = 1 − (1 − s^r)^b：")
+for s_ in (0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9):
+    p1 = 1 - (1 - s_**8)**14; p2 = 1 - (1 - s_**13)**20
+    print(f"  s = {s_:.2f}：datatrove(r=8,b=14) {p1:6.1%}   Curator(r=13,b=20) {p2:6.1%}")
+print(f"阈值近似 (1/b)^(1/r)：datatrove {(1/14)**(1/8):.3f}，Curator {(1/20)**(1/13):.3f}")
+# 语义去重：在模糊去重之后的 FW_DOCS 篇上做；embeddinggemma-300m，768 维，float16 存
+D, P_EMB, MFU, H100_FP16 = 768, 3.08e8, 0.30, 989e12   # MFU 30% 是假设
+emb_b = FW_DOCS * D * 2
+print(f"语义去重：{FW_DOCS/1e6:.0f}M 篇 × {D} 维 × 2 B = {emb_b/1e9:.0f} GB 向量")
+flops = 2 * P_EMB * FW_TOK
+print(f"  算向量：2 × {P_EMB:.3g} 参数 × {FW_TOK/1e9:.0f}B token = {flops:.2e} FLOP；MFU {MFU:.0%}（假设）→ {flops/(MFU*H100_FP16)/3600:.0f} H100 小时")
+for K in (100, 1000):
+    pw = D * FW_DOCS**2 / K
+    print(f"  簇内两两：K = {K:>4} 个等大簇 → 每簇 {FW_DOCS/K/1e6:.2f}M 篇 {FW_DOCS/K*D*2/1e9:.1f} GB，约 {pw:.2e} FLOP（每对 {D} 次乘加），峰值算力下 {pw/H100_FP16/60:.1f} 分钟")
+
 print("\n== c：合成数据 ==")
 avg_out = FP_TOK / FP_SAMPLES
 print(f"FinePhrase 每条输出平均 {avg_out:.0f} token；核对 {FP_GPU_H}×3600×{FP_TPS} = {FP_GPU_H*3600*FP_TPS/1e9:.0f}B")

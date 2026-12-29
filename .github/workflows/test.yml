@@ -119,6 +119,7 @@ jobs:
           (cd 03-project-layout && ./run.sh)
           (cd 04-objects-and-ownership-1 && ./run.sh)
           (cd 05-objects-and-ownership-2 && ./run.sh)
+          (cd 06-templates && ./run.sh)
       - name: mini-c10
         working-directory: cpp-for-ai-infra/mini-c10
         run: ./run.sh

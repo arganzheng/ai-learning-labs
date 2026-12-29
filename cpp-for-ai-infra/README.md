@@ -37,6 +37,19 @@ cd 02-compilation-model && ./run.sh
 cd 02-compilation-model/libtorch && ./run.sh
 ```
 
+## 工程布局、对象与所有权、模板
+
+| 目录 | 演示 |
+|---|---|
+| `03-project-layout/` | 命名空间的名字查找；三步搭出分层的 CMake 工程；`wheel.sh` 看 torch 的 wheel 里有哪些库 |
+| `04-objects-and-ownership-1/` | 栈与堆、拷贝、临时对象、vector 扩容、double free、移动、按值返回、`noexcept` |
+| `05-objects-and-ownership-2/` | RAII、析构顺序、`unique_ptr`、`shared_ptr` / `weak_ptr`、循环引用、二十行的引用计数 |
+| `06-templates/` | 实例化、推导、枚举到类型的映射、lambda 捕获、手写与用宏的 dtype 分派、`ArrayRef` 的最小版、`requires` |
+
+```bash
+cd 06-templates && ./run.sh      # 每个目录都一样：编译、运行，输出与 expected.txt 比较
+```
+
 ## mini-c10：贯穿系列的迷你 Tensor 运行时
 
 [`mini-c10/`](mini-c10/)：一步一个完整的工程，从一个空库做到能从 Python 调用、有测试。见它自己的 README。

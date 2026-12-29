@@ -73,8 +73,10 @@ for dp in (64, 56):
     m = megatron_global_step(C, GBS, MBS, dp)
     allids = sorted(i for v in m.values() for i in v)
     assert allids == list(range(C, C + GBS))
-    print(f"DP {dp}：每步 {GBS // (MBS * dp)} 个 micro batch；rank 0 拿 {m[0][:4]} … 共 {len(m[0])} 个；"
-          f"rank {dp-1} 拿 {m[dp-1][:4]} …；全部 rank 合起来正好是 [{C}, {C+GBS})")
+    print(f"DP {dp}：每步 {GBS // (MBS * dp)} 个 micro batch，每个 rank {len(m[0])} 个样本")
+    print(f"  rank 0  拿 {m[0][:4]} …")
+    print(f"  rank {dp-1} 拿 {m[dp-1][:4]} …")
+    print(f"  全部 rank 合起来正好是 [{C}, {C+GBS})")
 try:
     megatron_global_step(C, 1024, MBS, 56)
 except AssertionError as e:

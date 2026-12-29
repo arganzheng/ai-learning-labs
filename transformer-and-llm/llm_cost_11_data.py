@@ -15,7 +15,7 @@ FUNNEL = [
 
 # ---- 各步骤的单核吞吐假设（量级，取自公开工具的常见数字；换机器要重测）----
 DOCS_PER_TOKEN = 1 / 1000              # 平均每篇网页正文约 1000 token
-EXTRACT_DOCS_PER_CORE_S = 100          # trafilatura 一类正文抽取：每核每秒约 100 页
+EXTRACT_DOCS_PER_CORE_S = 20           # trafilatura 一类正文抽取（多个抽取器串起来调）：每核每秒约 20 页
 TOKENIZE_TOK_PER_CORE_S = 250_000      # Hugging Face tokenizers：每核每秒约 25 万 token
 MINHASH_OPS_PER_CORE_S = 1e8           # 每核每秒约 1e8 次 (a·x+b) mod p
 N_HASH = 112

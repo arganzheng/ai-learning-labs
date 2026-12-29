@@ -1,0 +1,75 @@
+llama3-405b: s=8192 tp=8 cp=1 pp=16 dp=128 zero=1 mb=1 m=16 v=1 -> 16384 GPUs
+  per-GPU state : params    6.34 GB  grads    6.34 GB  optim  297.26 MB  total   12.98 GB
+  activation/layer/GPU (34sbh, 1 mb):  570.43 MB   layers/stage 7.9   tokens/GPU/mb 8192
+  PP bubble fraction: 0.484
+  tp  all_gather      nvlink   118.38 GB  overlap=partial
+  tp  reduce_scatter  nvlink   118.38 GB  overlap=partial
+  pp  send_recv       ib         1.07 GB  overlap=yes
+  dp  reduce_scatter  ib         6.29 GB  overlap=yes
+  dp  all_gather      ib         6.29 GB  overlap=yes
+  total per GPU per step:  250.42 GB  (nvlink  236.76 GB, ib   13.66 GB)
+llama3-405b: s=131072 tp=8 cp=16 pp=16 dp=8 zero=1 mb=1 m=16 v=1 -> 16384 GPUs
+  per-GPU state : params    6.34 GB  grads    6.34 GB  optim  297.26 MB  total   12.98 GB
+  activation/layer/GPU (34sbh, 1 mb):  570.43 MB   layers/stage 7.9   tokens/GPU/mb 8192
+  PP bubble fraction: 0.484
+  tp  all_gather      nvlink   118.38 GB  overlap=partial
+  tp  reduce_scatter  nvlink   118.38 GB  overlap=partial
+  cp  send_recv       ib        23.78 GB  overlap=yes
+  pp  send_recv       ib         1.07 GB  overlap=yes
+  dp  reduce_scatter  ib         6.29 GB  overlap=yes
+  dp  all_gather      ib         6.29 GB  overlap=yes
+  total per GPU per step:  274.20 GB  (nvlink  236.76 GB, ib   37.44 GB)
+llama3-405b: s=8192 tp=1 cp=1 pp=1 dp=16384 zero=3 defer=False reshard=True mb=1 m=1 v=1 -> 16384 GPUs
+  per-GPU state : params   49.54 MB  grads   49.54 MB  optim  297.26 MB  total  396.34 MB
+  activation/layer/GPU (34sbh, 1 mb):    4.56 GB   layers/stage 126.0   tokens/GPU/mb 8192
+  PP bubble fraction: 0.000
+  dp  reduce_scatter  ib       811.66 GB  overlap=yes
+  dp  all_gather      ib         1.62 TB  overlap=yes
+  total per GPU per step:    2.43 TB  (nvlink    0.00 B, ib    2.43 TB)
+llama3-70b: s=8192 tp=8 cp=1 pp=8 dp=16 zero=1 mb=1 m=32 v=1 -> 1024 GPUs
+  per-GPU state : params    2.20 GB  grads    2.20 GB  optim  826.80 MB  total    5.24 GB
+  activation/layer/GPU (34sbh, 1 mb):  285.21 MB   layers/stage 10.0   tokens/GPU/mb 8192
+  PP bubble fraction: 0.179
+  tp  all_gather      nvlink   150.32 GB  overlap=partial
+  tp  reduce_scatter  nvlink   150.32 GB  overlap=partial
+  pp  send_recv       ib         1.07 GB  overlap=yes
+  dp  reduce_scatter  ib         2.07 GB  overlap=yes
+  dp  all_gather      ib         2.07 GB  overlap=yes
+  total per GPU per step:  305.86 GB  (nvlink  300.65 GB, ib    5.21 GB)
+llama3-70b: s=8192 tp=8 cp=1 pp=4 dp=32 zero=1 mb=1 m=16 v=2 -> 1024 GPUs
+  per-GPU state : params    4.41 GB  grads    4.41 GB  optim  826.80 MB  total    9.65 GB
+  activation/layer/GPU (34sbh, 1 mb):  285.21 MB   layers/stage 20.0   tokens/GPU/mb 8192
+  PP bubble fraction: 0.086
+  tp  all_gather      nvlink   150.32 GB  overlap=partial
+  tp  reduce_scatter  nvlink   150.32 GB  overlap=partial
+  pp  send_recv       ib         1.07 GB  overlap=yes
+  dp  reduce_scatter  ib         4.27 GB  overlap=yes
+  dp  all_gather      ib         4.27 GB  overlap=yes
+  total per GPU per step:  310.27 GB  (nvlink  300.65 GB, ib    9.62 GB)
+llama3-70b: s=8192 tp=8 cp=1 pp=1 dp=128 zero=3 defer=False reshard=True mb=1 m=4 v=1 -> 1024 GPUs
+  per-GPU state : params  137.80 MB  grads  137.80 MB  optim  826.80 MB  total    1.10 GB
+  activation/layer/GPU (34sbh, 1 mb):  285.21 MB   layers/stage 80.0   tokens/GPU/mb 8192
+  PP bubble fraction: 0.000
+  tp  all_gather      nvlink   150.32 GB  overlap=partial
+  tp  reduce_scatter  nvlink   150.32 GB  overlap=partial
+  dp  reduce_scatter  ib        70.00 GB  overlap=yes
+  dp  all_gather      ib       140.01 GB  overlap=yes
+  total per GPU per step:  510.66 GB  (nvlink  300.65 GB, ib  210.01 GB)
+llama3-70b: s=8192 tp=8 cp=1 pp=1 dp=128 zero=3 defer=True reshard=True mb=1 m=4 v=1 -> 1024 GPUs
+  per-GPU state : params  137.80 MB  grads  137.80 MB  optim  826.80 MB  total    1.10 GB
+  activation/layer/GPU (34sbh, 1 mb):  285.21 MB   layers/stage 80.0   tokens/GPU/mb 8192
+  PP bubble fraction: 0.000
+  tp  all_gather      nvlink   150.32 GB  overlap=partial
+  tp  reduce_scatter  nvlink   150.32 GB  overlap=partial
+  dp  reduce_scatter  ib        17.50 GB  overlap=yes
+  dp  all_gather      ib        87.50 GB  overlap=yes
+  total per GPU per step:  405.65 GB  (nvlink  300.65 GB, ib  105.00 GB)
+llama3-70b: s=8192 tp=8 cp=1 pp=1 dp=128 zero=3 defer=True reshard=False mb=1 m=4 v=1 -> 1024 GPUs
+  per-GPU state : params  137.80 MB  grads  137.80 MB  optim  826.80 MB  total    1.10 GB
+  activation/layer/GPU (34sbh, 1 mb):  285.21 MB   layers/stage 80.0   tokens/GPU/mb 8192
+  PP bubble fraction: 0.000
+  tp  all_gather      nvlink   150.32 GB  overlap=partial
+  tp  reduce_scatter  nvlink   150.32 GB  overlap=partial
+  dp  reduce_scatter  ib        17.50 GB  overlap=yes
+  dp  all_gather      ib        17.50 GB  overlap=yes
+  total per GPU per step:  335.65 GB  (nvlink  300.65 GB, ib   35.00 GB)

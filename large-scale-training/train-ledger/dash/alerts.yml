@@ -1,0 +1,85 @@
+# train-ledger/dash/alerts.yml — Prometheus 告警规则；severity=page 的进值班通道，record 的只进面板与周报
+groups:
+- name: train-page
+  rules:
+  - alert: TrainingStepStalled
+    expr: |
+      (time() - max by (run) (train_last_step_completed_timestamp_seconds)) > 3 * max by (run) (train_step_time_seconds_p50)
+      and (time() - max by (run) (train_last_step_completed_timestamp_seconds)) > 90
+    labels: {severity: page}
+    annotations:
+      summary: "{{ $labels.run }}: no step completed for {{ $value | humanizeDuration }} (hang or restart in progress)"
+      runbook: "runbook.md#step-stalled"
+  - alert: TrainingLossNotFinite
+    expr: min by (run) (train_loss_is_finite) == 0
+    labels: {severity: page}
+    annotations: {summary: "{{ $labels.run }}: loss is NaN/Inf", runbook: "runbook.md#loss-nan"}
+  - alert: TrainingRestarting     # 不叫醒人，用来抑制重启期间的 TrainingStepStalled；20m 盖住重启加加载的约 15 分钟
+    expr: increase(train_restart_total[20m]) > 0
+    labels: {severity: record}
+    annotations: {summary: "{{ $labels.run }}: restarting, {{ $value }} restart(s) in 20m"}
+  - alert: TrainingRestartLoop
+    expr: increase(train_restart_total[30m]) >= 3
+    labels: {severity: page}
+    annotations: {summary: "{{ $labels.run }}: {{ $value }} restarts in 30m", runbook: "runbook.md#restart-loop"}
+  - alert: CheckpointSaveFailed
+    expr: increase(train_ckpt_failed_total[1h]) > 0
+    labels: {severity: page}
+    annotations: {runbook: "runbook.md#ckpt-failed"}
+  - alert: TrainingMfuDegraded
+    expr: avg by (run) (train_mfu) < 0.85 * avg by (run) (train_mfu_baseline)
+    for: 30m
+    labels: {severity: page}
+    annotations:
+      summary: "{{ $labels.run }}: MFU {{ $value | printf \"%.1f\" }}% is >15% below baseline for 30m"
+      runbook: "runbook.md#mfu-degraded"
+  - alert: TrainingMfuCollapsed   # 突然变慢（如 12 s → 40 s）：StepStalled 有 90 s 下限不响，MfuDegraded 要等 30m
+    expr: avg by (run) (train_mfu) < 0.5 * avg by (run) (train_mfu_baseline)
+    for: 5m
+    labels: {severity: page}
+    annotations:
+      summary: "{{ $labels.run }}: MFU {{ $value | printf \"%.1f\" }}% is less than half of baseline for 5m"
+      runbook: "runbook.md#mfu-degraded"
+  - alert: GpuXidError
+    expr: DCGM_FI_DEV_XID_ERROR > 0 != 13 != 31 != 43 != 63 != 94   # 值是最近一次的编号，不是次数；去掉不必隔离的几种
+    labels: {severity: page}
+    annotations:
+      summary: "XID on {{ $labels.hostname }} gpu{{ $labels.gpu }}"
+      runbook: "runbook.md#xid"
+  - alert: GpuEccDbe            # ECC、ROW_REMAP_PENDING、NVLink 错误计数都不在 exporter 默认启用的字段里，要自己开
+    expr: increase(DCGM_FI_DEV_ECC_DBE_VOL_TOTAL[10m]) > 0
+    labels: {severity: page}
+    annotations: {runbook: "runbook.md#xid"}
+  - alert: EffectiveTrainingTimeLow
+    expr: avg_over_time(train_effective_fraction[24h]) < 0.85
+    labels: {severity: page}
+    annotations: {summary: "{{ $labels.run }}: effective training time {{ $value | printf \"%.2f\" }} over 24h"}
+
+- name: train-record
+  rules:
+  - alert: RankComputeTimeOutlier   # 比计算时间：step 时间被集合通信拉齐，比它找不到慢 rank
+    expr: train_compute_time_s > on (run) group_left () (1.2 * quantile by (run) (0.5, train_compute_time_s))
+    for: 10m
+    labels: {severity: record}
+    annotations: {summary: "rank {{ $labels.rank }} compute time {{ $value | printf \"%.2f\" }}s vs median (straggler candidate)"}
+  - alert: GpuClockLow
+    expr: DCGM_FI_DEV_SM_CLOCK_HERTZ < 1.5e9 and DCGM_FI_PROF_GR_ENGINE_UTIL_RATIO > 0.5   # 不用功耗判断有没有负载：降频后功耗也会掉
+    for: 5m
+    labels: {severity: record}
+    annotations: {summary: "{{ $labels.hostname }} gpu{{ $labels.gpu }} SM clock {{ $value | humanize }}Hz under load (thermal/power throttle?)"}
+  - alert: MemoryFragmentation
+    expr: deriv(train_mem_inactive_split[1h]) > 0 and increase(train_num_alloc_retries[1h]) > 0
+    labels: {severity: record}
+  - alert: DataLoadingWait
+    expr: avg by (run) (train_data_wait_s / train_step_time_s) > 0.05
+    for: 15m
+    labels: {severity: record}
+  - alert: GpuEccSbeGrowing
+    expr: increase(DCGM_FI_DEV_ECC_SBE_VOL_TOTAL[24h]) > 100
+    labels: {severity: record}
+  - alert: GpuRowRemapPending   # 任务结束后重置 GPU 即可生效，不用叫醒人
+    expr: DCGM_FI_DEV_ROW_REMAP_PENDING > 0
+    labels: {severity: record}
+  - alert: NvlinkErrors
+    expr: increase(DCGM_FI_DEV_NVLINK_CRC_ERROR_TOTAL[1h]) > 0 or increase(DCGM_FI_DEV_NVLINK_REPLAY_TOTAL[1h]) > 0   # Hopper 的字段名
+    labels: {severity: record}

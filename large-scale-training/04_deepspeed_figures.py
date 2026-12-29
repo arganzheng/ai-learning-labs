@@ -72,39 +72,6 @@ def f2():
     save(fig, "deepspeed-f2-abstractions")
 
 
-def f3():
-    fig, ax = plt.subplots(figsize=(7.6, 4.0))
-    ax.set_xlim(0, 7.6); ax.set_ylim(0, 4.0); ax.axis("off")
-    ax.set_title("Stage 1 / 2：param group 拍平，再按 DP rank 切段")
-    x0, ybar, cell_w, gap = 0.18, 2.78, 0.425, 0.03
-    colors = [C["blue"] + "55", C["orange"] + "66", C["green"] + "66", "#dddddd"]
-    labels = ["A0", "A1", "A2", "A3", "A4", "B0", "B1", "B2", "B3", "C0", "C1", "C2", "C3", "C4", "pad", "pad"]
-    groups = [0] * 5 + [1] * 4 + [2] * 5 + [3] * 2
-    text(ax, 3.8, 3.66, "例：A 有 5 个元素，B 有 4 个，C 有 5 个；总数 14，补 2 个 pad 到 16",
-         ha="center", va="center", fontsize=11, color="#111111")
-    for i, (label, group) in enumerate(zip(labels, groups)):
-        box(ax, x0 + i * (cell_w + gap), ybar, cell_w, 0.43, label,
-            fc=colors[group], ec="#555555", fs=11)
-    text(ax, x0 + 1.12, 3.31, "A (5)", ha="center", fontsize=11, color="#111111")
-    text(ax, x0 + 3.17, 3.31, "B (4)", ha="center", fontsize=11, color="#111111")
-    text(ax, x0 + 5.22, 3.31, "C (5)", ha="center", fontsize=11, color="#111111")
-
-    rank_w = 1.56
-    rank_gap = 0.28
-    rank_x = [0.30 + i * (rank_w + rank_gap) for i in range(4)]
-    for rank, x in enumerate(rank_x):
-        text(ax, x + rank_w / 2, 2.36, f"rank {rank}：元素 {rank * 4}–{rank * 4 + 3}",
-             row="rank-labels", ha="center", va="center", fontsize=11, color="#111111")
-        ax.annotate("", xy=(x + rank_w / 2, 1.75), xytext=(x + rank_w / 2, 2.13),
-                    arrowprops=dict(arrowstyle="->", color="#555555", lw=1.0))
-        p = box(ax, x, 1.02, rank_w, 0.74, "", fc="#f5f8fc", ec="#444444")
-        box_title(ax, x + rank_w / 2, 1.58, "fp32 主参数副本", in_box=p)
-        text(ax, x + rank_w / 2, 1.24, "4 个元素", in_box=p, ha="center", va="center", fontsize=11)
-    text(ax, 3.8, 0.48, "每个 rank 更新自己的 fp32 段；更新后转回低精度参数分区",
-         ha="center", va="center", fontsize=11, color="#111111")
-    save(fig, "deepspeed-f3-flat-partition")
-
-
 def f4():
     fig, ax = plt.subplots(figsize=(7.95, 4.55))
     ax.set_xlim(-0.02, 7.95); ax.set_ylim(0, 4.55); ax.axis("off")
@@ -152,37 +119,5 @@ def f4():
     save(fig, "deepspeed-f4-param-lifecycle")
 
 
-def f5():
-    fig, ax = plt.subplots(figsize=(7.6, 4.25))
-    ax.set_xlim(-0.5, 11.5); ax.set_ylim(-80, 280)
-    ax.spines["top"].set_visible(False); ax.spines["right"].set_visible(False)
-    ax.set_xticks([]); ax.set_yticks([0, 121.6, 243.2]); ax.set_yticklabels(["0", "121.6", "243.2"])
-    ax.set_ylabel("完整 bf16 参数常驻（MB）", color="#111111")
-    ax.grid(axis="y", color="#dddddd", linewidth=0.7)
-    layer_mb = 60_821_504 * 2 / 1_000_000
-    x = list(range(12))
-    no_prefetch_layers = [1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0]
-    prefetch_layers = [1, 2, 2, 1, 1, 0, 1, 2, 2, 1, 1, 0]
-    no_prefetch = [count * layer_mb for count in no_prefetch_layers]
-    prefetch = [count * layer_mb for count in prefetch_layers]
-    ax.plot(x, no_prefetch, color=C["blue"], marker="o", linewidth=2, markersize=4)
-    ax.plot(x, prefetch, color=C["orange"], marker="o", linewidth=2, markersize=4)
-    ax.plot([3.4, 3.8], [264, 264], color=C["blue"], linewidth=2)
-    text(ax, 3.9, 264, "预取深度 0", ha="left", va="center", fontsize=10, color=C["blue"])
-    ax.plot([5.4, 5.8], [264, 264], color=C["orange"], linewidth=2)
-    text(ax, 5.9, 264, "预取深度 1", ha="left", va="center", fontsize=10, color=C["orange"])
-
-    ax.plot([0, 5], [-18, -18], color="#555555", linewidth=0.8)
-    ax.plot([0, 0], [-18, -12], color="#555555", linewidth=0.8)
-    ax.plot([5, 5], [-18, -12], color="#555555", linewidth=0.8)
-    ax.plot([6, 11], [-18, -18], color="#555555", linewidth=0.8)
-    ax.plot([6, 6], [-18, -12], color="#555555", linewidth=0.8)
-    ax.plot([11, 11], [-18, -12], color="#555555", linewidth=0.8)
-    text(ax, 2.5, -39, "前向", row="phase-labels", ha="center", va="center", fontsize=10, color="#111111")
-    text(ax, 8.5, -39, "反向", row="phase-labels", ha="center", va="center", fontsize=10, color="#111111")
-    text(ax, 5.5, -68, "toy hook 事件顺序", ha="center", va="center", fontsize=10, color="#111111")
-    save(fig, "deepspeed-f5-live-params-sawtooth")
-
-
 if __name__ == "__main__":
-    f1(); f2(); f3(); f4(); f5()
+    f1(); f2(); f4()

@@ -1,9 +1,8 @@
-"""训练稳定性与数据管线（第 10 篇）：spike/clip/logit/bf16/packing/resume 实测。
+"""《训练稳定性》《训练数据管线》：spike / logit / bf16 / packing / resume 实测。
 
 全部 CPU 单进程；打印真实测量值，不为凑结论调参。
-    spike   2 层 d=64 小模型 300 步，step 150–155 注入坏 batch（全同一 token），
-            然后从 step-140 checkpoint 回退、跳过坏窗口重跑，两条 loss/grad-norm 对照
-    clip    一步大梯度：clip_grad_norm_ 前后全局范数，以及各参数被同一个标量缩放
+    spike   2 层 d=64 小模型 300 步，step 150–155 注入坏 batch（均匀随机的 token），三种处置对照：
+            不处理；回退到 step 140 不跳过；回退到 step 140 并跳过坏窗口
     logit   单层注意力高 LR，带 / 不带 QK-LayerNorm，逐步 max|logit|
     bf16    1.0 上累加 1 万次 1e-3：bf16 累加器 vs fp32 累加器
     packing 长尾序列长采样（固定 seed）：pad-to-max vs 贪心装进 4096 的利用率，
@@ -19,7 +18,6 @@ import math
 import os
 import random
 import sys
-import tempfile
 
 import torch
 import torch.nn as nn
@@ -47,8 +45,9 @@ def _make_model(seed=0):
 def _batch(step, bad=False, bs=8):
     g = torch.Generator().manual_seed(10_000 + step)
     if bad:
-        # 坏 batch：整批同一个 token 重复（最容易构造的"坏数据"）
-        x = torch.full((bs, S), 5, dtype=torch.long)
+        # 坏 batch：均匀随机的 token，像编码错误的乱码
+        g.manual_seed(99_000 + step)
+        x = torch.randint(0, V, (bs, S), generator=g)
     else:
         # 可学数据：x[i+1] = (x[i]*7+3) % V 的确定性链，起点随机
         x0 = torch.randint(0, V, (bs, 1), generator=g)
@@ -63,102 +62,47 @@ def _causal_mask(s):
     return torch.triu(torch.full((s, s), float("-inf")), diagonal=1)
 
 
-def _train_steps(model, opt, step_range, skip=()):
-    """跑给定步集合；返回 {step: (loss, grad_norm)}。"""
-    series = {}
-    for step in step_range:
+def _spike_run(steps, ckpt=None, skip=(), save_at=None, seed=0):
+    """跑给定的步；ckpt 给了就从它恢复。返回 {step: (loss, 裁剪前 grad norm)} 与 save_at 处的 checkpoint。"""
+    model = _make_model(seed)
+    opt = torch.optim.Adam(model.parameters(), lr=1e-3)
+    if ckpt:
+        model.load_state_dict(ckpt[0])
+        opt.load_state_dict(ckpt[1])
+    mask, curve, saved = _causal_mask(S - 1), {}, None
+    for step in steps:
+        if step == save_at:
+            saved = copy.deepcopy((model.state_dict(), opt.state_dict()))
         if step in skip:
             continue
-        bad = BAD0 <= step < BAD1
-        x, y = _batch(step, bad=bad)
-        logits = model["head"](model["enc"](model["emb"](x),
-                                            mask=_causal_mask(x.shape[1])))
+        x, y = _batch(step, bad=BAD0 <= step < BAD1)
+        logits = model["head"](model["enc"](model["emb"](x), mask=mask))
         loss = nn.functional.cross_entropy(logits.reshape(-1, V), y.reshape(-1))
         opt.zero_grad()
         loss.backward()
         gn = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0).item()
         opt.step()
-        series[step] = (loss.item(), gn)
-    return series
+        curve[step] = (loss.item(), gn)
+    return curve, saved
 
 
 def cmd_spike():
-    torch.manual_seed(0)
-    model = _make_model()
-    opt = torch.optim.Adam(model.parameters(), lr=1e-3)
-    ckpt = None
-    run1 = {}
-    for step in range(STEPS):
-        if step == CKPT_STEP:
-            ckpt = {"model": copy.deepcopy(model.state_dict()),
-                    "opt_sd": copy.deepcopy(opt.state_dict())}
-        bad = BAD0 <= step < BAD1
-        x, y = _batch(step, bad=bad)
-        logits = model["head"](model["enc"](model["emb"](x),
-                                            mask=_causal_mask(x.shape[1])))
-        loss = nn.functional.cross_entropy(logits.reshape(-1, V), y.reshape(-1))
-        opt.zero_grad()
-        loss.backward()
-        gn = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0).item()
-        opt.step()
-        run1[step] = (loss.item(), gn)
-
-    # ---- 处置：回退到 step-140 ckpt，跳过坏窗口 150–155，续跑到 200 ----
-    model2 = _make_model()
-    model2.load_state_dict(ckpt["model"])
-    opt2 = torch.optim.Adam(model2.parameters(), lr=1e-3)
-    opt2.load_state_dict(ckpt["opt_sd"])
-    run2 = _train_steps(model2, opt2, range(CKPT_STEP, 200),
-                        skip=range(BAD0, BAD1))
-
-    print(f"小模型：2 层 d={D}，V={V}，Adam lr=1e-3，{STEPS} 步")
-    print(f"坏窗口：step {BAD0}–{BAD1-1} 每步整批全是 token 5")
-    print(f"step-140 存了 checkpoint；处置 = 回退 + 跳过 {BAD0}–{BAD1-1} 的数据\n")
-    print("run1（不处理，照常喂坏 batch）:")
-    for s in range(BAD0 - 4, BAD1 + 10):
-        l, g = run1[s]
-        tag = " <- 坏 batch" if BAD0 <= s < BAD1 else ""
-        print(f"  step {s:3d}  loss {l:7.3f}  grad_norm {g:6.2f}{tag}")
-    print("\nrun2（从 step-140 恢复，跳过坏窗口）:")
-    for s in range(CKPT_STEP, CKPT_STEP + 3):
-        l, g = run2[s]
-        print(f"  step {s:3d}  loss {l:7.3f}  grad_norm {g:6.2f}")
-    print(f"  ...（{BAD0}–{BAD1-1} 的 batch 被丢弃，未训练）...")
-    for s in list(range(BAD1, BAD1 + 6)) + [175, 199]:
-        l, g = run2[s]
-        print(f"  step {s:3d}  loss {l:7.3f}  grad_norm {g:6.2f}")
-    med = sorted(g for _, g in run1.values() if g < 50)[len(run1) // 2]
-    print(f"\nrun1 正常段 grad_norm 中位 ≈{med:.2f}；坏窗口内最大 "
-          f"{max(run1[s][1] for s in range(BAD0, BAD1)):.2f}")
-    print(f"run2 step {BAD1} 的 loss {run2[BAD1][0]:.3f}"
-          f"（run1 同步 {run1[BAD1][0]:.3f}，说明参数轨迹被改写了）")
+    torch.set_num_threads(4)
+    bad = range(BAD0, BAD1)
+    run1, ckpt = _spike_run(range(STEPS), save_at=CKPT_STEP)
+    run2, _ = _spike_run(range(CKPT_STEP, STEPS), ckpt, skip=bad)
+    run3, _ = _spike_run(range(CKPT_STEP, STEPS), ckpt)
+    print(f"小模型：2 层 d={D}，V={V}，Adam lr=1e-3，裁剪到 1.0，{STEPS} 步；step {BAD0}–{BAD1 - 1} 是均匀随机 token")
+    print(f"step {CKPT_STEP} 存了 checkpoint（模型 + 优化器）\n")
+    print(" step   不处理: loss  grad norm   只回退: loss  grad norm   回退并跳过: loss  grad norm")
+    for s in (140, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 160, 165, 170, 180, 200, 220, 250, 299):
+        cells = [f"{r[s][0]:7.3f} {r[s][1]:9.2f}" if s in r else "   （不训练）    " for r in (run1, run3, run2)]
+        print(f"  {s:3d}       " + "         ".join(cells) + ("   <- 坏 batch" if s in bad else ""))
+    med = sorted(run1[s][1] for s in range(100, BAD0))[(BAD0 - 100) // 2]
+    print(f"\n不处理：step 100–149 的 grad norm 中位数 {med:.3f}，坏窗口内最大 {max(run1[s][1] for s in bad):.2f}")
+    print(f"回退并跳过：step {BAD1} 起 loss 最大 {max(v[0] for s, v in run2.items() if s >= BAD1):.3f}")
     with open(os.path.join(OUT_DIR, "10_stab_spike_curve.json"), "w") as f:
-        json.dump({"run1": run1, "run2": run2, "bad": [BAD0, BAD1],
-                   "ckpt": CKPT_STEP}, f)
-
-
-# ----------------------------------------------------------------- clip ----
-
-def cmd_clip():
-    torch.manual_seed(1)
-    model = nn.Sequential(nn.Linear(64, 64), nn.Linear(64, 10))
-    # 人为大梯度
-    x = torch.randn(4, 64)
-    loss = (model(x) ** 2).sum() * 100
-    loss.backward()
-    before = torch.nn.utils.get_total_norm(
-        [p.grad for p in model.parameters()]).item()
-    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-    after = torch.nn.utils.get_total_norm(
-        [p.grad for p in model.parameters()]).item()
-    print(f"clip 前全局范数  {before:.3f}")
-    print(f"clip 后全局范数  {after:.3f}  (max_norm=1.0)")
-    print("每个参数张量的缩放比（应全是同一个标量，即方向不变）：")
-    for i, p in enumerate(model.parameters()):
-        r = 1.0 / (before + 1e-6)
-        n = p.grad.norm().item()
-        print(f"  param[{i}] shape {tuple(p.shape)}  clip后范数 {n:.3f}  "
-              f"缩放比 {n / (n / r + 1e-12):.6f}  (理论 {r:.6f})")
+        json.dump({"run1": run1, "run2": run2, "run3": run3, "bad": [BAD0, BAD1], "ckpt": CKPT_STEP}, f)
 
 
 # ---------------------------------------------------------------- logit ----
@@ -213,7 +157,7 @@ def cmd_logit():
             if step % 10 == 0 or step == STEPS - 1:
                 with torch.no_grad():
                     q, k = attn.qk(attn.emb(x))
-                    mx = (q @ k.transpose(-1, -2) / math.sqrt(D))                         .abs().max().item()
+                    mx = (q @ k.transpose(-1, -2) / math.sqrt(D)).abs().max().item()
                     wn = (attn.wq.weight.norm() * attn.wk.weight.norm()).item()
                 maxes.append((step, mx))
                 wnorms.append((step, wn))
@@ -425,7 +369,7 @@ def _resume_iterator_state():
 
 def main():
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
-    cmds = {"spike": cmd_spike, "clip": cmd_clip, "logit": cmd_logit,
+    cmds = {"spike": cmd_spike, "logit": cmd_logit,
             "bf16": cmd_bf16, "packing": cmd_packing, "resume": cmd_resume}
     if which == "all":
         for name, fn in cmds.items():

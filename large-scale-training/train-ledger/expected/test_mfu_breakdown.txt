@@ -1,0 +1,15 @@
+1 m=1 full recompute
+  step 0.047  bubble=0.0  comm=0.0  recompute=0.01  data=0.0  kernel=0.007  cpu=0.0  straggler=0.0  ideal+7=0.047
+2 m=4 no recompute
+  step 0.140  bubble=0.0  comm=0.0  recompute=0.0  data=0.0  kernel=0.02  cpu=0.0  straggler=0.0  ideal+7=0.140
+3 m=4 full recompute
+  step 0.188  bubble=0.0  comm=0.0  recompute=0.04  data=0.0  kernel=0.028  cpu=0.0  straggler=0.0  ideal+7=0.188
+4 m=4, GPU lags CPU by 15 ms
+  step 0.155  bubble=0.0  comm=0.0  recompute=0.0  data=0.0  kernel=0.02  cpu=0.015  straggler=0.0  ideal+7=0.155
+5 bubble/comm/data/idle, two ProfilerStep events
+  step 0.045  bubble=0.003  comm=0.004  recompute=0.0  data=0.001  kernel=0.005  cpu=0.002  straggler=0.0  ideal+7=0.045
+6 two ranks, rank1 20% slower
+  step 0.044  bubble=0.0  comm=0.002  recompute=0.0  data=0.0  kernel=0.005  cpu=0.0  straggler=0.007  ideal+7=0.044
+7 m=4 selective (attention forward replayed)
+  step 0.152  bubble=0.0  comm=0.0  recompute=0.008  data=0.0  kernel=0.024  cpu=0.0  straggler=0.0  ideal+7=0.152
+all checks passed

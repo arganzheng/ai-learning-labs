@@ -1,33 +1,26 @@
 # 大规模训练工程：从并行策略到容错恢复 — 配套实验
 
-博客系列：[总纲](https://arganzheng.life/large-scale-training-from-parallelism-to-fault-tolerance.html)（Infra 地图 09）。
+博客系列：[总纲](https://arganzheng.life/large-scale-training-from-parallelism-to-fault-tolerance.html)（Infra 地图 09），14 篇正文加一篇总结。
 
-| 脚本 | 文章 | 子实验 | 运行时间 |
-|---|---|---|---|
-| `01_state_toys.py` | [训练任务的状态解剖](https://arganzheng.life/training-state-anatomy-memory-and-mfu.html) | bytes activations flops timeline | 秒级 |
-| `01_state_figures.py` | 同上配图（out/training-state-*.svg → 博客 img/in-post/） | — | 秒级 |
-| `02_parallelism_toys.py` | [并行策略全景](https://arganzheng.life/parallelism-strategies-which-state-to-shard.html) | zero tp cp/ring ulysses pp bubble ep mesh | 十秒 |
-| `02_parallelism_figures.py` | 同上配图（out/parallelism-*.svg → 博客 img/in-post/） | — | 秒级 |
-| `03_megatron_toys.py` | [Megatron-LM](https://arganzheng.life/megatron-lm-architecture-and-source-guide.html) | groups buffer 1f1b | 十秒 |
-| `03_megatron_figures.py` | 同上配图（out/megatron-f*.svg → 博客 img/in-post/） | — | 秒级 |
-| `04_deepspeed_toys.py` | [DeepSpeed](https://arganzheng.life/deepspeed-architecture-and-source-guide.html) | shards lifecycle memory | 十秒 |
-| `04_deepspeed_figures.py` | 同上配图（out/deepspeed-f*.svg → 博客 img/in-post/） | — | 秒级 |
-| `05_torchtitan_toys.py` | [torchtitan](https://arganzheng.life/torchtitan-architecture-and-source-guide.html) | mesh dtensor meta fsdp | 半分钟 |
-| `05_torchtitan_figures.py` | 同上配图（out/torchtitan-f*.svg → 博客 img/in-post/） | — | 秒级 |
-| `06_compare_toys.py` | [三框架对比](https://arganzheng.life/megatron-deepspeed-torchtitan-architecture-and-source-guide.html) | shard pp saw | 十秒 |
-| `06_compare_figures.py` | 同上配图（out/compare-f*.svg → 博客 img/in-post/） | — | 秒级 |
-| `07_config_toys.py` | [千卡配置与 MFU 调优](https://arganzheng.life/thousand-gpu-configuration-and-mfu-tuning.html) | config accum recompute | 十秒 |
-| `07_config_figures.py` | 同上配图（out/config-*.svg → 博客 img/in-post/） | — | 秒级 |
-| `08_ckpt_toys.py` | [分布式 checkpoint：格式、异步保存与重分片](https://arganzheng.life/distributed-checkpoint-format-async-save-and-resharding.html) | save reshard async young | 约三分钟（多进程 gloo） |
-| `08_ckpt_figures.py` | 同上配图（out/distributed-checkpoint-{6tb-breakdown,young-formula,reshard-4to3}.svg → 博客 img/in-post/） | — | 秒级 |
-| `09_ft_toys.py` | [容错与弹性](https://arganzheng.life/fault-tolerance-and-elastic-training.html) | mtbf watchdog elastic straggler | 约一分钟（多进程 gloo） |
-| `09_ft_figures.py` | 同上配图（out/fault-tolerance-{five-terms,restart-lanes,replica-groups}.svg → 博客 img/in-post/） | — | 秒级 |
-| `10_stab_toys.py` | [训练稳定性与数据管线](https://arganzheng.life/training-stability-and-data-pipeline.html) | spike clip logit bf16 packing resume | 约一分钟 |
-| `10_stab_figures.py` | 同上配图（out/training-stability-{spike-rollback,clip-2d,logit-qkln,packing-vs-padding,resume-number-line}.svg → 博客 img/in-post/；读 expected/*.json） | — | 秒级 |
-| `11_obs_toys.py` | [长时间训练的可观测性与运维](https://arganzheng.life/long-running-training-observability-and-operations.html) | fr timers ranks alert | 约半分钟（多进程 gloo） |
-| `11_obs_figures.py` | 同上配图（out/long-running-training-{fr-rings,step-time-phases,rank-step-heatmap,alert-timeline}.svg → 博客 img/in-post/；读 expected/*.json） | — | 秒级 |
-| `12_recap_toys.py` | [系列总结与通关自测](https://arganzheng.life/large-scale-training-series-recap-and-self-test.html) | ledger | 秒级 |
-| `12_recap_figures.py` | 同上配图（out/large-scale-training-recap-{ledger-chain,state-grid}.svg → 博客 img/in-post/） | — | 秒级 |
+文件名开头的数字只用来排序，07 以后与篇号不同，按下表对应：
+
+| 篇 | 文章 | 小实验与子命令 | 配图脚本 | `train-ledger/` 里的文件 |
+|---|---|---|---|---|
+| 01 | [训练任务的状态解剖](https://arganzheng.life/training-state-anatomy-memory-and-mfu.html) | `01_state_toys.py`：bytes activations flops timeline | `01_state_figures.py` | `ledger/`、`cli.py`、`probe_memory.py` |
+| 02 | [并行策略全景](https://arganzheng.life/parallelism-strategies-which-state-to-shard.html) | `02_parallelism_toys.py`：zero tp cp/ring ulysses pp bubble ep mesh | `02_parallelism_figures.py` | `ledger/parallel.py` |
+| 03 | [Megatron-LM](https://arganzheng.life/megatron-lm-architecture-and-source-guide.html) | `03_megatron_toys.py`：groups buffer 1f1b；`03_06_one_param.py` | `03_megatron_figures.py` | `runs/megatron/` |
+| 04 | [DeepSpeed](https://arganzheng.life/deepspeed-architecture-and-source-guide.html) | `04_deepspeed_toys.py`：shards lifecycle memory；`03_06_one_param.py` | `04_deepspeed_figures.py` | `runs/deepspeed/` |
+| 05 | [torchtitan](https://arganzheng.life/torchtitan-architecture-and-source-guide.html) | `05_torchtitan_toys.py`：mesh dtensor meta fsdp；`03_06_one_param.py` | `05_torchtitan_figures.py` | `runs/titan/` |
+| 06 | [三个框架对比](https://arganzheng.life/megatron-deepspeed-torchtitan-architecture-and-source-guide.html) | `06_compare_toys.py`：shard pp saw；`03_06_one_param.py` | `06_compare_figures.py` | — |
+| 07 | [千卡配置与调优（上）](https://arganzheng.life/thousand-gpu-configuration-deriving-parallelism.html) | `07_config_toys.py`：config accum recompute | `07_config_figures.py` | — |
+| 08 | [千卡配置与调优（下）](https://arganzheng.life/thousand-gpu-tuning-finding-lost-mfu.html) | — | `07_config_figures.py` | `mfu_breakdown.py`、`sweep/recipes.py` |
+| 09 | [分布式 checkpoint](https://arganzheng.life/distributed-checkpoint-format-async-save-and-resharding.html) | `08_ckpt_toys.py`：save reshard async young | — | `ckpt/`、`ledger/checkpoint_interval.py` |
+| 10 | [容错与弹性（上）](https://arganzheng.life/fault-tolerance-fast-recovery.html) | `09_ft_toys.py`：mtbf watchdog elastic | — | `ledger/availability.py`、`chaos/kill_rank.py`、`ft_recipe.py`、`torchft_demo.sh` |
+| 11 | [容错与弹性（下）](https://arganzheng.life/fault-tolerance-stragglers-and-silent-corruption.html) | `09_ft_toys.py`：straggler | — | `chaos/slow_rank.py`、`corrupt_grad.py` |
+| 12 | [训练稳定性](https://arganzheng.life/training-stability-loss-spikes.html) | `10_stab_toys.py`：spike logit bf16；`10_clip_skip.py` | `10_stab_figures.py` | `signals/` |
+| 13 | [训练数据管线](https://arganzheng.life/training-data-pipeline-sample-to-token.html) | `10_data_chain.py`；`10_stab_toys.py`：packing resume | `10_stab_figures.py` | `data/replay_check.py` |
+| 14 | [长时训练的可观测与运维](https://arganzheng.life/long-running-training-observability-and-operations.html) | `11_obs_toys.py`：fr timers ranks alert | `11_obs_figures.py` | `dash/`、`runbook.md`、`chaos/fr_hang_drill.py`、`fr_watch.py` |
+| 总结 | [系列总结与通关自测](https://arganzheng.life/large-scale-training-series-recap-and-self-test.html) | `12_recap_toys.py`：ledger | — | — |
 
 **没有 GPU 也能跑。** `torch.distributed` 的 gloo 后端在 4 个 CPU 进程之间做 all-reduce / reduce-scatter / all-gather / all-to-all / send-recv，语义与 NCCL 在 GPU 之间完全相同，只是慢。每个子实验都把并行版的结果与「单进程算一遍」的参考值对数：
 
@@ -43,6 +36,58 @@
 pip install -r ../requirements.txt          # 只需要 torch（CPU 版即可）
 python 02_parallelism_toys.py               # 全部
 python 02_parallelism_toys.py tp ep         # 只跑几个
+python 10_data_chain.py --megatron /path/to/Megatron-LM   # 另需 Megatron Core 0.21.0 源码、numpy 和 C++ 编译器
 ```
 
-`expected/` 下是作者机器上的完整输出；随机种子固定，不同 torch 版本下小数末位可能有出入。
+## 需要较新 PyTorch 的子实验
+
+其余的在 PyTorch 2.2.2（CPU）上跑过。下面几个用到更新的接口：
+
+| 子实验 | 用到 |
+|---|---|
+| `02` bubble、`06` pp | `torch.distributed.pipelining` |
+| `05` dtensor、fsdp | `torch.distributed.tensor` 的 `redistribute` 与 `fully_shard` |
+| `06` shard、`08` 全部子命令 | `torch.distributed.tensor` 的公开名、`dcp.save(checkpoint_id=…)` |
+| `11` fr | `torch.distributed.flight_recorder` 的分析器 |
+
+## 输出与配图
+
+`expected/` 与 `train-ledger/expected/` 是参考输出。随机种子固定，不同 torch 版本下小数末位可能有出入；毫秒数随机器和负载变，只看大小关系。`logit` 是混沌的训练过程，换 torch 版本后数值会不同，结论（不带 QK-LayerNorm 时一路涨）不变。
+
+配图脚本把 SVG 写到 `out/`，文件名与博客 `img/in-post/` 相同；需要 matplotlib、fontTools，01 与 03 还要 torch。`10`、`11` 的图读 `expected/*.json`；跑 `10_stab_toys.py`、`11_obs_toys.py` 会改写这些 JSON。`out/` 里另有几张 `parallelism-*.svg` 是手写的，脚本不生成。
+
+## `train-ledger/`
+
+正文「对应演练」里的工具。除特别写明的以外，都在 `train-ledger/` 目录下执行。
+
+**CPU 上跑过**：
+
+| 文件 | 命令 | 做什么 |
+|---|---|---|
+| `cli.py`、`ledger/` | `python cli.py`；`python cli.py --model 70b --tokens 4194304 --gpus 1024 --step-time 4.5` | 参数、梯度、优化器状态、激活的字节数，FLOP 与 step 下限 |
+| `ledger/parallel.py` | `python -m ledger.parallel` | 各种并行下每卡的显存与通信量 |
+| `ledger/checkpoint_interval.py` | `python -m ledger.checkpoint_interval` | 最佳保存间隔与最小浪费 |
+| `ledger/availability.py` | `python -m ledger.availability --delta 10` | 有效训练时间的五项分解 |
+| `mfu_breakdown.py` | `python tests/test_mfu_breakdown.py` | 把 profiler 的 trace 拆成 MFU 的七项损失；测试用合成的 trace |
+| `chaos/slow_rank.py`、`corrupt_grad.py` | `python chaos/run_cpu.py slow_rank` | 找慢的卡、找算错的卡（4 个 gloo 进程） |
+| `chaos/kill_rank.py` | 见文件开头 | 一个 rank 崩溃，重启后从 checkpoint 接着跑；`crash` 方式在 gloo 上跑过 |
+| `signals/logger.py`、`plot.py` | 见文件开头 | 每步一行 JSON 的信号记录与画图；`get_total_norm` 需较新的 PyTorch |
+| `data/replay_check.py` | `python data/replay_check.py check 8` | 比较中断前后的样本序列；用手造的序列验证过 |
+| `dash/jsonl_exporter.py` | `python dash/jsonl_exporter.py --dir signals_out --port 9400` | 把 JSONL 变成 Prometheus 指标，需 `prometheus_client` |
+| `dash/alerts.yml` | `promtool test rules tests/alerts_test.yml` | 17 条告警规则；测试覆盖其中 4 条 |
+
+`dash/panels.md` 是面板清单，`runbook.md` 是值班手册，规则里的 `runbook` 字段指向它的各节。规则用到的 `train_mfu_baseline`、`train_restart_total`、`train_ckpt_failed_total`、`train_effective_fraction` 等，要由训练脚本或启动器写进 JSONL（`SignalLogger.log()` 收任意额外字段）。
+
+**未实测**（需要 GPU 或对应框架，按源码写成）：
+
+| 文件 | 需要 |
+|---|---|
+| `runs/megatron/run.sh` | 8 卡，Megatron Core |
+| `runs/deepspeed/` | 8 卡，DeepSpeed；`build_llama_1b()`、`mock_batches()` 要自己提供 |
+| `runs/titan/ledger_llama3_1b.py` | 8 卡，torchtitan |
+| `probe_memory.py` | CUDA |
+| `sweep/recipes.py` | torchtitan，多卡 |
+| `ckpt/async_dcp.py`、`ckpt/reshard_check.py` | 多卡 |
+| `chaos/ft_recipe.py`、`chaos/torchft_demo.sh` | 多卡，torchtitan 与 torchft |
+| `chaos/fr_hang_drill.py`、`chaos/fr_watch.py` | 8 卡，PyTorch 2.16.0 |
+| `chaos/kill_rank.py` 的 `hang` 方式，以及三个演练的 torchrun + NCCL 路径 | 多卡 |

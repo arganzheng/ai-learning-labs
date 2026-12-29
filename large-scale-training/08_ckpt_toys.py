@@ -6,9 +6,9 @@ DTensor Shard(0)（等价于 FSDP 的分片方式）：一维参数 24 个元素
 
 子命令：
   save     4 rank 存：打印文件清单与 .metadata 块表
-  reshard  把 4-rank 的存盘加载进 3 rank 和 2 rank：每 rank 的本地块与误差
+  reshard  把 4-rank 的存盘加载进 3 rank 和 2 rank：每 rank 的读计划、本地块与误差
   async    dcp.save vs dcp.async_save 的阻塞时间对比（CPU 数字只看形状）
-  young    Young 公式表：几个 δ 下的最优间隔与浪费（正文 §九.3 的数字）
+  young    Young 公式表：几个 δ 下的最优间隔与浪费（正文第三章第 5 节的表）
 """
 import argparse
 import os
@@ -22,6 +22,8 @@ import torch.distributed as dist
 import torch.distributed.checkpoint as dcp
 from torch.distributed.device_mesh import init_device_mesh
 from torch.distributed.tensor import DTensor, Shard
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "train-ledger"))
 
 NEL = 24          # 一个一维"参数"：24 个元素，4/3/2 都整除
 NSTEPS = 3        # 优化器 m/v 与参数一样切法；另加标量 train_state
@@ -70,21 +72,35 @@ def _worker_save(rank, world, tmpdir):
     dist.destroy_process_group()
 
 
+class _PrintPlan(dcp.DefaultLoadPlanner):
+    """记下 DCP 算出的读计划里属于参数 w 的几项。"""
+
+    def create_local_plan(self):
+        plan = super().create_local_plan()
+        self.reads = [(it.storage_index.offset[0], it.storage_offsets[0], it.lengths[0], it.dest_offsets[0])
+                      for it in plan.items if it.storage_index.fqn == "w"]
+        return plan
+
+
 def _worker_reshard(rank, world, tmpdir, src_dir):
-    """把 world=4 存的 checkpoint 加载进本 world；打印本地块、读来源与误差。"""
+    """把 world=4 存的 checkpoint 加载进本 world；打印读计划、本地块与误差。"""
     dist.init_process_group("gloo", rank=rank, world_size=world)
     mesh = init_device_mesh("cpu", (world,))
     sd = _state_dict(world, mesh, fill=lambda i: -999.0)   # 故意填脏数据
-    # 记录加载前 rank 的本地区间
+    planner = _PrintPlan()
+    dcp.load(sd, checkpoint_id=src_dir, planner=planner)
     lo, hi = rank * (NEL // world), (rank + 1) * (NEL // world)
-    dcp.load(sd, checkpoint_id=src_dir)
-    w = sd["w"].to_local()
-    ref = torch.tensor([i * 0.5 + 1.0 for i in range(NEL)], dtype=torch.float32)
-    err = (w - ref[lo:hi]).abs().max().item()
-    m_ok = (sd["opt.m"].to_local() - ref[lo:hi] * 0.1).abs().max().item()
-    v_ok = (sd["opt.v"].to_local() - ref[lo:hi] * 0.01).abs().max().item()
-    print(f"  rank {rank}: 本地块 w[{lo}:{hi}] = {[f'{x:.1f}' for x in w.tolist()]}"
-          f"  误差 w={err:.1e} m={m_ok:.1e} v={v_ok:.1e}")
+    ref = torch.tensor([i * 0.5 + 1.0 for i in range(NEL)], dtype=torch.float32)[lo:hi]
+    err = max((sd[k].to_local() - ref * c).abs().max().item() for k, c in (("w", 1.0), ("opt.m", 0.1), ("opt.v", 0.01)))
+    out = [None] * world
+    dist.all_gather_object(out, (planner.reads, sd["w"].to_local().tolist(), err))
+    if rank == 0:                                          # 由 rank 0 按顺序打印，输出才稳定
+        for r, (reads, _, _) in enumerate(out):
+            for chunk, off, n, dst in reads:
+                print(f"rank {r}: 从 chunk@{chunk} 的第 {off} 个起读 {n} 个，写到本地第 {dst} 个起")
+        for r, (_, w, _) in enumerate(out):
+            print(f"rank {r}: 本地 w = {w}")
+        print(f"w、opt.m、opt.v 与原值的最大误差 {max(e for *_, e in out):.1e}")
     dist.destroy_process_group()
 
 
@@ -117,6 +133,7 @@ def _spawn(fn, world, tmpdir, extra_args=None):
     env = dict(os.environ)
     env["MASTER_ADDR"] = "127.0.0.1"
     env["MASTER_PORT"] = "29517"
+    sys.stdout.flush()                    # 先把标题写出去，再让子进程打印
     procs = [subprocess.Popen(args + [str(r)], env=env) for r in range(world)]
     for p in procs:
         p.wait()
@@ -125,16 +142,8 @@ def _spawn(fn, world, tmpdir, extra_args=None):
 
 
 def cmd_young(_):
-    import math
-    M = 54 * 24 / 419
-    print(f"M = 54*24/419 = {M:.2f} h（Llama 3，正文 §九.3）")
-    print(f"{'δ':>8} {'τ_opt':>10} {'f_min':>7} {'期望损失/故障':>13} {'每天保存':>9}  实现")
-    for delta, impl in [(600, "同步单写入者"), (120, "同步分片写、慢 PFS"),
-                        (60, "同步分片写"), (10, "异步 staging"), (2, "异步 pinned+重叠")]:
-        t = math.sqrt(2 * delta * M * 3600)
-        f = math.sqrt(2 * delta / (M * 3600))
-        print(f"{delta:>6} s {t/60:>8.1f}min {f*100:>6.1f}% {t/120:>12.1f}min"
-              f" {1440/(t/60):>8.0f}  {impl}")
+    from ledger.checkpoint_interval import report
+    report()
 
 
 def main():

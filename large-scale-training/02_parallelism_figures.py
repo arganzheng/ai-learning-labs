@@ -46,7 +46,7 @@ def _strip(ax, x, y, w, h, labels, colors, fs=10):
 
 def states_grid():
     fig, ax = _canvas(7.6, 3.9, (0, 12), (0, 7.1))
-    _label(ax, 6, 6.62, "五种并行各切哪种状态", 13)
+    _label(ax, 6, 6.62, "六种并行各切哪种状态", 13)
     cols = ["DP", "ZeRO-3", "TP / SP", "CP", "PP", "EP"]
     rows = ["参数", "梯度", "优化器状态", "激活"]
     x0, y0, cw, rh = 2.05, 2.55, 1.48, 0.63

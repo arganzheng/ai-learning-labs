@@ -83,11 +83,11 @@ def f2():
     ax.set_title("torchtitan：上层调用 / 依赖下层")
     layers = [
         ("配置函数 / Trainer.Config", "选择模型、并行度与组件", C["blue"]),
-        ("Trainer", "装配、训练步、checkpoint 与日志", C["green"]),
-        ("parallelize_llama / ShardingConfig / pipeline_llm", "模型级 TP、CP、FSDP 与 PP", C["orange"]),
+        ("Trainer / TrainingEngine", "取数、日志与循环 / 装配、前反向、更新与 checkpoint", C["green"]),
+        ("BaseModel.parallelize / ShardingConfig / pipeline_llm", "模型级 TP、CP、FSDP 与 PP", C["orange"]),
         ("fully_shard / PipelineStage", "FSDPState、FSDPParamGroup 与 stage 调度", C["purple"]),
-        ("DTensor + placement", "Shard / Replicate / Partial；redistribute", C["red"]),
-        ("DeviceMesh", "ParallelDims.build_mesh()：轴名与 rank 网格", C["blue"]),
+        ("DTensor + placement / SPMD type", "参数、激活怎么分布；redistribute 发通信", C["red"]),
+        ("DeviceMesh", "ParallelismContext.build_mesh()：轴名与 rank 网格", C["blue"]),
         ("ProcessGroup", "真正执行集合通信的进程组", C["green"]),
     ]
     x, w, h, gap = 0.83, 5.94, 0.57, 0.17

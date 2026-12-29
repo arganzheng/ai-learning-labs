@@ -13,7 +13,7 @@
 | [`gpu-kernel-engineering/`](gpu-kernel-engineering/) | GPU Kernel 工程（12：Ascend C Add 对照） | Infra L2（06） | NumPy 账本可用 CPU；编译/CPU 调试需 CANN，性能需昇腾 NPU |
 | [`classical-ml/`](classical-ml/) | LLM 时代的经典机器学习：只讲它在哪里重现（10 篇） | 算法 L2 | numpy、scikit-learn、scipy、matplotlib；07 / 08 / 09 的句向量需 transformers + 本地缓存的 Qwen2.5-0.5B |
 | [`multimodal/`](multimodal/) | 多模态：从视觉编码器到扩散模型（9 篇正文各一个 toy） | 算法 L7 | numpy、scikit-learn、matplotlib、torch（CPU）；不下载模型 |
-| [`large-scale-training/`](large-scale-training/) | 大规模训练工程：从并行策略到容错恢复（02 并行篇：4 个 CPU 进程真跑 ZeRO / TP / CP / PP / EP） | Infra L4（09） | torch（CPU，gloo 后端） |
+| [`large-scale-training/`](large-scale-training/) | 大规模训练工程：从并行策略到容错恢复（14 篇正文的小实验，多数用几个 CPU 进程真跑；`train-ledger/`：账本、演练脚本、告警规则与值班手册） | Infra L4（09） | torch（CPU，gloo 后端） |
 | [`math-for-ai/`](math-for-ai/) | 算法工程师的数学：从矩阵形状到策略梯度（05 / 07 / 08 的例子与图） | 算法 L0 | numpy、torch（CPU）、matplotlib；两段需 transformers + 本地缓存的 gpt2 / Qwen2.5-0.5B tokenizer |
 | [`deep-learning-foundations/`](deep-learning-foundations/) | 深度学习基础：从反向传播到残差 | 算法 L3 | NumPy；05 / 06 需 PyTorch（CPU） |
 | [`post-training/`](post-training/) | 后训练：从 SFT 到可验证奖励 | 算法 L5 | PyTorch + transformers / trl / peft；MPS 或 CUDA |

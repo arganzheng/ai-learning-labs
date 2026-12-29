@@ -1,0 +1,20 @@
+== llama3-8b: L=32 h=4096 a=32 kv=8 f=14336 V=128256 s=8192
+  N = 8.03 B   (bf16 + adam: 16 B/param)
+  params   16.06 GB  grads   16.06 GB  optim   96.36 GB  resident  128.48 GB
+  activation/layer (b=1):    1.14 GB flash |   11.88 GB materialised scores | all layers + logits   42.81 GB
+  Llama block/layer (b=1):    1.38 GB | all layers   44.02 GB
+  FLOPs/token: 6N = 48 GFLOP, with causal attention = 51 GFLOP;  one 8192-token sequence on one H100 >= 0.43 s
+
+== llama3-70b: L=80 h=8192 a=64 kv=8 f=28672 V=128256 s=8192
+  N = 70.55 B   (bf16 + adam: 16 B/param)
+  params  141.11 GB  grads  141.11 GB  optim  846.64 GB  resident    1.13 TB
+  activation/layer (b=1):    2.28 GB flash |   23.76 GB materialised scores | all layers + logits  188.84 GB
+  Llama block/layer (b=1):    2.72 GB | all layers  217.43 GB
+  FLOPs/token: 6N = 423 GFLOP, with causal attention = 449 GFLOP;  one 8192-token sequence on one H100 >= 3.72 s
+
+== llama3-405b: L=126 h=16384 a=128 kv=8 f=53248 V=128256 s=8192
+  N = 405.85 B   (bf16 + adam: 16 B/param)
+  params  811.71 GB  grads  811.71 GB  optim    4.87 TB  resident    6.49 TB
+  activation/layer (b=1):    4.56 GB flash |   47.51 GB materialised scores | all layers + logits  581.29 GB
+  Llama block/layer (b=1):    5.13 GB | all layers  646.86 GB
+  FLOPs/token: 6N = 2435 GFLOP, with causal attention = 2524 GFLOP;  one 8192-token sequence on one H100 >= 20.91 s

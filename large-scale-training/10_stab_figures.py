@@ -1,11 +1,8 @@
-"""《训练稳定性与数据管线》配图：_plot.py 风格，collide()=0。
-数据均来自 10_stab_toys.py 的实测输出（expected/*.json）。
+"""《训练稳定性》《训练数据管线》里用 matplotlib 画的三张图；数据来自 10_stab_toys.py（expected/*.json）。
 
-F1 spike-rollback：loss + grad-norm 两联，坏窗口阴影，回退点与恢复后曲线（§四）
-F2 clip-2d：全局范数裁剪二维示意 + toy 数字（§三.1）
-F3 logit-qkln：带/不带 QK-LayerNorm 的 max|logit| 曲线（§三.3）
-F4 packing-vs-padding：pad-to-max vs 贪心打包块图 + cu_seqlens（§六.5）
-F5 resume-number-line：样本号数轴上的整数位置（§七.3）
+  training-stability-loss-spikes-spike-rollback             三种处置的 loss 与 grad norm
+  training-stability-loss-spikes-logit-qkln                 带 / 不带 QK-LayerNorm 的最大 logit
+  training-data-pipeline-sample-to-token-packing-vs-padding  补齐与打包的利用率
 """
 import json
 import os
@@ -56,73 +53,38 @@ def _load(name):
 
 
 def spike_rollback():
-    """F1：run1（带 spike）与 run2（回退+跳过）的两联曲线。"""
+    """不处理、只回退、回退并跳过三条曲线，坏窗口阴影。"""
     d = _load("10_stab_spike_curve.json")
-    bad0, bad1 = d["bad"]
-    ckpt = d["ckpt"]
-    s1 = sorted((int(s), *v) for s, v in d["run1"].items())
-    s2 = sorted((int(s), *v) for s, v in d["run2"].items())
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7.6, 4.6))
-    for ax, name, i in ((ax1, "loss", 1), (ax2, "grad norm（clip 前）", 2)):
-        ax.axvspan(bad0, bad1 - 1, color="#f5dede", alpha=0.5, zorder=0)
-        ax.plot([r[0] for r in s1], [r[i] for r in s1],
-                color=C["blue"], lw=1.4, label="不处理（照常喂坏 batch）")
-        ax.plot([r[0] for r in s2], [r[i] for r in s2],
-                color=C["orange"], lw=1.4, ls="--",
-                label="回退 + 跳过坏窗口")
-        ax.axvline(ckpt, color="#8a8a8a", lw=0.9, ls=":")
-        ax.set_ylabel(name, fontsize=10, labelpad=12)
+    runs = [("run1", "不处理：照常喂坏 batch", C["blue"], "-", 1.5),
+            ("run3", "只回退到 step 140，不跳过", C["red"], ":", 1.8),
+            ("run2", "回退到 step 140 + 跳过 150–155", C["orange"], "--", 1.5)]
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7.6, 4.8))
+    for ax, name, i in ((ax1, "loss", 0), (ax2, "grad norm（clip 前）", 1)):
+        ax.axvspan(150, 155, color="#f5dede", alpha=0.6, zorder=0)
+        for key, lab, col, ls, lw in runs:
+            pts = sorted((int(s), v[i]) for s, v in d[key].items() if 120 <= int(s) <= 240)
+            ax.plot([p[0] for p in pts], [p[1] for p in pts], color=col, ls=ls, lw=lw, label=lab)
+        ax.axvline(140, color="#8a8a8a", lw=0.9, ls=":")
+        ax.set_yscale("log")
+        ax.set_ylabel(name, fontsize=10, labelpad=10)
         ax.tick_params(labelsize=10)
-        ax.set_xlim(120, 210)
-        ax.set_xticks([125, 150, 175, 200])
-    ax1.set_yscale("log")
-    ax2.set_yscale("log")
-    for ax, ticks in ((ax1, [0.1, 1, 10]), (ax2, [0.1, 1, 10, 100])):
-        ax.set_yticks(ticks)
-        ax.set_yticklabels([f"{t:g}" for t in ticks])
+        ax.set_xlim(120, 240)
+        ax.set_xticks([125, 150, 175, 200, 225])
+    ax1.set_yticks([0.01, 0.1, 1, 10])
+    ax1.set_yticklabels(["0.01", "0.1", "1", "10"])
+    ax2.set_yticks([0.01, 0.1, 1])
+    ax2.set_yticklabels(["0.01", "0.1", "1"])
     fig.subplots_adjust(hspace=0.45)
-    leg = ax1.legend(fontsize=10, loc="lower center", frameon=False,
-                     bbox_to_anchor=(0.5, 1.02), ncol=2)
-    ax1.text(ckpt - 1, ax1.get_ylim()[0] * 1.35, "step-140 ckpt", fontsize=10,
-             ha="right", va="bottom", color="#555555")
-    ax2.text(bad1 + 1.5, ax2.get_ylim()[1] * 0.55, "坏窗口\n150–155",
-             fontsize=10, ha="left", va="top", color="#8a3c3c")
+    ax1.legend(fontsize=10, loc="lower center", frameon=False, bbox_to_anchor=(0.5, 1.02), ncol=2)
+    ax2.text(156.5, 2.0, "坏窗口 150–155", fontsize=10, ha="left", va="center", color="#8a3c3c")
     ax2.set_xlabel("step", fontsize=10)
-    fig.suptitle("坏 batch 注入 → 回退 + 跳过的恢复轨迹（toy 实测，2 层 $d$ = 64）",
+    fig.suptitle("坏 batch（均匀随机 token）注入后的三种处置（toy 实测，2 层 $d$ = 64，CPU）",
                  fontsize=12, fontweight=600)
-    save(fig, "training-stability-spike-rollback")
-
-
-def clip_2d():
-    """F2：二维梯度裁剪：原始 g 长箭头，clip 后落到半径 1 的圆上。"""
-    fig, ax = _canvas(7.6, 3.6, (0, 12), (0, 5.4))
-    _label(ax, 6, 5.15, "全局范数裁剪：方向不变，整体缩到阈值（§三.1，max_norm = 1.0）",
-           12.5, weight="bold")
-    cx, cy, r = 4.2, 2.5, 1.55
-    circle = plt.Circle((cx, cy), r, fc="none", ec="#999999", ls="--", lw=1.0)
-    ax.add_patch(circle)
-    _label(ax, cx + r * 0.72, cy - r * 0.72, "‖g‖ = 1.0", 10, color="#555555")
-    # 原始梯度（3315 → 归一化成图上的长度）
-    dx, dy = 3.6, 1.15
-    _arrow(ax, (cx, cy), (cx + dx, cy + dy), color=C["red"], lw=2.2, ms=15)
-    _label(ax, cx + dx / 2 - 0.9, cy + dy / 2 + 0.55,
-           "g 原始 ‖g‖ = 3315.4", 10, color=C["red"])
-    k = r / (dx ** 2 + dy ** 2) ** 0.5
-    _arrow(ax, (cx, cy), (cx + dx * k, cy + dy * k), color=C["blue"], lw=2.2, ms=15)
-    _label(ax, cx + dx * k / 2 + 1.3, cy + dy * k / 2 - 0.62,
-           "clip 后 ‖g‖ = 1.0", 10, color=C["blue"])
-    _label(ax, 9.3, 3.4, r"标量系数 $c/(|g|+\varepsilon)$", 11, ha="center")
-    _label(ax, 9.3, 2.95, "= 1/3315.4 = 0.000302", 10, ha="center")
-    _label(ax, 9.3, 2.4, "每个参数张量被", 10, ha="center", color="#555555")
-    _label(ax, 9.3, 2.05, "同一个标量缩放", 10, ha="center", color="#555555")
-    _label(ax, 9.3, 1.55, "→ 梯度方向不变", 10, ha="center", weight="bold")
-    _label(ax, 6, 0.85, "范数 ‖g‖ 是全模型的：各卡先算自己分片的平方和，", 10)
-    _label(ax, 6, 0.5, "在恰好覆盖所有分片一次的组上 all-reduce 再开方（§三.1 三框架实现）。", 10)
-    save(fig, "training-stability-clip-2d")
+    save(fig, "training-stability-loss-spikes-spike-rollback")
 
 
 def logit_qkln():
-    """F3：induction 任务下的 logit 增长；左 max|logit|，右 ‖Wq‖·‖Wk‖。"""
+    """induction 任务下的 logit 增长；左 max|logit|，右 ‖Wq‖·‖Wk‖。"""
     d = _load("10_stab_logit_curve.json")
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.6, 3.2))
     for key, ax, ttl in (("logit", a1, "max |q·k/√d|"),
@@ -138,7 +100,7 @@ def logit_qkln():
         ax.set_xlim(0, 800)
         ax.set_xticks(range(0, 801, 200))
     a1.axhline(100, color="#8a8a8a", lw=0.9, ls=":")
-    a1.text(0.55, 0.04, "~100 经验危险线（§二.4）", transform=a1.transAxes, fontsize=10, color="#555555")
+    a1.text(0.55, 0.04, "~100 经验危险线", transform=a1.transAxes, fontsize=10, color="#555555")
     a1.legend(fontsize=10, frameon=False, loc="upper left")
     a1.set_ylim(0, 780)
     a1.set_yticks([0, 100, 200, 300, 400, 500, 600, 700])
@@ -147,11 +109,11 @@ def logit_qkln():
     a2.set_yticks([0, 200, 400, 600, 800])
     fig.suptitle("induction 任务：‖Wq‖·‖Wk‖ 随训练一路增大；不带 QK-LN 时 logit 跟着涨过危险线，带上后被钉住（toy 实测）",
                  fontsize=10.5, fontweight=600)
-    save(fig, "training-stability-logit-qkln")
+    save(fig, "training-stability-loss-spikes-logit-qkln")
 
 
 def packing_vs_padding():
-    """F4：pad-to-max vs 贪心打包，块图 + 利用率 + 行0 cu_seqlens。"""
+    """pad-to-max vs 贪心打包，块图 + 利用率 + 行0 cu_seqlens。"""
     d = _load("10_stab_packing.json")
     lens, bins, cap = d["lens"], d["bins"], d["cap"]
     pad_used, pack_used = d["pad_used"], d["pack_used"]
@@ -236,52 +198,12 @@ def packing_vs_padding():
     for l in bins[0]:
         row0_cu.append(row0_cu[-1] + l)
     _label(ax, x0, 0.18, f"行 0 的 cu_seqlens = {row0_cu}\n（每段 position_ids 0..len-1）", 10, ha="left", va="top", color="#333333")
-    save(fig, "training-stability-packing-vs-padding")
-
-
-def resume_number_line():
-    """F5：样本号数轴上的整数位置。"""
-    fig, ax = _canvas(7.6, 3.4, (0, 12), (0, 4.9))
-    _label(ax, 6, 4.62, "数据位置 = 已消费样本数（§七.3）", 12.5, weight="bold")
-    x0, x1, y = 1.2, 10.8, 2.9
-    ax.plot([x0, x1], [y, y], color="#444444", lw=1.2)
-    for st in range(13):
-        xx = x0 + st / 12 * (x1 - x0)
-        ax.plot([xx, xx], [y - 0.07, y + 0.07], color="#444444", lw=0.9)
-        _label(ax, xx, y - 0.32, str(st * 8), 10, color="#555555")
-    _label(ax, x0, y - 1.5, "样本号（toy：total = 96，B = 8，每格一步）", 10, ha="left",
-           color="#555555")
-    xc = x0 + 56 / 96 * (x1 - x0)
-    ax.plot([xc, xc], [y - 0.05, y + 0.3], color=C["red"], lw=1.6)
-    _label(ax, xc, y + 0.62, "consumed = 56（7 步 × B = 8）", 10,
-           color=C["red"], weight="bold")
-    # ckpt 标记在整数处
-    p = _card(ax, xc - 1.0, y - 1.28, 2.0, 0.5, "", fc="#fff4d6",
-              ec=C["orange"], lw=0.8)
-    _label(ax, xc, y - 1.03, "ckpt 存这里", 10, ha="center", in_box=p)
-    ax.plot([xc, xc], [y - 0.78, y - 0.45], color=C["orange"], lw=0.9, ls=":")
-    # 恢复的下一个 batch：56..63
-    xn0 = x0 + 56 / 96 * (x1 - x0)
-    xn1 = x0 + 64 / 96 * (x1 - x0)
-    p2 = _card(ax, xn0, y + 1.0, xn1 - xn0, 0.55, "", fc=BLUE, ec=C["blue"],
-               lw=0.8)
-    _arrow(ax, (xc, y + 0.9), (xn0 + 0.05, y + 1.0), color=C["blue"], lw=1.1)
-    _label(ax, xn1 + 0.5, y + 1.28, "恢复后第 1 个 batch = [56..63]，与不中断相同",
-           10, ha="left")
-    _label(ax, xc - 3.8, y + 0.62, "已消费（不再喂）", 10, ha="center",
-           color="#555555")
-    _label(ax, 6, 1.15, "跳过 n 个 batch = 这个整数加 n·B；换 DP 度 = 分片方式变、全序不变。", 10)
-    _label(ax, 6, 0.78, "迭代器状态式的加载器记的是「本 rank 读到切片里第几篇」，换 DP 后切片变了，这个下标就失效。", 10)
-    save(fig, "training-stability-resume-number-line")
+    save(fig, "training-data-pipeline-sample-to-token-packing-vs-padding")
 
 
 def main():
-    # logit_qkln 暂缺：expected/10_stab_logit_curve.json 只存了两个标量，
-    # 没有图需要的 logit/wnorm 序列，待 toy 重新产出数据后再加回。
-    for f in (spike_rollback, clip_2d, packing_vs_padding,
-              resume_number_line):
+    for f in (spike_rollback, logit_qkln, packing_vs_padding):
         f()
-    print("全部 5 张图完成。")
 
 
 if __name__ == "__main__":

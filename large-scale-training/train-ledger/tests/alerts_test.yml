@@ -1,0 +1,23 @@
+# 用几条合成序列核对 dash/alerts.yml：promtool test rules tests/alerts_test.yml
+
+rule_files: [../dash/alerts.yml]
+evaluation_interval: 15s
+tests:
+- interval: 15s
+  input_series:
+  - {series: 'train_mfu{run="r",rank="0"}', values: '42x20 12.6x200'}
+  - {series: 'train_mfu_baseline{run="r",rank="0"}', values: '42x220'}
+  - {series: 'DCGM_FI_DEV_XID_ERROR{hostname="n",gpu="5"}', values: '0x40 79x180'}
+  - {series: 'DCGM_FI_DEV_XID_ERROR{hostname="n",gpu="1"}', values: '43x220'}
+  - {series: 'train_compute_time_s{run="r",rank="0"}', values: '9.3x220'}
+  - {series: 'train_compute_time_s{run="r",rank="1"}', values: '9.3x220'}
+  - {series: 'train_compute_time_s{run="r",rank="2"}', values: '37.2x220'}
+  - {series: 'train_step_time_seconds_p50{run="r"}', values: '12x220'}
+  - {series: 'train_last_step_completed_timestamp_seconds{run="r",rank="0"}', values: '0+15x80 1200x140'}
+  alert_rule_test:
+  - {eval_time: 8m, alertname: TrainingMfuCollapsed, exp_alerts: []}
+  - {eval_time: 12m, alertname: TrainingMfuCollapsed, exp_alerts: [{exp_labels: {run: r, severity: page}, exp_annotations: {summary: "r: MFU 12.6% is less than half of baseline for 5m", runbook: "runbook.md#mfu-degraded"}}]}
+  - {eval_time: 12m, alertname: GpuXidError, exp_alerts: [{exp_labels: {hostname: n, gpu: "5", severity: page}, exp_annotations: {summary: "XID on n gpu5", runbook: "runbook.md#xid"}}]}
+  - {eval_time: 20m, alertname: TrainingStepStalled, exp_alerts: []}
+  - {eval_time: 22m, alertname: TrainingStepStalled, exp_alerts: [{exp_labels: {run: r, severity: page}, exp_annotations: {summary: "r: no step completed for 2m 0s (hang or restart in progress)", runbook: "runbook.md#step-stalled"}}]}
+  - {eval_time: 12m, alertname: RankComputeTimeOutlier, exp_alerts: [{exp_labels: {run: r, rank: "2", severity: record}, exp_annotations: {summary: "rank 2 compute time 37.20s vs median (straggler candidate)"}}]}

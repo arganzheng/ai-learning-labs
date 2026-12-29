@@ -1,6 +1,6 @@
 # Transformer 与 LLM：结构、实现与演进 — 配套代码
 
-博客系列：[《Transformer 与 LLM：结构、实现与演进》](https://arganzheng.life/transformer-and-llm-structure-implementation-and-evolution.html)（十四篇：01–04 基本原理与实现、05–14 现代 LLM 的演进与实践）与紧接着的[《预训练：从 tokenizer 到训练配方》](https://arganzheng.life/pretraining-from-tokenizer-to-training-recipe.html)（六篇：01 端到端实跑、02–05 分词 / scaling law / 数据 / 配方、06 总结）。
+博客系列：[《Transformer 原理与实现》](https://arganzheng.life/transformer-and-llm-structure-implementation-and-evolution.html)、[《现代 LLM 结构》](https://arganzheng.life/llm-architecture-evolution-roadmap-from-gpt2.html)与[《预训练：从 tokenizer 到训练配方》](https://arganzheng.life/pretraining-from-tokenizer-to-training-recipe.html)（六篇：01 端到端实跑、02–05 分词 / scaling law / 数据 / 配方、06 总结）。
 
 ## 预训练 01：一次预训练是怎么跑起来的（`pretrain_e2e/`）
 
@@ -22,7 +22,7 @@
 
 `data/` 下的下载文件与中间产物（约 1.8 GB）不入库；`expected/` 是每步的完整输出，`out/` 是文中的七张图。
 
-## 第一段：结构与实现（01–04）
+## Transformer 原理与实现（01–06）
 
 | 文件 | 文章 | 内容 | 依赖 |
 |---|---|---|---|
@@ -30,17 +30,17 @@
 | `tools/gen_gpt2_attention_heatmap.py` | 同上 | GPT-2 small 两个真实 attention 头的热力图（SVG） | transformers（本地缓存 gpt2）, matplotlib |
 | `tools/gen_attention_by_hand_svg.py` | 同上 | 六步手算图 | 无 |
 | `position_two_methods.py` | 同上 | 两种给位置的方法用「猫追狗」/「狗追猫」算一遍：加位置向量 vs 转角度（RoPE），并画配图 | NumPy（配图需 matplotlib） |
-| `token_journey.py` | [02 一个 token 的旅程](https://arganzheng.life/transformer-token-journey-training-and-inference.html) | 带 KV cache 的极小 GPT：训练线形状、逐位置 loss、梯度、一步更新；prefill / decode；有无 cache 一致性与计时 | PyTorch |
-| `token_journey_train_length.py` | 同上 | 训练的 T 小于上下文长度上限时，超出的位置逐位置的 loss：可训练位置表 / 固定正弦位置 / 训练取满三个模型对照 | PyTorch |
-| `tools/gen_token_journey_svg.py` | 同上 | 训练一步图、prefill / decode 图 | 无 |
-| `nanogpt_model.py` | [03 nanoGPT model.py 逐行](https://arganzheng.life/nanogpt-model-py-line-by-line.html) | 原样 vendored 的 nanoGPT `model.py`（MIT） | PyTorch |
+| `token_journey.py` | [02](https://arganzheng.life/transformer-token-journey-training.html)、[03](https://arganzheng.life/transformer-token-journey-inference.html) 一个 token 的旅程（上）（下） | 带 KV cache 的极小 GPT：训练线形状、逐位置 loss、梯度、一步更新；prefill / decode；有无 cache 一致性与计时 | PyTorch |
+| `token_journey_train_length.py` | 03，第七章 | 训练的 T 小于上下文长度上限时，超出的位置逐位置的 loss：可训练位置表 / 固定正弦位置 / 训练取满三个模型对照 | PyTorch |
+| `tools/gen_token_journey_svg.py` | 02、03 | 训练一步图、prefill / decode 图 | 无 |
+| `nanogpt_model.py` | [04 手搓 GPT（上）：nanoGPT model.py 逐行](https://arganzheng.life/nanogpt-model-py-line-by-line.html) | 原样 vendored 的 nanoGPT `model.py`（MIT） | PyTorch |
 | `nanogpt_walkthrough.py` | 同上 | 极小配置的参数表与前向形状、GPT-2 small 参数量、与 HF GPT-2 对拍、`generate` 三种设置（`--no-hf` 跳过需要 transformers 的部分） | PyTorch, transformers |
-| `nanogpt/` | [04 nanoGPT train.py 与实训](https://arganzheng.life/nanogpt-train-py-and-training-a-model-that-writes.html) | vendored 的 `train.py` / `configurator.py` / `sample.py` / `data/shakespeare_char/prepare.py`；`expected/train_shakespeare_char_{base,L2,L8}.txt` 是 Linux CPU（Intel Xeon 8 核，PyTorch 2.10.0）上 2 / 4 / 8 层各 2000 步的日志 | PyTorch, numpy, requests, tiktoken |
+| `nanogpt/` | [05 手搓 GPT（下）：nanoGPT train.py 与实训](https://arganzheng.life/nanogpt-train-py-and-training-a-model-that-writes.html) | vendored 的 `train.py` / `configurator.py` / `sample.py` / `data/shakespeare_char/prepare.py`；`expected/train_shakespeare_char_{base,L2,L8}.txt` 是 Linux CPU（Intel Xeon 8 核，PyTorch 2.10.0）上 2 / 4 / 8 层各 2000 步的日志 | PyTorch, numpy, requests, tiktoken |
 | `nanogpt/min_train.py` | 同上，第三章 | 最小的训练脚本：取 batch → 前向 → backward → step → zero_grad，2 层 64 维，501 步；CPU 约 10 秒，输出见 `expected/min_train.txt` | PyTorch, numpy |
 | `tools/gen_shakespeare_loss_svg.py` | 同上 | 三条 loss 曲线图 | 无 |
-| `inside_gpt2.py` | 《打开训好的 GPT-2》（待发布） | 打开 GPT-2 small：`check` / `heads` / `lens` / `contrib` / `induction` / `compose` / `ablate` / `fact` / `fact_bos`（不带参数运行 `check`）；输出见 `expected/inside_gpt2_*.txt`，画图数据见 `out/inside_gpt2_*.json` | PyTorch, transformers, datasets（下载 GPT-2 与 WikiText-2） |
+| `inside_gpt2.py` | [06 打开训好的 GPT-2](https://arganzheng.life/inside-a-trained-gpt2-heads-layers-and-ablation.html) | 打开 GPT-2 small：`check` / `heads` / `lens` / `contrib` / `induction` / `compose` / `ablate` / `fact` / `fact_bos`（不带参数运行 `check`）；输出见 `expected/inside_gpt2_*.txt`，画图数据见 `out/inside_gpt2_*.json` | PyTorch, transformers, datasets（下载 GPT-2 与 WikiText-2） |
 
-复现第四篇的实跑（`nanogpt/config/train_shakespeare_char.py` 与其余 vendored 文件同为 nanoGPT `93a43d9a`）：
+复现 05 的实跑（`nanogpt/config/train_shakespeare_char.py` 与其余 vendored 文件同为 nanoGPT `93a43d9a`）：
 
 ```bash
 cd nanogpt

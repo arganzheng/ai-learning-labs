@@ -44,11 +44,24 @@ tps = GPUS * PEAK * MFU / (6 * P)
 sps = tps / SEQ
 print(f"训练吞吐：64 × 989 TFLOPS × 40% ÷ (6 × 8e9) = {tps:,.0f} token/s，{sps:.1f} 个 {SEQ} token 的样本/s")
 print(f"  需要的读带宽：{tps*B_TOK/1e6:.1f} MB/s（全部 rank 合计）")
-blk = 256 * 2**20
-print(f"  Megatron 对象存储读取：每个 reader 只缓存一块 256 MiB；样本顺序打乱后几乎每个样本都落在另一块，")
-print(f"  每个样本取一整块：{sps:.1f} × 256 MiB = {sps*blk/2**30:.1f} GiB/s，是需要量的 {blk/(SEQ*B_TOK):,.0f} 倍")
-for nb, name in ((2**20, "1 MiB"), (64 * 2**10, "64 KiB")):   # bin_chunk_nbytes 调小
-    print(f"  bin_chunk_nbytes = {name:>6}：{sps*nb/2**20:6.1f} MiB/s，每秒约 {sps:.0f} 个请求，是需要量的 {nb/(SEQ*B_TOK):.0f} 倍")
+# Megatron 从对象存储读 .bin：_S3BinReader 每个 reader 只缓存一块（bin_chunk_nbytes，默认 256 MiB），
+# 不命中就用一次 Range 请求取下包含这段字节的那一块。gpt_dataset.py 对一个样本里的每篇文档各调一次
+# dataset.get；document_index 打乱过（_build_document_index 里的 shuffle），同一样本的几篇在 .bin 里不相邻。
+# 一个 SEQ+1 token 的样本平均跨 (SEQ+1)/每篇平均 token + 1 篇（推算：按平均篇长，不看篇长分布）。
+FW_DOCS, EDU_DOCS = 275_924_241, 19_983_600                           # 与 00_ledger.py 相同
+EDU_TOK = 61_337_371_523 / (624_181_992_764 / 212.6e9)                 # 按 Parquet 字节比推算，同 00_ledger.py
+AVG = {"web": 212.6e9 / FW_DOCS, "edu": EDU_TOK / EDU_DOCS, "synth": 28.8e9 / (EDU_DOCS * 4)}
+need = SEQ * B_TOK                                                     # 一个样本真正要的字节
+print("  Megatron 对象存储读取：一个样本里每篇文档各发一次 Range 请求（每个 reader 只缓存一块，文档顺序已打乱）")
+for k, a in AVG.items():
+    print(f"    {k:<5} 每篇平均 {a:,.0f} token → 每个样本约 {(SEQ+1)/a + 1:.1f} 篇")
+gets = (SEQ + 1) / AVG["web"] + 1                                      # 以 web 为例
+rps = sps * gets
+print(f"  以 web 为例：每秒 {sps:.1f} 个样本 × {gets:.1f} 篇 = {rps:,.0f} 次请求")
+for nb, name in ((256 * 2**20, "256 MiB"), (2**20, "1 MiB"), (64 * 2**10, "64 KiB")):   # 256 MiB 是默认值
+    bw = rps * nb
+    unit = f"{bw/2**30:,.0f} GiB/s" if bw >= 2**30 else f"{bw/2**20:,.0f} MiB/s"
+    print(f"  bin_chunk_nbytes = {name:>7}：{unit:>9}，是需要量的 {gets*nb/need:,.0f} 倍")
 # .idx：每篇文档一个序列，int32 长度 + int64 指针 + int64 文档下标（indexed_dataset.py 的写法）
 DOCS = {"web": 276e6, "edu": 19.98e6, "synth": 19.98e6 * 4}
 for k, n in DOCS.items():
@@ -115,9 +128,6 @@ for d, name in enumerate(["web", "edu", "synth"]):
 print(f"  新来源 new：{used2[3]:,}，差 +{used2[3]:,}（前 {used2[3]:,} 个样本从未读过却被当成读过）")
 
 # 按行（文档）定权重时，token 比例是多少：Energon 的 BinIdx、Ray Data 的 mix 都按样本数配比
-FW_DOCS, EDU_DOCS = 275_924_241, 19_983_600                           # 与 00_ledger.py 相同
-EDU_TOK = 61_337_371_523 / (624_181_992_764 / 212.6e9)                 # 按 Parquet 字节比推算，同 00_ledger.py
-AVG = {"web": 212.6e9 / FW_DOCS, "edu": EDU_TOK / EDU_DOCS, "synth": 28.8e9 / (EDU_DOCS * 4)}
 tok = [w * a for w, a in zip(W1, AVG.values())]
 print("每篇平均 token：" + "，".join(f"{k} {v:.0f}" for k, v in AVG.items()))
 print("按篇数配 0.60 / 0.25 / 0.15 时，token 比例是 " + " / ".join(f"{t/sum(tok):.3f}" for t in tok))

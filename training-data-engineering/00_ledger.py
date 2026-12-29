@@ -62,9 +62,11 @@ print(f"只用 4 台 GPU 节点自带的 {cores4} 核：抽取 {ext_ch/cores4:.1
 print(f"FineWeb 配置的预算上限：8000 任务 × 10 小时 = 80,000 核·小时 → 每核每秒至少 {PAGES/(8000*36000):.1f} 页")
 cpu_total = CPU_NODES * CPU_NODE_CORES + cores4
 print(f"作业一用 {CPU_NODES} 台 × {CPU_NODE_CORES} 核 + GPU 节点 {cores4} 核 = {cpu_total} 核：{job1_ch/cpu_total:.1f} 小时")
-for v in (11, 20, 100):
-    j = PAGES / v / 3600 / EXTRACT_SHARE
-    print(f"  抽取速度 {v:>3} 页/秒/核：作业一 {j:>8,.0f} 核·小时，{cpu_total} 核跑 {j/cpu_total:5.1f} 小时")
+# 11 页/秒是整个作业一（抽取 + 规则）的速度，不再除抽取占比；20、100 只是抽取的速度
+for v, whole in ((11, True), (20, False), (100, False)):
+    j = PAGES / v / 3600 / (1 if whole else EXTRACT_SHARE)
+    what = "整个作业一" if whole else "抽取    "
+    print(f"  {what} {v:>3} 页/秒/核：作业一 {j:>8,.0f} 核·小时，{cpu_total} 核跑 {j/cpu_total:5.1f} 小时")
 print(f"作业二每张卡要配 tokenize 核：{dps:.0f} ÷ {TOKENIZE_DPS} = {dps/TOKENIZE_DPS:.1f} 个；8 卡 {8*dps/TOKENIZE_DPS:.0f} 个（每台 GPU 节点 {H100_NODE_CORES} 核）")
 
 print("\n== 第二篇：去重各步的数据量（NeMo Curator v1.4.0 默认参数）==")

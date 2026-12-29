@@ -47,6 +47,13 @@ print(f"  需要的读带宽：{tps*B_TOK/1e6:.1f} MB/s（全部 rank 合计）"
 blk = 256 * 2**20
 print(f"  Megatron 对象存储读取：每个 reader 只缓存一块 256 MiB；样本顺序打乱后几乎每个样本都落在另一块，")
 print(f"  每个样本取一整块：{sps:.1f} × 256 MiB = {sps*blk/2**30:.1f} GiB/s，是需要量的 {blk/(SEQ*B_TOK):,.0f} 倍")
+for nb, name in ((2**20, "1 MiB"), (64 * 2**10, "64 KiB")):   # bin_chunk_nbytes 调小
+    print(f"  bin_chunk_nbytes = {name:>6}：{sps*nb/2**20:6.1f} MiB/s，每秒约 {sps:.0f} 个请求，是需要量的 {nb/(SEQ*B_TOK):.0f} 倍")
+# .idx：每篇文档一个序列，int32 长度 + int64 指针 + int64 文档下标（indexed_dataset.py 的写法）
+DOCS = {"web": 276e6, "edu": 19.98e6, "synth": 19.98e6 * 4}
+for k, n in DOCS.items():
+    print(f"  {k:<5} .idx：{n/1e6:,.0f}M 篇 × 20 B = {n*20/1e9:.1f} GB")
+print(f"  一台 128 核的机器 tokenize 全部：{total/TOK_PER_S/3600/128:.1f} 小时" if TOK_PER_S else "")
 
 # ---------- 3. Megatron 的整数位置：DP 64 → 56 ----------
 print("\n== 3. Megatron 的整数位置：DP 64 → 56 ==")

@@ -1,0 +1,19 @@
+number of parameters: 0.10M
+训练前：
+B,zgv
+RZge$VrGpwcZxh.gW&
+dMBvHACE&zJi!y!QQ$FFRDuiZgF;XFnRffNk Ulc S&G?Dl zyEY3gahfAgCspcf
+Exf
+S!VyWL
+step 0: loss 4.1594
+step 100: loss 2.6241
+step 200: loss 2.5387
+step 300: loss 2.4033
+step 400: loss 2.4235
+step 500: loss 2.3995
+训练后：
+ARES:
+Wearslis'I thow was, pritht? Venoy:
+Bot; whatha thallt is!
+Me the andurt std leantieae re:
+Wof

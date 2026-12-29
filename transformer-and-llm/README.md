@@ -36,6 +36,7 @@
 | `nanogpt_model.py` | [03 nanoGPT model.py 逐行](https://arganzheng.life/nanogpt-model-py-line-by-line.html) | 原样 vendored 的 nanoGPT `model.py`（MIT） | PyTorch |
 | `nanogpt_walkthrough.py` | 同上 | 极小配置的参数表与前向形状、GPT-2 small 参数量、与 HF GPT-2 对拍、`generate` 三种设置（`--no-hf` 跳过需要 transformers 的部分） | PyTorch, transformers |
 | `nanogpt/` | [04 nanoGPT train.py 与实训](https://arganzheng.life/nanogpt-train-py-and-training-a-model-that-writes.html) | vendored 的 `train.py` / `configurator.py` / `sample.py` / `data/shakespeare_char/prepare.py`；`expected/train_shakespeare_char_{base,L2,L8}.txt` 是 Linux CPU（Intel Xeon 8 核，PyTorch 2.10.0）上 2 / 4 / 8 层各 2000 步的日志 | PyTorch, numpy, requests, tiktoken |
+| `nanogpt/min_train.py` | 同上，第三章 | 最小的训练脚本：取 batch → 前向 → backward → step → zero_grad，2 层 64 维，501 步；CPU 约 10 秒，输出见 `expected/min_train.txt` | PyTorch, numpy |
 | `tools/gen_shakespeare_loss_svg.py` | 同上 | 三条 loss 曲线图 | 无 |
 
 复现第四篇的实跑（`nanogpt/config/train_shakespeare_char.py` 与其余 vendored 文件同为 nanoGPT `93a43d9a`）：

@@ -7,6 +7,7 @@
     python inside_gpt2.py induction   # 照抄前文
     python inside_gpt2.py ablate      # 关掉一个部件，loss 变多少（最慢）
     python inside_gpt2.py fact        # 事实知识经过哪条路
+    python inside_gpt2.py fact_bos    # 同上，句首加 <|endoftext|>，主语不再占第 0 个位置
 
 层和头从 0 编号（L4H11 = 第 4 层第 11 头）。终端输出见 expected/inside_gpt2_*.txt，画图用的数写到 out/inside_gpt2_*.json。
 依赖：torch、transformers、datasets。第一次运行从 Hugging Face 下载 GPT-2 small 和 WikiText-2。
@@ -655,8 +656,83 @@ def fact(model):
     save_json("fact", out)
 
 
+# ---------------------------------------------------------------- 7. fact_bos
+def fact_bos(model):
+    """fact 里主语从位置 0 开始，而很多头本来就把大部分权重放在位置 0（见 heads）。
+    切断主语时，位置 0 也一起被切掉，分不清是哪个的影响。这里在句首加 <|endoftext|>，把两者分开。"""
+    _, other = wikitext()
+    mean = mean_outputs(model, other)
+    windows = [list(range(i, i + 3)) for i in range(N_LAYER - 2)] + [list(range(N_LAYER))]
+    out = {"windows": windows, "sentences": []}
+    columns = [("inside", "主语末 token 看不到主语其他 token"), ("mlp", "主语末 token 处 FFN 换平均"),
+               ("carry", "最后一个 token 看不到主语"), ("inside_pos0", "对照：主语末 token 看不到位置 0"),
+               ("mlp_pos0", "对照：位置 0 处 FFN 换平均"), ("carry_pos0", "对照：最后一个 token 看不到位置 0")]
+    for text, answer, subject in FACTS[:2]:
+        text = "<|endoftext|>" + text
+        idx = encode(text)
+        a = tok(answer)["input_ids"][0]
+        s, T = encode(subject).shape[1], idx.shape[1]     # 主语占位置 1 .. s
+
+        def prob():
+            return F.softmax(model(idx)[0][0, -1], -1)[a].item()
+
+        def mlp_at(layers, pos):
+            def hook(l):
+                def h(mod, args, o):
+                    o = o.clone()
+                    o[:, pos] = mean["mlp_out"][l][pos]
+                    return o
+                return h
+            return [model.transformer.h[l].mlp.register_forward_hook(hook(l)) for l in layers]
+
+        logits = model(idx)[0][0, -1]
+        base = prob()
+        top = "  ".join(f"{t!r} {v:.3f}" for t, v in zip(names(logits.topk(5).indices), F.softmax(logits, -1).topk(5).values.tolist()))
+        print(f"\n======== {text!r} → {answer!r}：不改动时概率 {base:.4f}，第 {rank_of(logits, a)} 名")
+        print(f"  前 5：{top}")
+        print(f"  主语 = {names(idx[0, 1:s + 1])}，最后一个 token 是位置 {s}")
+        for i, (_, title) in enumerate(columns):
+            print(f"  {i + 1}. {title}")
+        print("  层        " + "".join(f"{i + 1:>9d}" for i in range(len(columns))))
+        res = {k: [] for k, _ in columns}
+        for layers in windows:
+            pairs = {"inside": [(s, k) for k in range(1, s)], "carry": [(T - 1, k) for k in range(1, s + 1)],
+                     "inside_pos0": [(s, 0)], "carry_pos0": [(T - 1, 0)]}
+            for k, _ in columns:
+                if k in pairs:
+                    with cut(model, layers, pairs[k]):
+                        res[k].append(prob())
+                else:
+                    with hooked(mlp_at(layers, s if k == "mlp" else 0)):
+                        res[k].append(prob())
+            label = "全部" if len(layers) == N_LAYER else f"{layers[0]}～{layers[-1]}"
+            print(f"  {label:8s}" + "".join(f"{res[k][-1]:9.4f}" for k, _ in columns))
+        # 最后一个位置上，哪些头给「正确答案 − 错误答案」加分最多，它们在看谁
+        r = contributions(model, text, answer, dict((c[1], c[2]) for c in CONTRIB)[answer])
+        c, heads_ = r["cache"], []
+        for l in range(N_LAYER):
+            y = c["head_in"][l][0, -1]
+            for h in range(N_HEAD):
+                cols = slice(h * D_HEAD, (h + 1) * D_HEAD)
+                p, q = r["score"](model.transformer.h[l].attn.c_proj.weight[:, cols] @ y[cols])
+                heads_.append((p - q, l, h))
+        heads_.sort(reverse=True)
+        print("  给分数差加分最多的 5 个头，以及它们在最后一个位置看的是：")
+        best = []
+        for v, l, h in heads_[:5]:
+            row = c["att"][l][0, h, -1]
+            best.append({"head": [l, h], "diff": v, "attention": row.tolist()})
+            print(f"    L{l}H{h} {v:+.3f}：" + "  ".join(f"{t!r} {w:.3f}" for t, w in zip(names(idx[0]), row.tolist())))
+        parts = sorted(((p - q, n) for n, (p, q) in r["items"]), reverse=True)
+        print("  给分数差加分最多的 6 个部件：" + "  ".join(f"{n} {v:+.3f}" for v, n in parts[:6]))
+        out["sentences"].append({"text": text, "answer": answer, "tokens": names(idx[0]), "subject_end": s, "base_prob": base,
+                                 **res, "top_heads": best, "parts": [[n, v] for v, n in parts]})
+        print(f"  改回来之后：{prob():.4f}")
+    save_json("fact_bos", out)
+
+
 COMMANDS = {"check": check, "heads": heads, "lens": lens, "contrib": contrib,
-            "induction": induction, "ablate": ablate, "fact": fact}
+            "induction": induction, "ablate": ablate, "fact": fact, "fact_bos": fact_bos}
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "check"

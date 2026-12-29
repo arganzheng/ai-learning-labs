@@ -1,0 +1,70 @@
+机器：Intel(R) Xeon(R) Processor，8 核
+系统：Linux-6.8.0-1060-aws-x86_64-with-glibc2.35
+Python 3.12.16，PyTorch 2.10.0+cpu，NumPy 2.6.0
+device cpu，torch 线程数 8
+downloading https://ossci-datasets.s3.amazonaws.com/mnist/train-images-idx3-ubyte.gz ...
+downloading https://ossci-datasets.s3.amazonaws.com/mnist/train-labels-idx1-ubyte.gz ...
+downloading https://ossci-datasets.s3.amazonaws.com/mnist/t10k-images-idx3-ubyte.gz ...
+downloading https://ossci-datasets.s3.amazonaws.com/mnist/t10k-labels-idx1-ubyte.gz ...
+数据：训练 60000、测试 10000，像素 / 255，范围 [0, 1]
+噪声图：1000 张，[0, 1) 均匀分布，种子 123，均值 0.5003
+训练：784 → 256（ReLU）→ 10，交叉熵，SGD lr=0.1，batch 128，10 epoch
+
+======== 种子 0 ========
+  epoch  1: train loss 0.5659，测试准确率 91.11%
+  epoch  2: train loss 0.2867，测试准确率 92.65%
+  epoch  3: train loss 0.2344，测试准确率 93.94%
+  epoch  4: train loss 0.1980，测试准确率 94.53%
+  epoch  5: train loss 0.1704，测试准确率 95.36%
+  epoch  6: train loss 0.1496，测试准确率 95.86%
+  epoch  7: train loss 0.1326，测试准确率 96.30%
+  epoch  8: train loss 0.1190，测试准确率 96.57%
+  epoch  9: train loss 0.1078，测试准确率 96.73%
+  epoch 10: train loss 0.0983，测试准确率 96.93%
+  最终测试准确率 96.93%，训练耗时 5.9 s
+  噪声图最大概率：平均 0.7239，中位数 0.7336，> 0.9 的比例 0.144
+  噪声图预测类别分布（类别 0–9）：[0, 0, 0, 227, 0, 4, 0, 0, 769, 0]
+  第 0 张噪声图的 10 个概率：[0.0008, 0.0000, 0.0069, 0.3617, 0.0000, 0.0074, 0.0001, 0.0000, 0.6231, 0.0001]
+  对照：测试集最大概率平均 0.9563
+  W1 范数最大的 8 个隐藏单元（从大到小）：[87, 105, 196, 248, 175, 226, 194, 230]
+    训练后范数：[1.2633, 1.1974, 1.1252, 1.1108, 1.1102, 1.1021, 1.0943, 1.0887]
+    训练前范数：[0.5831, 0.5863, 0.5759, 0.5764, 0.5749, 0.5736, 0.5722, 0.5720]
+    256 个单元训练后范数：最小 0.5677，中位数 0.7751，最大 1.2633
+    训练后权重取值范围 [-0.2122, 0.2278]，已存 w1_trained.npy / w1_trained.png
+    训练前权重取值范围 [-0.0357, 0.0357]，已存 w1_init.npy / w1_init.png
+
+======== 种子 1 ========
+  epoch  1: train loss 0.5685，测试准确率 91.52%
+  epoch  2: train loss 0.2854，测试准确率 93.10%
+  epoch  3: train loss 0.2316，测试准确率 94.29%
+  epoch  4: train loss 0.1954，测试准确率 95.08%
+  epoch  5: train loss 0.1684，测试准确率 95.43%
+  epoch  6: train loss 0.1478，测试准确率 95.95%
+  epoch  7: train loss 0.1316，测试准确率 96.36%
+  epoch  8: train loss 0.1181，测试准确率 96.65%
+  epoch  9: train loss 0.1072，测试准确率 96.84%
+  epoch 10: train loss 0.0982，测试准确率 96.89%
+  最终测试准确率 96.89%，训练耗时 5.2 s
+  噪声图最大概率：平均 0.7105，中位数 0.7196，> 0.9 的比例 0.095
+  噪声图预测类别分布（类别 0–9）：[0, 0, 0, 858, 0, 4, 0, 0, 138, 0]
+  第 0 张噪声图的 10 个概率：[0.0006, 0.0000, 0.0070, 0.6727, 0.0000, 0.0091, 0.0000, 0.0000, 0.3105, 0.0000]
+  对照：测试集最大概率平均 0.9579
+
+======== 种子 2 ========
+  epoch  1: train loss 0.5712，测试准确率 91.11%
+  epoch  2: train loss 0.2865，测试准确率 92.81%
+  epoch  3: train loss 0.2330，测试准确率 93.64%
+  epoch  4: train loss 0.1972，测试准确率 94.50%
+  epoch  5: train loss 0.1697，测试准确率 95.38%
+  epoch  6: train loss 0.1490，测试准确率 95.68%
+  epoch  7: train loss 0.1323，测试准确率 96.17%
+  epoch  8: train loss 0.1191，测试准确率 96.57%
+  epoch  9: train loss 0.1075，测试准确率 96.71%
+  epoch 10: train loss 0.0982，测试准确率 96.85%
+  最终测试准确率 96.85%，训练耗时 4.6 s
+  噪声图最大概率：平均 0.6867，中位数 0.6885，> 0.9 的比例 0.101
+  噪声图预测类别分布（类别 0–9）：[2, 0, 4, 278, 0, 5, 0, 0, 711, 0]
+  第 0 张噪声图的 10 个概率：[0.0011, 0.0000, 0.0248, 0.2172, 0.0000, 0.0045, 0.0000, 0.0000, 0.7523, 0.0000]
+  对照：测试集最大概率平均 0.9591
+
+总耗时（含数据加载与画图）19.9 s

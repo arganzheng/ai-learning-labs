@@ -1,0 +1,38 @@
+== ex01_raii
+acquire a
+acquire b
+work done
+release b
+release a
+--
+acquire a
+acquire b
+release b
+release a
+caught boom
+== ex02_dtor_order
+~Derived
+  member z
+  member y
+~Base
+  member x
+== ex03_unique
+a is empty: 1, *b = 7
+end of main
+my_free
+== ex04_shared_weak
+count = 1
+count = 2
+count = 1, expired = 0
+~Node
+expired = 1, lock() is empty: 1
+== ex05_cycle
+-- A and B are leaked
+~C
+~D
+-- done
+== ex06_ref
+n=1
+n=2
+n=1
+delete 7

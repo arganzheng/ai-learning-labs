@@ -111,12 +111,14 @@ jobs:
       - run: sudo sysctl vm.mmap_rnd_bits=28
       # 02 prints the memory map of the linked program with gdb
       - run: command -v gdb || (sudo apt-get update -q && sudo apt-get install -y -q gdb)
-      - name: 01 syntax, 02 compilation model, 03 project layout
+      - name: 01 syntax, 02 compilation model, 03 project layout, 04 05 ownership
         working-directory: cpp-for-ai-infra
         run: |
           (cd 01-syntax && ./run.sh)
           (cd 02-compilation-model && ./run.sh)
           (cd 03-project-layout && ./run.sh)
+          (cd 04-objects-and-ownership-1 && ./run.sh)
+          (cd 05-objects-and-ownership-2 && ./run.sh)
       - name: mini-c10
         working-directory: cpp-for-ai-infra/mini-c10
         run: ./run.sh

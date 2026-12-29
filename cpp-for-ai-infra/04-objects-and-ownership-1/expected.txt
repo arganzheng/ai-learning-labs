@@ -1,0 +1,71 @@
+== ex01_stack_heap
+p.x=1 q.x=3 h->x=5
+p at @1
+q at @2
+h at @3, points to @4
+== ex02_tracer_copy
+make    a
+copy    a'
+copy    a''
+  in by_value: a''
+destroy a''
+  in by_cref: a'
+end of main
+destroy a'
+destroy a
+== ex03_temporary
+in f: 7
+destroy N
+after f
+r.v = 7
+destroy N
+after the scope
+destroy N
+h is still here
+== ex04_vector_growth
+size=3 capacity=3
+size=4, moved=1
+== ex05_double_free
+new    @1
+a.p=@1 b.p=@1
+delete @1
+delete @1
+exit code 134
+== ex06_buffer
+new    @1
+copy   @1 -> @2
+move   @1
+a.p is null: 1
+copy   @1 -> @3
+delete @2
+end of main
+delete @1
+delete @3
+== ex07_overload
+make    a
+  take(const Tracer&)
+make    tmp
+  take(Tracer&&)
+destroy tmp
+  take(Tracer&&)
+a is still a
+move    a
+a is now (empty)
+destroy a
+destroy (empty)
+== ex08_return
+make    t1
+--
+make    t2
+move    t2
+destroy (empty)
+--
+destroy t2
+destroy t1
+== ex09_noexcept
+move move 
+copy copy 
+== ex10_temporary_err
+does not compile, as intended
+== ex11_delete_err
+does not compile, as intended

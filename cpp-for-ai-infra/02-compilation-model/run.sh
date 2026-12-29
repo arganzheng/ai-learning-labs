@@ -27,6 +27,18 @@ if command -v objdump >/dev/null; then       # the call before and after relocat
 fi
 run nm -C app | grep -E ' (add|twice|check|main)'
 
+# Where the linked program sits in a running process (gdb turns address randomization off).
+show_process() {
+  gdb -batch -iex 'set debuginfod enabled off' -ex 'catch syscall exit_group' -ex run \
+      -ex 'info proc mappings' -ex "disassemble /r 'twice(int)'" -ex "info symbol 'add(int, int)'" \
+      -ex "print (void*) 'add(int, int)'" -ex 'print $sp' "$1" 2>&1
+}
+if [ "$(uname)" = Linux ] && command -v gdb >/dev/null; then
+  title "1a. app in memory"
+  show_process ./app | tee maps.txt
+  grep -q '\[stack\]' maps.txt
+fi
+
 title "2. a shared library, and how the program finds it"
 run $CXX -shared -o libadd.so add.o
 run $CXX main.o -L. -ladd -o app2
@@ -41,6 +53,7 @@ run $CXX main.o -L. -ladd "-Wl,-rpath,$ORIGIN" -o app3
 if [ "$(uname)" = Linux ]; then
   run ldd app3; run readelf -d app3 | grep -E 'NEEDED|RUNPATH|RPATH'
   run env LD_LIBRARY_PATH=. ./app2
+  if command -v gdb >/dev/null; then show_process ./app3 | tee maps3.txt; grep -q libadd.so maps3.txt; fi
 fi
 $CXX "$root/add/find.cpp" -ldl -o find; ./find | tee find.txt
 grep -qx "add: not found" find.txt; grep -qx "_Z3addii: found" find.txt

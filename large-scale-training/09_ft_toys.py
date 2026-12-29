@@ -53,7 +53,7 @@ def cmd_mtbf(_):
     scenes = {
         "A 同步 δ=300s Td=600s Tr=300s Tl=120s": (300, 600, 300, 120),
         "B 异步 δ=10s  其余同 A            ": (10, 600, 300, 120),
-        "C 异步 δ=10s  Td=60s Tr=30s Tl=60s": (10, 60, 30, 60),
+        "C 异步 δ=10s  Td=120s Tr=180s Tl=60s": (10, 120, 180, 60),
     }
     for name, (d, td, tr, tl) in scenes.items():
         print(f"-- 场景 {name.strip()}")

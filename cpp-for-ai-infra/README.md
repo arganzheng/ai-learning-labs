@@ -11,7 +11,7 @@ make clean
 
 ## 读 C++ 源码需要的语法
 
-`01-syntax/`：`ex01`–`ex09`，每个文件 5～30 行，对应文中一个小节。
+`01-syntax/`：`ex01`–`ex09`（`*_err.cpp` 故意编不过），每个文件 5～30 行，对应文中一个小节。
 
 ```bash
 cd 01-syntax && ./run.sh      # 编译、运行，输出与 expected.txt 逐字比较

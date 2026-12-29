@@ -16,7 +16,7 @@ for f in ex*.cpp; do
       "./build/$name" || echo "exit code $?" ;;
   esac
 done > build/out.txt
-cat build/ex03_const_err.log
+for f in build/ex*_err.log; do echo "--- $f"; cat "$f"; done
 if [ "${1:-}" = "--update" ]; then cp build/out.txt expected.txt; fi
 diff -u expected.txt build/out.txt
 echo "all examples match expected.txt"

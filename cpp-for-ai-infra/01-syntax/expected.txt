@@ -1,3 +1,5 @@
+== ex01_err
+does not compile, as intended
 == ex01_hello
 hello, 1 + 2 = 3
 == ex02_value_ref_ptr

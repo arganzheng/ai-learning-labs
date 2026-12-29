@@ -5,6 +5,7 @@
     python inside_gpt2.py lens        # 每一层之后，模型会猜什么（logit lens）
     python inside_gpt2.py contrib     # 一个答案是哪些部件加出来的
     python inside_gpt2.py induction   # 照抄前文
+    python inside_gpt2.py compose     # 照抄的头是不是靠「看前一个 token」的头
     python inside_gpt2.py ablate      # 关掉一个部件，loss 变多少（最慢）
     python inside_gpt2.py fact        # 事实知识经过哪条路
     python inside_gpt2.py fact_bos    # 同上，句首加 <|endoftext|>，主语不再占第 0 个位置
@@ -493,6 +494,45 @@ def induction(model):
                             "small": {"head": [l, h], "tokens": names(small[0]), "attention": att.tolist()}})
 
 
+# ---------------------------------------------------------------- 4b. compose
+def compose(model):
+    """induction 头要先知道「每个位置的前一个 token 是谁」，这条信息应该由更前面的层里看前一个 token 的头写进来。
+    检验：关掉一个头（换平均），看 5 个 induction 头还能不能找对位置。"""
+    data = induction_data()
+    _, other = wikitext()
+    mean = mean_outputs(model, other)
+    ind, prev = induction_scores(model, data)
+    top = [(l, h) for l, h, _ in top_heads(ind)]
+    prev_heads = [(l, h) for l, h, _ in top_heads(prev)]
+    first = min(l for l, _ in top)
+    others = [(l, h) for l in range(first) for h in range(N_HEAD) if (l, h) not in prev_heads]
+    g = torch.Generator().manual_seed(SEED)
+    control = [others[i] for i in torch.randperm(len(others), generator=g)[:5].tolist()]
+    print("关掉的头（换平均）　　" + "".join(f"{f'L{l}H{h}':>8s}" for l, h in top) + "　第二遍 loss")
+    out = {"induction_heads": top, "rows": []}
+
+    def row(name, group):
+        with hooked(part_hooks(model, [("head", l, h) for l, h in group], mean)):
+            score, _ = induction_scores(model, data)
+            loss = losses(model, data)[:, 50:].mean().item()
+        v = [score[l, h].item() for l, h in top]
+        out["rows"].append({"name": name, "heads": group, "scores": v, "second_pass": loss})
+        print(f"  {name:20s}" + "".join(f"{x:8.3f}" for x in v) + f"{loss:10.4f}", flush=True)
+
+    row("都不关", [])
+    for l, h in prev_heads:
+        row(f"看前一个 token：L{l}H{h}", [(l, h)])
+    for l, h in control:
+        row(f"随机对照：L{l}H{h}", [(l, h)])
+    small = repeated(1, 4, torch.Generator().manual_seed(SEED))
+    l, h = prev_heads[0]
+    att = capture(model, small)["att"][l][0, h]
+    print(f"\n== 小例子：L{l}H{h} 的整张权重表，序列与 induction 的小例子相同")
+    print_matrix(att, names(small[0]))
+    out["small"] = {"head": [l, h], "tokens": names(small[0]), "attention": att.tolist()}
+    save_json("compose", out)
+
+
 # ---------------------------------------------------------------- 5. ablate
 def ablate(model):
     data, other = wikitext()
@@ -732,7 +772,7 @@ def fact_bos(model):
 
 
 COMMANDS = {"check": check, "heads": heads, "lens": lens, "contrib": contrib,
-            "induction": induction, "ablate": ablate, "fact": fact, "fact_bos": fact_bos}
+            "induction": induction, "compose": compose, "ablate": ablate, "fact": fact, "fact_bos": fact_bos}
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "check"

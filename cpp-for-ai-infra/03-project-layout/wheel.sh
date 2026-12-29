@@ -16,6 +16,7 @@ echo "== where"
 where 'c10::Device::str'; where 'at::_ops::empty_like::call'; where 'torch::Library::Library'; where 'THPVariable_Wrap'
 where 'torch::autograd::Engine::execute'; where 'torch::autograd::PyNode::'
 echo "== loaded by import torch, in this order"
+cd /   # torch/types.py must not hide the standard module
 LD_DEBUG=files $PYTHON -c 'import torch' 2>&1 | grep -E 'calling init: .*torch/' | sed -E 's/.*calling init: .*torch\//  /' | sed -n 1,20p
 echo "== how each one was opened"
 LD_DEBUG=files,scopes $PYTHON -c 'import torch' 2>&1 | grep -E 'global_deps|_C\.cpython' | sed -E 's#/[^ ]*/torch/##g' | cut -c1-200 | sed -n 1,20p

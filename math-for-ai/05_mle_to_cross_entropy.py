@@ -358,9 +358,9 @@ def log():
         s, trl, val = int(m.group(1)), float(m.group(2)), float(m.group(3))
         note = {0: f"≈ ln 65 = {LN65:.2f}：均匀乱猜，65 选 1", }.get(s, "")
         if s == int(re.match(r"step (\d+)", lines[-1]).group(1)):
-            note = f"train {trl} < val {val}：开始轻微过拟合（差 {val-trl:.2f}）"
+            note = f"train {trl} < val {val}，差 {val-trl:.2f}；val 还在降"
         print(f"  {s:>5} {val:>9.4f} {math.exp(val):>11.1f} {val/math.log(2):>10.2f}  {note}")
-    print("  PPL 读法：模型在每个位置「像是在 e^loss 个等可能的字符里猜」；从 65 猜到约 5 个。")
+    print("  PPL 读法：模型在每个位置「像是在 e^loss 个等可能的字符里猜」；从 65 猜到约 7 个。")
 
 
 ALL = {"coin": coin, "lm": lm, "underflow": underflow, "nll": nll, "softmax": softmax, "lnv": lnv,

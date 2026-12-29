@@ -1,0 +1,6 @@
+1. main starts, 2 operators registered
+2. add: 7
+   mul: 10
+3. add on Meta: numel = 20
+4. check failed: !entry.table[i].isValid(). add on CPU registered twice: minic10/ops/add.cpp:36 and demo.cpp
+  at minic10/dispatch/Dispatcher.cpp:31

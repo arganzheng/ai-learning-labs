@@ -1,0 +1,5 @@
+# 取自 PyTorch 的 .clang-format，只留影响最大的几项
+BasedOnStyle: Google
+ColumnLimit: 100
+DerivePointerAlignment: false
+PointerAlignment: Left

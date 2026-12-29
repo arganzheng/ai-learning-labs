@@ -1,0 +1,7 @@
+1. add: [11.0, 22.0, 33.0] shape: [3]
+   mul: [10.0, 40.0, 90.0]
+2. use_count: 1 same object: True
+3. RuntimeError: check failed: a.sizes() == b.sizes(). add: shape mismatch, numel 3 vs 2
+   TypeError: add(): incompatible function arguments. The following argument types are supported:
+4. inside no_grad: False
+   after: True

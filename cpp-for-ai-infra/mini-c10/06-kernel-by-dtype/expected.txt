@@ -1,0 +1,5 @@
+add Float: 0 2 4 6 8 10
+add Double: 0 2 4 6 8 10
+mul Float: 0 1 4 9 16 25
+caught: add not implemented for Long
+caught: expected Double but found Float

@@ -1,0 +1,8 @@
+1. passed, expensive() ran 0 times
+2. check failed: x > 0. got -3, expensive() = 1
+  at examples/demo.cpp:11
+   expensive() ran 1 times
+3. check failed: a.sizes() == b.sizes(). add: shape mismatch, numel 6 vs 4
+  at minic10/ops/add.cpp:11
+4. check failed: false. add not implemented for Long
+  at minic10/ops/add.cpp:23

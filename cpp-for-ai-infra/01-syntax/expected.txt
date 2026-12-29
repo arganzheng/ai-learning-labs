@@ -1,0 +1,36 @@
+== ex01_err
+does not compile, as intended
+== ex01_hello
+hello, 1 + 2 = 3
+== ex02_value_ref_ptr
+0 1 2 2 3
+== ex03_const
+1
+== ex03_const_err
+does not compile, as intended
+== ex04_class
+make a, 16 bytes
+make b, 32 bytes
+inner: 48
+free b
+end of main
+free a
+== ex05_inherit_operator
+1 0
+10 20
+== ex06_names
+numel = 24
+1.5 1
+float: 4 bytes
+float: 4 bytes
+== ex07_lambda
+chunk [0, 2)
+chunk [2, 4)
+10 20 30 40
+== ex08_macro_cast
+2
+00 00 80 3f
+line 21: size == 4 failed
+exit code 1
+== ex09_scale_shift
+12 14 16 

@@ -1,0 +1,8 @@
+1. add, CPU: CPU, numel = 6, [0] = 7
+   mul, CPU: CPU, numel = 6, [0] = 10
+2. add, Meta: Meta, numel = 20
+   mul, Meta (boxed kernel): Meta, numel = 20
+3. callBoxed: stack size = 1
+   result: CPU, numel = 6, [0] = 7
+4. caught: kernel called with a wrong signature
+   caught: no kernel for neg on CPU

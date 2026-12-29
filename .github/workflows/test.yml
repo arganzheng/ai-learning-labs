@@ -90,6 +90,47 @@ jobs:
         working-directory: coding-interview/infra
         run: make run
 
+  # every step of mini-c10 is built and its output compared with expected.txt, with both compilers
+  mini-c10:
+    name: mini-c10 (${{ matrix.cxx }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        cxx: [g++, clang++]
+    env:
+      CXX: ${{ matrix.cxx }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pybind11
+      # ThreadSanitizer needs a lower mmap randomisation than the runner's default
+      - run: sudo sysctl vm.mmap_rnd_bits=28
+      - name: 01 syntax, 02 compilation model
+        working-directory: cpp-for-ai-infra
+        run: |
+          (cd 01-syntax && ./run.sh)
+          (cd 02-compilation-model && ./run.sh)
+      - name: mini-c10
+        working-directory: cpp-for-ai-infra/mini-c10
+        run: ./run.sh
+
+  # hand-written compile and link commands against the PyTorch wheel the C++ series is pinned to
+  cpp-libtorch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy torch==2.14.0 --index-url https://download.pytorch.org/whl/cpu
+      - working-directory: cpp-for-ai-infra/02-compilation-model/libtorch
+        run: ./run.sh
+
   java:
     runs-on: ubuntu-latest
     timeout-minutes: 10

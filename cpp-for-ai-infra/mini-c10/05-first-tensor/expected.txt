@@ -1,0 +1,17 @@
+1. x = empty({2, 3})
+  malloc 24 bytes
+  use_count = 1
+2. y = x
+  use_count = 2, same impl = 1
+  x[0] = 100
+3. z = y, in an inner scope
+  use_count = 3
+  after the scope: use_count = 2
+4. x = Tensor()
+  use_count = 1
+5. w = std::move(y)
+  use_count = 1, y.defined() = 0
+6. main returns
+  ~TensorImpl
+  ~StorageImpl
+  free

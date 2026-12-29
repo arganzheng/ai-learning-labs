@@ -9,6 +9,36 @@ make ex04     # 单独编译"故意编不过"的 ex04，看 const 正确性的�
 make clean
 ```
 
+## 读 C++ 源码需要的语法
+
+`01-syntax/`：`ex01`–`ex09`，每个文件 5～30 行，对应文中一个小节。
+
+```bash
+cd 01-syntax && ./run.sh      # 编译、运行，输出与 expected.txt 逐字比较
+```
+
+## 编译模型
+
+`02-compilation-model/`，需要支持 C++20 的编译器。
+
+| 目录 | 演示 |
+|---|---|
+| `add/` | 贯穿全文的三个文件：四个阶段、`nm`、动态库、rpath、`dlopen` |
+| `device/` | 一个类怎样分写在 `.h` 和 `.cpp` 里 |
+| `limit/` | 同一个 `inline` 函数两份定义不一样：只换链接顺序，结果就变 |
+| `visibility/` | `-fvisibility=hidden` 下，哪些函数库外能用 |
+| `errors/` | 七种常见报错，每种一个最小的文件 |
+| `libtorch/` | 手写命令链接 PyTorch（要先 `pip install torch==2.14.0`） |
+
+```bash
+cd 02-compilation-model && ./run.sh
+cd 02-compilation-model/libtorch && ./run.sh
+```
+
+## mini-c10：贯穿系列的迷你 Tensor 运行时
+
+[`mini-c10/`](mini-c10/)：一步一个完整的工程，从一个空库做到能从 Python 调用、有测试。见它自己的 README。
+
 ## 02 [值、引用与所有权——对象模型与 RAII](https://arganzheng.life/cpp-value-semantics-ownership-and-raii.html)
 
 `02-value-semantics-and-raii/`，每个文件对应文中一个小节，几十行，`c++ -std=c++17 exNN.cpp && ./a.out` 即可单独运行。
@@ -30,7 +60,7 @@ make clean
 | `ex13_dangling.cpp` | **未定义行为**：返回局部变量的引用 |
 | `ex14_dtor_order.cpp` | 构造 / 析构顺序：基类、成员、派生类 |
 
-## mini-c10：系列贯穿的迷你 Tensor 运行时
+## minic10/：02 篇文中的头文件
 
 `minic10/` 是按 PyTorch c10 的结构缩写的一套头文件，本篇（02）实现所有权链：`Tensor → intrusive_ptr<TensorImpl> → intrusive_ptr<StorageImpl> → DataPtr(deleter) → Allocator`。
 

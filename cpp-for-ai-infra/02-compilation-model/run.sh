@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# 《编译模型》里的每个例子。工具输出（nm、报错）随平台不同，所以这里打印出来，
+# 只对结论做断言。CXX=g++ / clang++ 换编译器。
+set -euo pipefail
+cd "$(dirname "$0")"
+CXX="${CXX:-c++} -std=c++20 -Wall"
+root=$PWD; out=$root/build; rm -rf "$out"; mkdir -p "$out"
+[ "$(uname)" = Darwin ] && ORIGIN=@loader_path || ORIGIN='$ORIGIN'
+title() { echo; echo "######## $*"; }
+run() { echo "\$ $*" | sed "s#$out/##g"; "$@"; }
+must_fail() { echo "\$ $*" | sed "s#$out/##g"; if "$@" 2>&1; then echo "expected a failure"; exit 1; fi; }
+
+title "1. four stages"
+cd "$root/add"
+run $CXX -E -P add.cpp
+run $CXX -S -O1 main.cpp -o "$out/main.s"; grep -nE 'add' "$out/main.s" | head -5
+run $CXX -fPIC -c add.cpp -o "$out/add.o"
+run $CXX -c main.cpp -o "$out/main.o"
+run nm -C "$out/add.o"
+run nm -C "$out/main.o"
+run nm "$out/add.o"
+cd "$out"; run $CXX main.o add.o -o app; ./app | tee /dev/stderr | grep -qx 6
+
+title "2. a shared library, and how the program finds it"
+run $CXX -shared -o libadd.so add.o
+run $CXX main.o -L. -ladd -o app2
+if [ "$(uname)" = Linux ]; then
+  must_fail ./app2
+  run ldd app2; run readelf -d app2 | grep -E 'NEEDED|RUNPATH|RPATH'
+else
+  run otool -L app2
+fi
+run $CXX main.o -L. -ladd "-Wl,-rpath,$ORIGIN" -o app3
+./app3 | tee /dev/stderr | grep -qx 6
+if [ "$(uname)" = Linux ]; then
+  run ldd app3; run readelf -d app3 | grep -E 'NEEDED|RUNPATH|RPATH'
+  run env LD_LIBRARY_PATH=. ./app2
+fi
+$CXX "$root/add/find.cpp" -ldl -o find; ./find | tee find.txt
+grep -qx "add: not found" find.txt; grep -qx "_Z3addii: found" find.txt
+
+title "3. a class split into .h and .cpp"
+cd "$root/device"; run $CXX main.cpp device.cpp -o "$out/device"; "$out/device" | tee /dev/stderr | grep -qx "1 102"
+
+title "4. inline: two different definitions"
+cd "$root/limit"
+for opt in -O0 -O2; do
+  $CXX $opt -DLIMIT=4 -c a.cpp -o "$out/a$opt.o"
+  $CXX $opt -DLIMIT=8 -c b.cpp -o "$out/b$opt.o"
+  $CXX "$out/a$opt.o" "$out/b$opt.o" -o "$out/ab"; $CXX "$out/b$opt.o" "$out/a$opt.o" -o "$out/ba"
+  echo "$opt  a.o b.o: $("$out/ab")   b.o a.o: $("$out/ba")"
+done
+
+title "5. visibility"
+cd "$root/visibility"
+run $CXX -fPIC -fvisibility=hidden -c lib.cpp -o "$out/lib.o"
+run nm -C "$out/lib.o"
+run $CXX -shared "$out/lib.o" -o "$out/libvis.so"
+if [ "$(uname)" = Linux ]; then run nm -DC "$out/libvis.so"; else run nm -gC "$out/libvis.so"; fi
+run $CXX use_exported.cpp -L"$out" -lvis "-Wl,-rpath,$ORIGIN" -o "$out/ok"; "$out/ok" | grep -qx 3
+must_fail $CXX use_unmarked.cpp -L"$out" -lvis -o "$out/bad"
+
+title "6. error messages"
+cd "$root/errors"
+for f in 1_no_header 2_no_declaration 3_no_definition 6_incomplete 7_no_semicolon; do
+  must_fail $CXX $f.cpp -o "$out/x"
+done
+must_fail $CXX 3_no_definition.cpp 4_other_signature.cpp -o "$out/x"
+must_fail $CXX 5_a.cpp 5_b.cpp -o "$out/x"
+echo; echo "all checks passed"

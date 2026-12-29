@@ -1,0 +1,81 @@
+loading weights from pretrained gpt: gpt2
+forcing vocab_size=50257, block_size=1024, bias=True
+number of parameters: 123.65M
+
+======== 'The Eiffel Tower is located in the city of'：分数差 = ' Paris' − ' London'
+  模型给 ' Paris' 概率 0.0638（第 1 名），' London' 概率 0.0461（第 2 名）
+  部件                     Paris      London         差
+  token embedding        0.618       0.616     0.003
+  位置向量                   0.192       0.193    -0.001
+  attention L0          -0.260      -0.131    -0.128
+  FFN L0                -0.339      -0.130    -0.209
+  attention L1          -0.299      -0.235    -0.065
+  FFN L1                 0.065       0.064     0.001
+  attention L2           0.133       0.271    -0.138
+  FFN L2                -0.178      -0.209     0.031
+  attention L3           0.093       0.070     0.023
+  FFN L3                -0.156      -0.345     0.189
+  attention L4          -0.156      -0.212     0.056
+  FFN L4                 0.003      -0.175     0.178
+  attention L5           0.356       0.311     0.046
+  FFN L5                -0.614      -0.329    -0.285
+  attention L6          -0.382      -0.378    -0.004
+  FFN L6                -0.887      -0.930     0.043
+  attention L7           0.312       0.343    -0.031
+  FFN L7                -0.494      -0.463    -0.031
+  attention L8          -0.461      -0.360    -0.101
+  FFN L8                -0.974      -1.167     0.193
+  attention L9           0.871       0.964    -0.093
+  FFN L9                -1.147      -1.565     0.418
+  attention L10         -1.099      -1.126     0.027
+  FFN L10              -17.101     -17.402     0.300
+  attention L11        -36.943     -37.031     0.088
+  FFN L11              -27.384     -27.723     0.339
+  LayerNorm 偏置          -8.696      -8.173    -0.523
+  27 项之和               -94.928     -95.252     0.324
+  实际 logit             -94.928     -95.252     0.324
+
+  贡献最大的 attention 层是 L11（0.088），拆成 12 个头：
+     H0:-0.015  H1:0.001  H2:-0.054  H3:-0.070  H4:-0.026  H5:0.001  H6:-0.060  H7:0.029  H8:0.113  H9:-0.034  H10:0.141  H11:0.075
+    输出投影的偏置 -0.014；12 个头 + 偏置 = 0.088
+  最大的头 L11H10（0.141）在最后一个位置看的是：'The' 0.487  ' E' 0.047  'iff' 0.003  'el' 0.006  ' Tower' 0.040  ' is' 0.038  ' located' 0.017  ' in' 0.162  ' the' 0.033  ' city' 0.042  ' of' 0.125
+
+======== 'Michael Jordan plays the sport of'：分数差 = ' basketball' − ' football'
+  模型给 ' basketball' 概率 0.1353（第 1 名），' football' 概率 0.0859（第 2 名）
+  部件                basketball    football         差
+  token embedding        0.665       0.657     0.008
+  位置向量                   0.033       0.041    -0.008
+  attention L0          -0.284      -0.394     0.109
+  FFN L0                 0.014       0.040    -0.026
+  attention L1           0.039       0.063    -0.025
+  FFN L1                -0.045      -0.041    -0.004
+  attention L2           0.569       0.519     0.050
+  FFN L2                -0.923      -0.879    -0.043
+  attention L3           0.186       0.097     0.090
+  FFN L3                -0.104       0.034    -0.138
+  attention L4           0.535       0.444     0.091
+  FFN L4                 0.217       0.340    -0.123
+  attention L5           0.414       0.484    -0.070
+  FFN L5                -0.718      -0.657    -0.061
+  attention L6          -0.114      -0.136     0.022
+  FFN L6                -0.095      -0.012    -0.084
+  attention L7           0.308       0.290     0.017
+  FFN L7                 0.157      -0.266     0.423
+  attention L8          -0.537      -0.652     0.115
+  FFN L8                 0.978       0.746     0.232
+  attention L9          -0.137      -0.376     0.239
+  FFN L9                 1.273       1.148     0.125
+  attention L10         -0.410      -0.752     0.341
+  FFN L10              -15.184     -15.023    -0.161
+  attention L11        -32.088     -32.330     0.242
+  FFN L11              -20.935     -21.024     0.089
+  LayerNorm 偏置          -9.375      -8.378    -0.997
+  27 项之和               -75.561     -76.016     0.454
+  实际 logit             -75.561     -76.016     0.454
+
+  贡献最大的 attention 层是 L10（0.341），拆成 12 个头：
+     H0:0.336  H1:-0.016  H2:-0.017  H3:0.070  H4:0.014  H5:0.019  H6:-0.008  H7:-0.013  H8:-0.015  H9:0.004  H10:-0.001  H11:0.003
+    输出投影的偏置 -0.034；12 个头 + 偏置 = 0.341
+  最大的头 L10H0（0.336）在最后一个位置看的是：'Michael' 0.551  ' Jordan' 0.132  ' plays' 0.114  ' the' 0.017  ' sport' 0.144  ' of' 0.041
+
+画图数据已存 out/inside_gpt2_contrib.json

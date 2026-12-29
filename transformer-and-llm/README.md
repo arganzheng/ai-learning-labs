@@ -35,18 +35,26 @@
 | `tools/gen_token_journey_svg.py` | 同上 | 训练一步图、prefill / decode 图 | 无 |
 | `nanogpt_model.py` | [03 nanoGPT model.py 逐行](https://arganzheng.life/nanogpt-model-py-line-by-line.html) | 原样 vendored 的 nanoGPT `model.py`（MIT） | PyTorch |
 | `nanogpt_walkthrough.py` | 同上 | 极小配置的参数表与前向形状、GPT-2 small 参数量、与 HF GPT-2 对拍、`generate` 三种设置（`--no-hf` 跳过需要 transformers 的部分） | PyTorch, transformers |
-| `nanogpt/` | [04 nanoGPT train.py 与实训](https://arganzheng.life/nanogpt-train-py-and-training-a-model-that-writes.html) | vendored 的 `train.py` / `configurator.py` / `sample.py` / `data/shakespeare_char/prepare.py`；`expected/train_shakespeare_char_{base,L2,L8}.txt` 是 MacBook（mps）上 2 / 4 / 8 层各 2000 步的日志 | PyTorch, numpy |
+| `nanogpt/` | [04 nanoGPT train.py 与实训](https://arganzheng.life/nanogpt-train-py-and-training-a-model-that-writes.html) | vendored 的 `train.py` / `configurator.py` / `sample.py` / `data/shakespeare_char/prepare.py`；`expected/train_shakespeare_char_{base,L2,L8}.txt` 是 Linux CPU（Intel Xeon 8 核，PyTorch 2.10.0）上 2 / 4 / 8 层各 2000 步的日志 | PyTorch, numpy, requests, tiktoken |
 | `tools/gen_shakespeare_loss_svg.py` | 同上 | 三条 loss 曲线图 | 无 |
 
-复现第四篇的实跑：
+复现第四篇的实跑（`nanogpt/config/train_shakespeare_char.py` 与其余 vendored 文件同为 nanoGPT `93a43d9a`）：
 
 ```bash
-cd nanogpt && python data/shakespeare_char/prepare.py
-python train.py --dataset=shakespeare_char --out_dir=out-shakespeare-char-base --device=mps --compile=False \
-  --eval_interval=250 --eval_iters=20 --log_interval=50 --block_size=64 --batch_size=12 \
-  --n_layer=4 --n_head=4 --n_embd=128 --max_iters=2000 --lr_decay_iters=2000 --dropout=0.0
-python sample.py --out_dir=out-shakespeare-char-base --device=mps --compile=False
+cd nanogpt
+pip install torch numpy requests tiktoken   # sample.py 顶部 import tiktoken
+python data/shakespeare_char/prepare.py
+D=cpu      # 或 mps / cuda，三次一致
+for L in 2 4 8; do
+  ( time python train.py config/train_shakespeare_char.py --device=$D --compile=False \
+    --eval_iters=200 --log_interval=50 --block_size=64 --batch_size=12 \
+    --n_layer=$L --n_head=4 --n_embd=128 --max_iters=2000 --lr_decay_iters=2000 --dropout=0.0 \
+    --out_dir=out-shakespeare-char-L$L ) 2>&1 | tee train_L$L.txt
+done
+python sample.py --out_dir=out-shakespeare-char-L4 --device=$D --compile=False --num_samples=1 --max_new_tokens=300 | tee sample_L4.txt
 ```
+
+`expected/` 里 4 层那次的日志与样本名为 `base`。`math-for-ai/07_rl_on_nanogpt.py` 读的是 `out-shakespeare-char-base/`，跑它之前把 `out-shakespeare-char-L4/` 复制成这个名字。
 
 ## 第二段：现代 LLM 的演进与实践（05–14，脚本保留原版本号）
 

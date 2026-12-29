@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="400" viewBox="0 0 760 400" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12">
+<text x="380.0" y="24" text-anchor="middle" font-size="14" font-weight="600" fill="#222">只改层数：shakespeare_char 上 2000 步的 val loss（实线）与 train loss（虚线）</text>
+<line x1="70" y1="330.3333333333333" x2="560" y2="330.3333333333333" stroke="#eee"/>
+<text x="62" y="334.3333333333333" text-anchor="end" fill="#666" font-size="11">1.5</text>
+<line x1="70" y1="282.0" x2="560" y2="282.0" stroke="#eee"/>
+<text x="62" y="286.0" text-anchor="end" fill="#666" font-size="11">2.0</text>
+<line x1="70" y1="233.66666666666669" x2="560" y2="233.66666666666669" stroke="#eee"/>
+<text x="62" y="237.66666666666669" text-anchor="end" fill="#666" font-size="11">2.5</text>
+<line x1="70" y1="185.33333333333334" x2="560" y2="185.33333333333334" stroke="#eee"/>
+<text x="62" y="189.33333333333334" text-anchor="end" fill="#666" font-size="11">3.0</text>
+<line x1="70" y1="137.00000000000003" x2="560" y2="137.00000000000003" stroke="#eee"/>
+<text x="62" y="141.00000000000003" text-anchor="end" fill="#666" font-size="11">3.5</text>
+<line x1="70" y1="88.66666666666671" x2="560" y2="88.66666666666671" stroke="#eee"/>
+<text x="62" y="92.66666666666671" text-anchor="end" fill="#666" font-size="11">4.0</text>
+<text x="70.0" y="358" text-anchor="middle" fill="#666" font-size="11">0</text>
+<text x="131.25" y="358" text-anchor="middle" fill="#666" font-size="11">250</text>
+<text x="192.5" y="358" text-anchor="middle" fill="#666" font-size="11">500</text>
+<text x="253.75" y="358" text-anchor="middle" fill="#666" font-size="11">750</text>
+<text x="315.0" y="358" text-anchor="middle" fill="#666" font-size="11">1000</text>
+<text x="376.25" y="358" text-anchor="middle" fill="#666" font-size="11">1250</text>
+<text x="437.5" y="358" text-anchor="middle" fill="#666" font-size="11">1500</text>
+<text x="498.75" y="358" text-anchor="middle" fill="#666" font-size="11">1750</text>
+<text x="560.0" y="358" text-anchor="middle" fill="#666" font-size="11">2000</text>
+<line x1="70" y1="340" x2="560" y2="340" stroke="#999"/><line x1="70" y1="50" x2="70" y2="340" stroke="#999"/>
+<text x="315.0" y="376" text-anchor="middle" fill="#333" font-size="11">训练步数（每步 12 × 64 = 768 个字符）</text>
+<text x="18" y="195.0" text-anchor="middle" fill="#333" font-size="11" transform="rotate(-90 18 195.0)">loss（每字符交叉熵）</text>
+<line x1="70" y1="71.80923057675517" x2="560" y2="71.80923057675517" stroke="#bbb" stroke-dasharray="2 3"/><text x="576" y="75.80923057675517" fill="#888" font-size="10.5">ln 65 = 4.17：随机乱猜</text>
+<polyline fill="none" stroke="#c98a00" stroke-width="2" points="70.0,68.39566666666673 131.25,236.99200000000002 192.5,253.70566666666667 253.75,266.804 315.0,274.36333333333334 376.25,281.49733333333336 437.5,284.09766666666667 498.75,288.11899999999997 560.0,289.163"/>
+<polyline fill="none" stroke="#c98a00" stroke-width="1.2" stroke-dasharray="4 3" points="70.0,67.53533333333331 131.25,238.90599999999998 192.5,254.334 253.75,269.617 315.0,279.4963333333333 376.25,289.9073333333333 437.5,294.3926666666667 498.75,299.4773333333333 560.0,301.90366666666665"/>
+<circle cx="70.0" cy="68.39566666666673" r="2.5" fill="#c98a00"/>
+<circle cx="131.25" cy="236.99200000000002" r="2.5" fill="#c98a00"/>
+<circle cx="192.5" cy="253.70566666666667" r="2.5" fill="#c98a00"/>
+<circle cx="253.75" cy="266.804" r="2.5" fill="#c98a00"/>
+<circle cx="315.0" cy="274.36333333333334" r="2.5" fill="#c98a00"/>
+<circle cx="376.25" cy="281.49733333333336" r="2.5" fill="#c98a00"/>
+<circle cx="437.5" cy="284.09766666666667" r="2.5" fill="#c98a00"/>
+<circle cx="498.75" cy="288.11899999999997" r="2.5" fill="#c98a00"/>
+<circle cx="560.0" cy="289.163" r="2.5" fill="#c98a00"/>
+<line x1="563.0" y1="289.163" x2="574.0" y2="275.83966666666663" stroke="#c98a00" stroke-width="0.8"/>
+<text x="576.0" y="279.83966666666663" fill="#c98a00" font-size="11" font-weight="600">2 层（0.40M）：val 1.93</text>
+<polyline fill="none" stroke="#1f6fb2" stroke-width="2" points="70.0,72.60066666666671 131.25,239.0606666666667 192.5,250.87333333333333 253.75,265.56666666666666 315.0,273.11633333333333 376.25,280.13433333333336 437.5,284.842 498.75,288.05133333333333 560.0,289.83966666666663"/>
+<polyline fill="none" stroke="#1f6fb2" stroke-width="1.2" stroke-dasharray="4 3" points="70.0,72.2623333333334 131.25,239.58266666666665 192.5,252.246 253.75,267.558 315.0,279.54466666666667 376.25,287.5486666666667 437.5,293.88033333333334 498.75,298.5106666666667 560.0,301.7296666666667"/>
+<circle cx="70.0" cy="72.60066666666671" r="2.5" fill="#1f6fb2"/>
+<circle cx="131.25" cy="239.0606666666667" r="2.5" fill="#1f6fb2"/>
+<circle cx="192.5" cy="250.87333333333333" r="2.5" fill="#1f6fb2"/>
+<circle cx="253.75" cy="265.56666666666666" r="2.5" fill="#1f6fb2"/>
+<circle cx="315.0" cy="273.11633333333333" r="2.5" fill="#1f6fb2"/>
+<circle cx="376.25" cy="280.13433333333336" r="2.5" fill="#1f6fb2"/>
+<circle cx="437.5" cy="284.842" r="2.5" fill="#1f6fb2"/>
+<circle cx="498.75" cy="288.05133333333333" r="2.5" fill="#1f6fb2"/>
+<circle cx="560.0" cy="289.83966666666663" r="2.5" fill="#1f6fb2"/>
+<line x1="563.0" y1="289.83966666666663" x2="574.0" y2="289.83966666666663" stroke="#1f6fb2" stroke-width="0.8"/>
+<text x="576.0" y="293.83966666666663" fill="#1f6fb2" font-size="11" font-weight="600">4 层（0.80M）：val 1.92</text>
+<polyline fill="none" stroke="#c0392b" stroke-width="2" points="70.0,66.95533333333339 131.25,239.50533333333334 192.5,254.44033333333334 253.75,267.79 315.0,276.838 376.25,281.98066666666665 437.5,287.22 498.75,290.3326666666667 560.0,290.7386666666667"/>
+<polyline fill="none" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="4 3" points="70.0,66.75233333333335 131.25,239.70833333333334 192.5,255.39733333333334 253.75,269.65566666666666 315.0,282.32866666666666 376.25,290.01366666666667 437.5,297.73733333333337 498.75,301.44933333333336 560.0,304.91"/>
+<circle cx="70.0" cy="66.95533333333339" r="2.5" fill="#c0392b"/>
+<circle cx="131.25" cy="239.50533333333334" r="2.5" fill="#c0392b"/>
+<circle cx="192.5" cy="254.44033333333334" r="2.5" fill="#c0392b"/>
+<circle cx="253.75" cy="267.79" r="2.5" fill="#c0392b"/>
+<circle cx="315.0" cy="276.838" r="2.5" fill="#c0392b"/>
+<circle cx="376.25" cy="281.98066666666665" r="2.5" fill="#c0392b"/>
+<circle cx="437.5" cy="287.22" r="2.5" fill="#c0392b"/>
+<circle cx="498.75" cy="290.3326666666667" r="2.5" fill="#c0392b"/>
+<circle cx="560.0" cy="290.7386666666667" r="2.5" fill="#c0392b"/>
+<line x1="563.0" y1="290.7386666666667" x2="574.0" y2="303.83966666666663" stroke="#c0392b" stroke-width="0.8"/>
+<text x="576.0" y="307.83966666666663" fill="#c0392b" font-size="11" font-weight="600">8 层（1.58M）：val 1.91</text>
+<text x="576" y="140" fill="#333" font-size="11">实线 val、虚线 train；</text>
+<text x="576" y="156" fill="#333" font-size="11">1000 步后两者逐渐拉开，</text>
+<text x="576" y="172" fill="#333" font-size="11">2000 步时相差 0.12–0.15</text>
+</svg>

@@ -1,11 +1,125 @@
+/home/ubuntu/repos/nanoGPT/train.py:196: FutureWarning: `torch.cuda.amp.GradScaler(args...)` is deprecated. Please use `torch.amp.GradScaler('cuda', args...)` instead.
+  scaler = torch.cuda.amp.GradScaler(enabled=(dtype == 'float16'))
+/home/ubuntu/venv-exp/lib/python3.12/site-packages/torch/cuda/amp/grad_scaler.py:31: UserWarning: torch.cuda.amp.GradScaler is enabled, but CUDA is not available.  Disabling.
+  super().__init__(
+Overriding config with config/train_shakespeare_char.py:
+# train a miniature character-level shakespeare model
+# good for debugging and playing on macbooks and such
+
+out_dir = 'out-shakespeare-char'
+eval_interval = 250 # keep frequent because we'll overfit
+eval_iters = 200
+log_interval = 10 # don't print too too often
+
+# we expect to overfit on this small dataset, so only save when val improves
+always_save_checkpoint = False
+
+wandb_log = False # override via command line if you like
+wandb_project = 'shakespeare-char'
+wandb_run_name = 'mini-gpt'
+
+dataset = 'shakespeare_char'
+gradient_accumulation_steps = 1
+batch_size = 64
+block_size = 256 # context of up to 256 previous characters
+
+# baby GPT model :)
+n_layer = 6
+n_head = 6
+n_embd = 384
+dropout = 0.2
+
+learning_rate = 1e-3 # with baby networks can afford to go a bit higher
+max_iters = 5000
+lr_decay_iters = 5000 # make equal to max_iters usually
+min_lr = 1e-4 # learning_rate / 10 usually
+beta2 = 0.99 # make a bit bigger because number of tokens per iter is small
+
+warmup_iters = 100 # not super necessary potentially
+
+# on macbook also add
+# device = 'cpu'  # run on cpu only
+# compile = False # do not torch compile the model
+
+Overriding: device = cpu
+Overriding: compile = False
+Overriding: eval_iters = 200
+Overriding: log_interval = 50
+Overriding: block_size = 64
+Overriding: batch_size = 12
+Overriding: n_layer = 2
+Overriding: n_head = 4
+Overriding: n_embd = 128
+Overriding: max_iters = 2000
+Overriding: lr_decay_iters = 2000
+Overriding: dropout = 0.0
+Overriding: out_dir = out-shakespeare-char-L2
+tokens per iteration will be: 768
+found vocab_size = 65 (inside data/shakespeare_char/meta.pkl)
+Initializing a new model from scratch
 number of parameters: 0.40M
-step 0: train loss 4.2149, val loss 4.2179
-iter 0: loss 4.2383, time 576.26ms, mfu -100.00%
-step 250: train loss 2.8785, val loss 2.8795
-step 500: train loss 2.4307, val loss 2.4375
-step 750: train loss 2.2586, val loss 2.2759
-step 1000: train loss 2.0551, val loss 2.1084
-iter 1000: loss 2.0914, time 422.76ms, mfu 0.11%
-step 1250: train loss 1.9100, val loss 1.9794
-step 1500: train loss 1.7683, val loss 1.9391
-step 1750: train loss 1.7092, val loss 1.8224
+num decayed parameter tensors: 10, with 409,728 parameters
+num non-decayed parameter tensors: 5, with 640 parameters
+using fused AdamW: False
+step 0: train loss 4.2186, val loss 4.2097
+iter 0: loss 4.2270, time 1968.30ms, mfu -100.00%
+iter 50: loss 2.9449, time 12.21ms, mfu 0.05%
+iter 100: loss 2.5637, time 12.21ms, mfu 0.05%
+iter 150: loss 2.4822, time 12.94ms, mfu 0.05%
+iter 200: loss 2.5443, time 12.90ms, mfu 0.05%
+step 250: train loss 2.4458, val loss 2.4656
+saving checkpoint to out-shakespeare-char-L2
+iter 250: loss 2.4309, time 1547.60ms, mfu 0.05%
+iter 300: loss 2.4390, time 13.81ms, mfu 0.05%
+iter 350: loss 2.3710, time 13.07ms, mfu 0.05%
+iter 400: loss 2.3260, time 13.31ms, mfu 0.05%
+iter 450: loss 2.2483, time 13.43ms, mfu 0.05%
+step 500: train loss 2.2862, val loss 2.2927
+saving checkpoint to out-shakespeare-char-L2
+iter 500: loss 2.2921, time 1614.26ms, mfu 0.04%
+iter 550: loss 2.2166, time 13.34ms, mfu 0.04%
+iter 600: loss 2.1953, time 15.08ms, mfu 0.04%
+iter 650: loss 2.1612, time 13.71ms, mfu 0.04%
+iter 700: loss 2.1805, time 13.12ms, mfu 0.04%
+step 750: train loss 2.1281, val loss 2.1572
+saving checkpoint to out-shakespeare-char-L2
+iter 750: loss 2.1694, time 1674.68ms, mfu 0.04%
+iter 800: loss 2.0953, time 14.40ms, mfu 0.04%
+iter 850: loss 2.0885, time 13.19ms, mfu 0.04%
+iter 900: loss 2.1063, time 13.02ms, mfu 0.04%
+iter 950: loss 2.0019, time 13.11ms, mfu 0.04%
+step 1000: train loss 2.0259, val loss 2.0790
+saving checkpoint to out-shakespeare-char-L2
+iter 1000: loss 2.1691, time 1526.76ms, mfu 0.04%
+iter 1050: loss 2.0438, time 13.46ms, mfu 0.04%
+iter 1100: loss 1.9574, time 13.62ms, mfu 0.04%
+iter 1150: loss 1.9530, time 17.75ms, mfu 0.04%
+iter 1200: loss 1.9243, time 12.92ms, mfu 0.04%
+step 1250: train loss 1.9182, val loss 2.0052
+saving checkpoint to out-shakespeare-char-L2
+iter 1250: loss 1.9923, time 2015.62ms, mfu 0.04%
+iter 1300: loss 1.8205, time 14.45ms, mfu 0.04%
+iter 1350: loss 1.9305, time 12.86ms, mfu 0.04%
+iter 1400: loss 1.8362, time 13.46ms, mfu 0.04%
+iter 1450: loss 1.8234, time 14.24ms, mfu 0.04%
+step 1500: train loss 1.8718, val loss 1.9783
+saving checkpoint to out-shakespeare-char-L2
+iter 1500: loss 1.8227, time 1760.39ms, mfu 0.04%
+iter 1550: loss 2.0161, time 13.75ms, mfu 0.04%
+iter 1600: loss 1.8820, time 12.59ms, mfu 0.04%
+iter 1650: loss 1.8332, time 12.64ms, mfu 0.04%
+iter 1700: loss 1.8321, time 13.31ms, mfu 0.04%
+step 1750: train loss 1.8192, val loss 1.9367
+saving checkpoint to out-shakespeare-char-L2
+iter 1750: loss 1.8316, time 1703.07ms, mfu 0.04%
+iter 1800: loss 1.7980, time 14.13ms, mfu 0.04%
+iter 1850: loss 1.7187, time 12.98ms, mfu 0.04%
+iter 1900: loss 1.7123, time 14.23ms, mfu 0.04%
+iter 1950: loss 1.8535, time 15.54ms, mfu 0.04%
+step 2000: train loss 1.7941, val loss 1.9259
+saving checkpoint to out-shakespeare-char-L2
+iter 2000: loss 1.7681, time 1528.53ms, mfu 0.04%
+
+real	0m46.833s
+user	5m44.311s
+sys	0m4.681s

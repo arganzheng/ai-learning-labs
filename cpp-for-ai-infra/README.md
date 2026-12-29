@@ -27,6 +27,8 @@ cd 01-syntax && ./run.sh      # 编译、运行，输出与 expected.txt 逐字�
 | `device/` | 一个类怎样分写在 `.h` 和 `.cpp` 里 |
 | `limit/` | 同一个 `inline` 函数两份定义不一样：只换链接顺序，结果就变 |
 | `visibility/` | `-fvisibility=hidden` 下，哪些函数库外能用 |
+| `archive/` | 静态库只取被引用的 `.o` |
+| `pyinit/` | `PyMODINIT_FUNC` 自带导出标记（需要 `python3-config`） |
 | `errors/` | 七种常见报错，每种一个最小的文件 |
 | `libtorch/` | 手写命令链接 PyTorch（要先 `pip install torch==2.14.0`） |
 

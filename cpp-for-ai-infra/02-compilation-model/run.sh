@@ -11,6 +11,7 @@ run() { echo "\$ $*" | sed "s#$out/##g"; "$@"; }
 must_fail() { echo "\$ $*" | sed "s#$out/##g"; if "$@" 2>&1; then echo "expected a failure"; exit 1; fi; }
 
 title "1. four stages"
+$CXX --version | head -1
 cd "$root/add"
 run $CXX -E -P add.cpp
 run $CXX -S -O1 main.cpp -o "$out/main.s"; grep -nE 'add' "$out/main.s" | head -5
@@ -64,6 +65,14 @@ run $CXX -shared "$out/lib.o" -o "$out/libvis.so"
 if [ "$(uname)" = Linux ]; then run nm -DC "$out/libvis.so"; else run nm -gC "$out/libvis.so"; fi
 run $CXX use_exported.cpp -L"$out" -lvis "-Wl,-rpath,$ORIGIN" -o "$out/ok"; "$out/ok" | grep -qx 3
 must_fail $CXX use_unmarked.cpp -L"$out" -lvis -o "$out/bad"
+
+title "5a. a static library: only the referenced .o is taken"
+cd "$root/archive"
+for f in add mul main; do $CXX -c $f.cpp -o "$out/ar_$f.o"; done
+run ar rcs "$out/libops.a" "$out/ar_add.o" "$out/ar_mul.o"
+run $CXX "$out/ar_main.o" -L"$out" -lops -o "$out/ar_app"; "$out/ar_app"
+run nm -C "$out/ar_app" | grep -E ' T (add|mul|main|_main)'
+if nm -C "$out/ar_app" | grep -q 'mul('; then echo "mul should not be there"; exit 1; fi
 
 PYCONFIG=${PYCONFIG:-python3-config}
 if command -v "$PYCONFIG" >/dev/null; then

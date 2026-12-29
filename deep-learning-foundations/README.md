@@ -45,7 +45,7 @@
 | `case_04_concept_figures.py` | 07 | 文章概念图与工作实例：N/D 数轴、double descent 示意、最小范数解 GD 轨迹、label smoothing 的 loss–gap 曲线、小语言模型 2 万字符曲线（`out/reg-*.svg`，不训练） |
 | `case_05_lenet5.py` | 08 | 复现 LeNet-5：逐层形状与参数、5 个 epoch 到 99.18%、第一层卷积核与特征图、错分样本（PyTorch，MPS / CUDA / CPU） |
 | `case_embedding_word2vec.py` | 09 | 完整 text8（17M 词）skip-gram negative sampling：词近邻、类比、随机初始化 baseline 与 PCA |
-| `case_06_char_lstm_and_alignment.py` | 10 | 字符级 LSTM 写莎士比亚（与 ../transformer-and-llm/nanogpt 同一语料同预算，val 1.71 vs 1.66）；seq2seq + attention 的对齐矩阵热力图 |
+| `case_06_char_lstm_and_alignment.py` | 10 | 字符级 LSTM 写莎士比亚（与 ../transformer-and-llm/nanogpt 同一语料、同样的训练量，val 1.71 vs 1.92）；seq2seq + attention 的对齐矩阵热力图 |
 | `tools/paper_figures.py` | 05–11 | 从原论文 PDF 裁出经典结构图（Pre-LN vs Post-LN、Adam Algorithm 1 …）到 `out/paper-*.png`，博客侧转 WebP 并注明版权 |
 
 `_plot.py` 是画图的公共设置（与 `classical-ml/_plot.py` 相同）。

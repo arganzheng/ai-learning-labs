@@ -46,7 +46,7 @@ p 的候选值与「这 10 次结果出现的概率」（似然）：
 
 ======== 初始 loss ≈ ln V：nanoGPT 的真实日志 + 三个 bug 各长什么样 ========
   莎士比亚字符级：V = 65，ln V = 4.1744
-  Transformer 04 那次训练（0.80M 参数）的日志：step 0 train loss 4.1676，val 4.1649；最后 step 1750 val 1.6616
+  Transformer 04 那次训练（0.80M 参数）的日志：step 0 train loss 4.1697，val 4.1662；最后 step 2000 val 1.9189
   正常                     step 0 loss  4.188   step 50  2.833   step 149  2.491
   输出层权重 ×20              step 0 loss 25.170   step 50  3.392   step 149  2.938
   泄漏：输入 = 目标             step 0 loss  3.458   step 50  0.615   step 149  0.062
@@ -107,15 +107,15 @@ p 的候选值与「这 10 次结果出现的概率」（似然）：
 
 ======== 读一条训练日志 ========
   原始日志（nanoGPT，字符级莎士比亚，V = 65）：
-    step 0: train loss 4.1676, val loss 4.1649
-    step 250: train loss 2.8491, val loss 2.8662
-    step 500: train loss 2.3961, val loss 2.4026
+    step 0: train loss 4.1697, val loss 4.1662
+    step 250: train loss 2.4388, val loss 2.4442
+    step 500: train loss 2.3078, val loss 2.3220
       ...
-    step 1500: train loss 1.5555, val loss 1.7179
-    step 1750: train loss 1.4989, val loss 1.6616
+    step 1750: train loss 1.8292, val loss 1.9374
+    step 2000: train loss 1.7959, val loss 1.9189
 
    step  val loss  PPL=e^loss  bits/char  含义
-      0    4.1649        64.4       6.01  ≈ ln 65 = 4.17：均匀乱猜，65 选 1
-    750    2.1655         8.7       3.12  
-   1750    1.6616         5.3       2.40  train 1.4989 < val 1.6616：开始轻微过拟合（差 0.16）
-  PPL 读法：模型在每个位置「像是在 e^loss 个等可能的字符里猜」；从 65 猜到约 5 个。
+      0    4.1662        64.5       6.01  ≈ ln 65 = 4.17：均匀乱猜，65 选 1
+    750    2.1700         8.8       3.13  
+   2000    1.9189         6.8       2.77  train 1.7959 < val 1.9189，差 0.12；val 还在降
+  PPL 读法：模型在每个位置「像是在 e^loss 个等可能的字符里猜」；从 65 猜到约 7 个。

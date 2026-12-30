@@ -5,6 +5,7 @@
 | 脚本 | 对应文章 | 做什么 | 依赖 |
 |---|---|---|---|
 | `spares.py` | [《集群可靠性》](https://arganzheng.life/cluster-reliability-gpu-node-lifecycle.html) | 由故障率和离开时间算要备几台节点；5 分钟内坏几台该触发熔断；开训前检查要花多少卡时 | 标准库 |
+| `dra/` | [《DRA》](https://arganzheng.life/dra-gpus-slices-nics-and-nvlink-domains.html) | 在 kind 集群里用示例驱动走一遍 DRA：按显存选卡、第二选择、老写法、切卡、按容量分、GPU 与网卡成对。不需要 GPU | docker、kind、kubectl、helm、jq |
 
 ```bash
 python spares.py                                          # 复现文中的数字，输出见 expected/spares.txt
@@ -12,5 +13,11 @@ python spares.py --nodes 256 --rate 2.34 --swap-hours 48  # 换成自己集群�
 ```
 
 故障率取自公开论文，离开时间是文中写明的假设。结果是推算，不是实测；算自己的集群时，请换成自己的维修记录。
+
+```bash
+cd dra && ./run.sh    # 建集群、跑完各步、删集群，约 3 分钟；输出见 dra/expected/out.txt
+```
+
+`kindest/node` 没有发布 v1.38.0 的镜像，先自己构建：`kind build node-image --type release v1.38.0 --image kindest/node:v1.38.0`。输出由 GitHub Actions（`.github/workflows/dra-kind.yml`）跑出；GPU 和网卡是模拟的，调度器、kubelet 和 DRA 的 API 是真的。
 
 其他各篇的 YAML 配置写在文章里，要在有 GPU 节点的 Kubernetes 集群上运行，没有收录在这里。

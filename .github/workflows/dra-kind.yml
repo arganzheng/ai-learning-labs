@@ -1,0 +1,33 @@
+name: dra-kind
+
+# gpu-cluster-and-resources/dra: a kind cluster + the DRA example driver, no GPU needed.
+on:
+  workflow_dispatch:
+  push:
+    paths: ["gpu-cluster-and-resources/dra/**", ".github/workflows/dra-kind.yml"]
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      K8S: v1.38.0
+      KIND: v0.33.0
+    steps:
+      - uses: actions/checkout@v5
+      - name: kind and kubectl
+        run: |
+          sudo curl -fsSLo /usr/local/bin/kind https://kind.sigs.k8s.io/dl/$KIND/kind-linux-amd64
+          sudo curl -fsSLo /usr/local/bin/kubectl https://dl.k8s.io/release/$K8S/bin/linux/amd64/kubectl
+          sudo chmod +x /usr/local/bin/kind /usr/local/bin/kubectl
+      - name: build a node image (none is published for this version)
+        run: kind build node-image --type release $K8S --image kindest/node:$K8S
+      - name: run
+        shell: bash  # pipefail
+        run: gpu-cluster-and-resources/dra/run.sh 2>&1 | tee out.txt
+      - name: debug
+        if: failure()
+        run: kubectl get pods -A; kubectl describe pods; kubectl get events | tail -30; for n in gpu net; do kubectl -n dra-$n logs ds/dra-$n-kubeletplugin --tail 30 || true; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: out, path: out.txt}

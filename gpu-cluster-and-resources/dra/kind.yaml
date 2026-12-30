@@ -1,0 +1,10 @@
+# 一个控制面节点 + 一个 worker；containerd 打开 CDI，DRA 驱动靠它把设备放进容器
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+containerdConfigPatches:
+- |-
+  [plugins."io.containerd.grpc.v1.cri"]
+    enable_cdi = true
+nodes:
+- role: control-plane
+- role: worker

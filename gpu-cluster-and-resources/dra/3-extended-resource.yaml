@@ -1,0 +1,15 @@
+# 老写法：Pod 里没有 resourceClaims，DeviceClass 的 extendedResourceName 把这个名字接到 DRA
+apiVersion: v1
+kind: Pod
+metadata:
+  name: old-style
+spec:
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  containers:
+  - name: main
+    image: busybox:1.37
+    command: ["sh", "-c", "env | grep DEVICE; sleep 3600"]
+    resources:
+      limits:
+        example.com/gpu: 1

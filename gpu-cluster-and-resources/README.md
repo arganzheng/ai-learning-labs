@@ -5,6 +5,7 @@
 | 脚本 | 对应文章 | 做什么 | 依赖 |
 |---|---|---|---|
 | `spares.py` | [《集群可靠性》](https://arganzheng.life/cluster-reliability-gpu-node-lifecycle.html) | 由故障率和离开时间算要备几台节点；5 分钟内坏几台该触发熔断；开训前检查要花多少卡时 | 标准库 |
+| `k8s-basics/` | [《读本系列需要的 Kubernetes 最小集》](https://arganzheng.life/kubernetes-native-baseline-for-ai-workloads.html) | Pod 用 ServiceAccount 的令牌访问 API server：list 返回 200，delete 返回 403 | kind |
 | `cluster/` | [《引擎的需求清单与资源层的整体架构》](https://arganzheng.life/engine-requirements-and-resource-layer-architecture.html) | 节点清单；一个注定 Pending 的 GPU Pod | GPU 集群 |
 | `gpu/` | [《容器里的 GPU》](https://arganzheng.life/gpu-in-containers-driver-cuda-device-plugin.html) | GPU Operator 的 values；复现驱动与 CUDA 版本不匹配的探针和镜像 | GPU 集群、helm、docker |
 | `share/` | [《GPU 共享与切分》](https://arganzheng.life/gpu-sharing-and-partitioning-mig-mps-hami.html) | MIG、HAMi、时间片三份配置；两个共卡推理服务的压测与 OOM 演练 | 一张 A100、HAMi、vLLM |

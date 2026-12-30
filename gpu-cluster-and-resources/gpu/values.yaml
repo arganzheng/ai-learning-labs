@@ -10,7 +10,7 @@ devicePlugin:
 gfd:
   enabled: true
 dcgmExporter:
-  enabled: true                 # 《可观测、成本与 FinOps》要用；现在装上不碍事
+  enabled: true                 # 《GPU 利用率》要用；现在装上不碍事
 migManager:
   enabled: false                # 单卡云实例没有 MIG；《GPU 共享与切分》再开
 mig:

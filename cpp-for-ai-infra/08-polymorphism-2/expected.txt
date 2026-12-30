@@ -25,3 +25,9 @@ Autograd
 CUDA
 --
 CUDA
+== ex09_ref_qualifier
+borrowed is box.s: 1, copy has 31 chars
+moved has 31 chars, box has 0
+== ex10_visit
+index=0 value=6
+index=1 value=3

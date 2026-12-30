@@ -39,3 +39,5 @@ does not compile, as intended
 Circle area=3
 Square area=4
 sizeof(Circle)=8
+== ex13_virtual_in_ctor
+Base::init

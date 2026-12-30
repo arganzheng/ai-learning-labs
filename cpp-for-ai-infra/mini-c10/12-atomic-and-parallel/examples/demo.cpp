@@ -6,6 +6,7 @@
 #include <thread>
 #include <vector>
 #include "minic10/Parallel.h"
+#include "minic10/core/GradMode.h"
 #include "minic10/ops/ops.h"
 
 using namespace minic10;
@@ -45,12 +46,20 @@ int main() {
   });
   std::printf("3. 4 outer chunks x 2 inner loops -> %d inner chunks\n", inner_chunks.load());
 
+  int grad[4];
+  {
+    NoGradGuard no_grad;                // 只改了 main 这一个线程
+    parallel_for(0, 4, 1, [&](int64_t b, int64_t) { grad[b] = GradMode::is_enabled(); });
+  }
+  std::printf("4. inside no_grad, grad mode seen by each chunk: %d %d %d %d\n", grad[0], grad[1],
+              grad[2], grad[3]);
+
   try {
     parallel_for(0, 4, 1, [](int64_t b, int64_t) {
       if (b == 2) throw std::runtime_error("chunk 2 failed");
     });
   } catch (const std::exception& e) {
-    std::printf("4. caught on the calling thread: %s\n", e.what());
+    std::printf("5. caught on the calling thread: %s\n", e.what());
   }
 
   Tensor a = empty({1000, 1000}, ScalarType::Float);
@@ -58,5 +67,5 @@ int main() {
   Tensor c = add(a, a);
   double sum = 0;
   for (int64_t i = 0; i < c.numel(); ++i) sum += c.data_ptr<float>()[i];
-  std::printf("5. sum of add(a, a) = %g\n", sum);
+  std::printf("6. sum of add(a, a) = %g\n", sum);
 }

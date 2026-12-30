@@ -37,7 +37,7 @@ cd 02-compilation-model && ./run.sh
 cd 02-compilation-model/libtorch && ./run.sh
 ```
 
-## 工程布局、对象与所有权、模板、多态、宏与静态注册
+## 工程布局、对象与所有权、模板、多态、宏与静态注册、并发
 
 | 目录 | 演示 |
 |---|---|
@@ -49,6 +49,8 @@ cd 02-compilation-model/libtorch && ./run.sh
 | `08-polymorphism-2/` | 签名不同的函数放进一个数组、登记时记下签名、`union` 加 tag、`std::variant`、从 Stack 取参数、按 key 集合分发 |
 | `09-macros-1/` | `#` 与 `##`、`__COUNTER__`、X-macro、自己写 `CHECK`、异常怎样接、同一文件按指令集编两遍 |
 | `10-macros-2/` | main 之前的自注册、把宏展开成函数头、`dlopen` 时注册、初始化顺序、`std::call_once` |
+| `11-concurrency-1/` | 启动线程、忘记 `join`、`thread_local`、守卫、没有名字的守卫、嵌套、按 key 集合分发、把 TLS 带到另一个线程；`no_grad_threads.py` 用真实的 torch 看 `no_grad` 影响谁 |
+| `12-concurrency-2/` | 丢失的加一、`mutex`、`atomic`、线程池；用 ThreadSanitizer 看 `relaxed` 和 `release` / `acquire` 的差别；OpenMP |
 
 ```bash
 cd 06-templates && ./run.sh      # 每个目录都一样：编译、运行，输出与 expected.txt 比较

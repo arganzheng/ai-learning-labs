@@ -128,6 +128,8 @@ jobs:
           (cd 08-polymorphism-2 && ./run.sh)
           (cd 09-macros-1 && ./run.sh)
           (cd 10-macros-2 && ./run.sh)
+          (cd 11-concurrency-1 && ./run.sh)
+          (cd 12-concurrency-2 && ./run.sh)
       - name: mini-c10
         working-directory: cpp-for-ai-infra/mini-c10
         run: ./run.sh
@@ -145,6 +147,13 @@ jobs:
       - working-directory: cpp-for-ai-infra/02-compilation-model/libtorch
         run: ./run.sh
       - run: cpp-for-ai-infra/03-project-layout/wheel.sh
+      # who is affected by torch.no_grad(): the output is quoted in the article
+      - working-directory: cpp-for-ai-infra/11-concurrency-1
+        run: |
+          python no_grad_threads.py | tee /tmp/out.txt
+          diff no_grad_threads.expected.txt /tmp/out.txt
+          python -c 'import torch; print(torch.__config__.parallel_info())'
+          ../12-concurrency-2/num_threads.sh
 
   java:
     runs-on: ubuntu-latest

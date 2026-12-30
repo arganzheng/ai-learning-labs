@@ -1,0 +1,4 @@
+1. main thread, in the with block: False
+2. another thread             : True
+3. main thread, after the block : True
+4. another coroutine            : False

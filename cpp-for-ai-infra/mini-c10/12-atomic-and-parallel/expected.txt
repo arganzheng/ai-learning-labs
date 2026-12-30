@@ -2,5 +2,6 @@
 2. 4 chunks, each element's chunk starts at: 0 0 0 3 3 3 6 6 6 9
    chunk 0 ran on the calling thread: 1
 3. 4 outer chunks x 2 inner loops -> 8 inner chunks
-4. caught on the calling thread: chunk 2 failed
-5. sum of add(a, a) = 2e+06
+4. inside no_grad, grad mode seen by each chunk: 0 1 1 1
+5. caught on the calling thread: chunk 2 failed
+6. sum of add(a, a) = 2e+06

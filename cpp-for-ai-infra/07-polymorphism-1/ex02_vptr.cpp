@@ -4,7 +4,7 @@
 struct Plain  { double r; double area() const { return 3 * r * r; } };
 struct Shape  { virtual double area() const = 0; };
 struct Circle : Shape { double r; explicit Circle(double r) : r(r) {} double area() const override { return 3 * r * r; } };
-struct Square : Shape { double a; explicit Square(double a) : a(a) {} double area() const override { return a * a; } };
+struct Square : Shape { double s; explicit Square(double s) : s(s) {} double area() const override { return s * s; } };
 
 // 对象的前 8 个字节就是 vptr。只为看一眼，正式代码不要这样取
 template <class T>

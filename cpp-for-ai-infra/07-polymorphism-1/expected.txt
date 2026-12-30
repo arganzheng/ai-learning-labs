@@ -1,6 +1,6 @@
 == ex01_shape
-Shape area=3
-Shape area=4
+Circle area=3.14
+Shape area=4.00
 == ex02_vptr
 sizeof(Plain)=8 sizeof(Circle)=16
 a @1

@@ -1,0 +1,4 @@
+none {'data_frac': 0.0, 'spread': 0.0, 'same_rank': 1.0, 'corr_img': 0.0, 'verdict': '各 rank 一样忙：瓶颈不在数据与负载均衡'}
+dataloader {'data_frac': 0.244, 'spread': 0.0, 'same_rank': 1.0, 'corr_img': 0.0, 'verdict': '数据加载跟不上：所有 rank 同时等数据'}
+imbalance {'data_frac': 0.0, 'spread': 0.46, 'same_rank': 0.42, 'corr_img': 1.0, 'verdict': '负载不均：最慢的 rank 每步不同，计算时间跟着图像数走'}
+straggler {'data_frac': 0.0, 'spread': 0.13, 'same_rank': 1.0, 'corr_img': 0.0, 'verdict': '慢卡：rank 2 总是最慢，与样本形状无关'}

@@ -13,6 +13,8 @@
 | `eval_ledger.py` | [07 评测与采样](https://arganzheng.life/generative-model-evaluation-and-in-training-sampling.html) | 一次验证相当于多少步训练，FID / GenEval / VBench 的 GPU 时，异步评测要几张卡 | 无 |
 | `torchtitan_flux_eval/` | 同上 | 带验证的 `flux_dev` 配方、异步评测的训练与评测配方、发现新 checkpoint 就生成的脚本（没有在 GPU 上跑过） | torchtitan v0.5.0，GPU |
 | `distillation_ledger.py` | [08 步数蒸馏训练](https://arganzheng.life/few-step-distillation-training-three-networks.html) | DMD2 一次更新走几次前向、三个网络的每卡显存、fake 跟不跟得上学生的一维小例子、接着上次的轨迹会不会漏掉某一步 | 无 |
+| `config_ledger.py` | [10 配置与排障](https://arganzheng.life/multimodal-training-configuration-and-troubleshooting.html) | 两个案例每种并行 / 重算方案的每卡显存与步时间，随机分配比均衡多花多少 | 无 |
+| `triage_sim.py` | 同上 | 模拟「数据加载跟不上」「负载不均」「慢卡」三类故障的逐 rank 日志，并按规则判别 | 无 |
 
 ```bash
 python multimodal_training_ledger.py                                      # 四个算例
@@ -26,7 +28,9 @@ python vlm_pipeline_sim.py                                                # 改 
 python diffusion_objective_ledger.py                                      # 约 6 秒
 python eval_ledger.py
 python distillation_ledger.py                                             # 改 N 换分辨率，改 toy 的 rho 看 fake 跟得多快
+python config_ledger.py
+python triage_sim.py                                                      # 组合两种故障，看规则在哪里误判
 python measure_tcpu.py cc12m-train-0000.tar                               # 先下载分片，命令见脚本开头
 ```
 
-`expected/` 是账本默认运行、`--vae`、`pack_balance.py`、`frozen_placement_ledger.py`、`vlm_pipeline_sim.py`、`diffusion_objective_ledger.py`、`eval_ledger.py` 与 `distillation_ledger.py` 的完整输出（`measure_tcpu.py` 的结果随机器变，不收录）。除 `measure_tcpu.py` 外，所有数字都是理论估算（标称峰值 × 给定 MFU），用于数量级判断与相互比较，不是实测；笔记本 CPU 就能跑。
+`expected/` 是账本默认运行、`--vae`、`pack_balance.py`、`frozen_placement_ledger.py`、`vlm_pipeline_sim.py`、`diffusion_objective_ledger.py`、`eval_ledger.py`、`distillation_ledger.py`、`config_ledger.py` 与 `triage_sim.py` 的完整输出（`measure_tcpu.py` 的结果随机器变，不收录）。除 `measure_tcpu.py` 外，所有数字都是理论估算（标称峰值 × 给定 MFU），用于数量级判断与相互比较，不是实测；笔记本 CPU 就能跑。

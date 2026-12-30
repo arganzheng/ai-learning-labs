@@ -13,12 +13,13 @@ cleanup() { docker rm -f srv >/dev/null 2>&1; sudo ip netns del srv 2>/dev/null;
 trap cleanup EXIT
 
 docker build -q -t $IMG . >/dev/null || exit 1
+sudo modprobe -r mlx5_ib mana_ib 2>/dev/null   # 有的 Azure 机器自带 mlx5_0，先卸掉，只留 rxe0（它才是 uverbs0）
 sudo modprobe rdma_rxe || exit 1
 NIC=$(ip -o route get 1.1.1.1 | sed -E 's/.* dev ([^ ]+).*/\1/')
 sudo rdma link add rxe0 type rxe netdev "$NIC" || exit 1
 
 say "0 宿主机上的 RDMA 设备"
-run uname -r; run rdma link; run rdma system; run ls /dev/infiniband
+run uname -r; run rdma link; [ "$(cat /sys/class/infiniband_verbs/uverbs0/ibdev)" = rxe0 ] || { echo "uverbs0 不是 rxe0"; exit 1; }; run rdma system; run ls /dev/infiniband
 say "0 GID 表：每个 IP 生成一条，RoCE v2"
 for i in 0 1 2 3; do p=/sys/class/infiniband/rxe0/ports/1
   g=$(cat $p/gids/$i 2>/dev/null); [ -n "$g" ] && [ "$g" != 0000:0000:0000:0000:0000:0000:0000:0000 ] &&
@@ -50,7 +51,7 @@ say "7 netns 改成 exclusive：已经有别的网络命名空间时改不了"
 run sudo rdma system set netns exclusive
 say "7 重新加载内核模块，加载时就设成 exclusive"
 sudo rdma link del rxe0; docker rm -f srv >/dev/null 2>&1
-sudo modprobe -r rdma_rxe; for m in rdma_ucm rdma_cm iw_cm ib_cm ib_uverbs ib_umad ib_core; do sudo modprobe -r $m 2>/dev/null; done
+sudo modprobe -r rdma_rxe; for m in mlx5_ib mana_ib rdma_ucm rdma_cm iw_cm ib_cm ib_uverbs ib_umad ib_core; do sudo modprobe -r $m 2>/dev/null; done
 run sudo modprobe ib_core netns_mode=0; sudo modprobe rdma_rxe; sudo rdma link add rxe0 type rxe netdev "$NIC"
 run rdma system
 echo "[宿主机]"; run rdma link

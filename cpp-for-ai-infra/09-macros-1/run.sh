@@ -31,9 +31,10 @@ $CXX -std=c++20 -E -P ex01_square.cpp | tail -4
 $CXX -std=c++20 -E -P ex05_xmacro.cpp | tail -9
 
 # one source file compiled twice, once per instruction set (x86 only)
+# -march=x86-64: some distributions raise the default, which already defines __AVX2__
 if [ "$(uname -m)" = x86_64 ]; then
-  $CXX -std=c++20 -O2 -DCAPABILITY=DEFAULT -c capability/sum.cpp -o build/sum.DEFAULT.o
-  $CXX -std=c++20 -O2 -mavx2 -DCAPABILITY=AVX2 -c capability/sum.cpp -o build/sum.AVX2.o
+  $CXX -std=c++20 -O2 -march=x86-64 -DCAPABILITY=DEFAULT -c capability/sum.cpp -o build/sum.DEFAULT.o
+  $CXX -std=c++20 -O2 -march=x86-64 -mavx2 -DCAPABILITY=AVX2 -c capability/sum.cpp -o build/sum.AVX2.o
   $CXX -std=c++20 capability/main.cpp build/sum.DEFAULT.o build/sum.AVX2.o -o build/capability
   nm -C build/capability | grep 'sum('
   ./build/capability | tee build/capability.txt

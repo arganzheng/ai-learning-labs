@@ -2,24 +2,6 @@
 cgroup: cgroup2fs
 
 ## --cpus=2
-Unable to find image 'python:3.12-slim' locally
-3.12-slim: Pulling from library/python
-7e491ac8ab84: Pulling fs layer
-a60f705b6f2b: Pulling fs layer
-95e67d9a68c4: Pulling fs layer
-00bfd61f23e6: Pulling fs layer
-a60f705b6f2b: Download complete
-7e491ac8ab84: Download complete
-00bfd61f23e6: Download complete
-c5129b17a259: Download complete
-1e126481ce9f: Download complete
-95e67d9a68c4: Download complete
-a60f705b6f2b: Pull complete
-95e67d9a68c4: Pull complete
-7e491ac8ab84: Pull complete
-00bfd61f23e6: Pull complete
-Digest: sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
-Status: Downloaded newer image for python:3.12-slim
 机器可用 8 核，配额 2 核，每步 1 ms CPU + 7 ms 等待，每组 20 s
   编译进程     步数   P50 ms    均值 ms   P99 ms    最大 ms     限流周期     用掉的核    推算停 ms
        0    2443      8.1       8.2      9.8      34.8         0%       0.13         0.0

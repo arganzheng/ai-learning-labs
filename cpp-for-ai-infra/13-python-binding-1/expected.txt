@@ -1,0 +1,29 @@
+== run_demo.py
+demo 5
+TypeError: 'str' object cannot be interpreted as an integer
+demo2 5
+TypeError: add(): incompatible function arguments. The following argument types are supported:
+    1. (arg0: typing.SupportsInt | typing.SupportsIndex, arg1: typing.SupportsInt | typing.SupportsIndex) -> int
+
+Invoked with: 2, 'x'
+ImportError: dynamic module does not define module export function (PyInit_wrong_name)
+== run_refs.py
+PyLong_FromLong: new               refcount = 1
+PyList_SET_ITEM: stolen by list    refcount = 1
+PyList_GetItem: borrowed           refcount = 1
+Py_INCREF: now item owns one       refcount = 2
+Py_DECREF(list): list is gone      refcount = 1
+fine: 2  leaky: 3
+== run_convert.py
+(6.0, 8.0)
+TypeError: twice(): incompatible function arguments. The following argument types are supported:
+    1. (arg0: Point) -> Point
+
+Invoked with: [3, 4]
+IndexError: index out of range
+RuntimeError: shape mismatch
+double double
+== run_gil.py
+the other thread moved while computing: hold = False  release = True
+hello from a C++ thread
+bad: exit code -6

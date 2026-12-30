@@ -51,6 +51,8 @@ cd 02-compilation-model/libtorch && ./run.sh
 | `10-macros-2/` | main 之前的自注册、把宏展开成函数头、`dlopen` 时注册、初始化顺序、`std::call_once` |
 | `11-concurrency-1/` | 启动线程、忘记 `join`、`thread_local`、守卫、没有名字的守卫、嵌套、按 key 集合分发、把 TLS 带到另一个线程；`no_grad_threads.py` 用真实的 torch 看 `no_grad` 影响谁 |
 | `12-concurrency-2/` | 丢失的加一、`mutex`、`atomic`、线程池；用 ThreadSanitizer 看 `relaxed` 和 `release` / `acquire` 的差别；OpenMP |
+| `13-python-binding-1/` | 同一个模块用 Python C API 和 pybind11 各写一遍；引用计数逐步打印；自己写 `type_caster`；放开和拿回 GIL。`torch/` 需要 torch 2.14.0：同一个 `Tensor` 在 C++ 和 Python 两边的计数 |
+| `14-python-binding-2/` | ABI：加一个字段只重编一边；`std::string` 的两种布局和 `undefined symbol`（Linux）；`abi3`。`torch/`：同一个 `.so` 装到两个版本的 PyTorch 上，经典写法和 stable ABI 对照 |
 
 ```bash
 cd 06-templates && ./run.sh      # 每个目录都一样：编译、运行，输出与 expected.txt 比较

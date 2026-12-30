@@ -1,0 +1,27 @@
+== ex01_slot
+7
+1.5
+== ex02_virtual_template_err
+does not compile, as intended
+== ex03_checked_slot
+7
+caught: wrong signature
+== ex04_union
+sizeof(Payload)=8 sizeof(Value)=16
+int 7
+double 1.5
+== ex05_variant
+int 7
+double 1.5
+string cpu
+bad_variant_access, index=2
+== ex06_stack
+size=1 top=7
+== ex07_auto_boxed
+7
+3
+== ex08_key_set
+Autograd
+CUDA
+--
+CUDA

@@ -7,7 +7,7 @@ https://arganzheng.life/diffusion-inference-workload-anatomy-and-cost-ledger.htm
 纸面估算（标称峰值 × 给定 MFU），用于数量级判断，不是实测。
 
 用法：
-    python diffusion_ledger.py                          # 五个内置模型的默认账 + 放大器扫描
+    python diffusion_ledger.py                          # 七个内置模型的默认账 + 放大器扫描
     python diffusion_ledger.py --model flux --steps 4 --no-cfg
     python diffusion_ledger.py --model wan --height 480 --width 832 --frames 81 --gpu h100 --mfu 0.45
     python diffusion_ledger.py --model flux --gpu 4090 --sweep
@@ -42,6 +42,7 @@ class DiTSpec:
     default_w: int
     default_frames: int
     video: bool = False
+    experts: int = 1         # 按噪声高低轮流上场的整份 DiT 数：每步只用一份，权重要存几份
 
 
 MODELS = {
@@ -57,10 +58,19 @@ MODELS = {
     #   每 token 经过：60 × 12·d² = 6.8B
     "qwen": DiTSpec("Qwen-Image", 20.4e9, 6.8e9, 60, 3072, 2, 1, 8, 1, 512,
                     7.6e9, 512, 84e6, 128, 50, True, 1024, 1024, 1),
-    # Wan2.1-14B：40 层，d 5120；文本 umT5 经 cross-attention（不进 self-attn）；3D VAE 4×8×8；CFG ×2
+    # FLUX.2 [klein] 4B：5 双流 + 20 单流，d 3072，FFN 是 3 倍宽的 SwiGLU；步数蒸馏到 4 步，无 CFG；文本编码器 Qwen3-4B
+    #   每 token 经过：25 × 13·d² = 3.07B
+    "klein": DiTSpec("FLUX.2-klein-4B", 3.88e9, 3.07e9, 25, 3072, 2, 1, 8, 1, 512,
+                     4.02e9, 512, 84e6, 128, 4, False, 1024, 1024, 1),
+    # Z-Image-Turbo：30 层单流 + 图像、文本各 2 层 refiner，d 3840；步数蒸馏到 8 次前向，无 CFG；文本编码器 Qwen3-4B
+    #   每 token 经过：32 × 12·d² = 5.66B
+    "zimage": DiTSpec("Z-Image-Turbo", 6.15e9, 5.66e9, 32, 3840, 2, 1, 8, 1, 512,
+                      4.02e9, 512, 84e6, 128, 8, False, 1024, 1024, 1),
+    # Wan2.2-A14B：两份 14B 的 DiT（高噪声、低噪声专家），每步只用一份；单份与 Wan2.1-14B 同结构
+    #   40 层，d 5120；文本 umT5 经 cross-attention（不进 self-attn）；3D VAE 4×8×8；CFG ×2，40 步
     #   每 token 经过：40 × (self-attn 4d² + cross-attn q/o 2d² + FFN 2·d·13824) = 12.0B
-    "wan": DiTSpec("Wan2.1-T2V-14B", 14.3e9, 12.0e9, 40, 5120, 2, 1, 8, 4, 0,
-                   5.7e9, 512, 127e6, 96, 50, True, 720, 1280, 81, video=True),
+    "wan": DiTSpec("Wan2.2-T2V-A14B", 14.3e9, 12.0e9, 40, 5120, 2, 1, 8, 4, 0,
+                   5.7e9, 512, 127e6, 96, 40, True, 720, 1280, 81, video=True, experts=2),
     # HunyuanVideo：20 双流 + 40 单流，d 3072；MLLM 文本 256 token 进联合 attention；embedded guidance → 无 CFG
     #   每 token 经过：60 × 12·d² = 6.8B
     "hunyuan": DiTSpec("HunyuanVideo-13B", 13.0e9, 6.8e9, 60, 3072, 2, 1, 8, 4, 256,
@@ -164,7 +174,12 @@ class Ledger:
     # ---- 显存
     @property
     def dit_weights_bytes(self):
+        """一份 DiT 的权重：一次前向读的就是这一份。"""
         return self.spec.params * self.dtype_bytes
+
+    @property
+    def all_dit_weights_bytes(self):
+        return self.dit_weights_bytes * self.spec.experts
 
     @property
     def text_weights_bytes(self):
@@ -183,7 +198,7 @@ class Ledger:
 
     @property
     def vae_decode_activation_bytes(self):
-        # 解码器最高分辩率层：[frames, C_max, H, W] 的 fp32 张量，同时存活约 4 份（输入、卷积输出、残差、归一化）
+        # 解码器最高分辨率层：[frames, C_max, H, W] 的 fp32 张量，同时存活约 4 份（输入、卷积输出、残差、归一化）
         per_frame = self.h * self.w * self.spec.vae_decoder_max_ch * 4
         return 4 * per_frame * (self.frames if self.spec.video else 1)
 
@@ -276,8 +291,8 @@ def print_ledger(L: Ledger):
     print(f"  {'合计':<16}: {fmt_flops(L.total_flops):>14}")
 
     print("\n[4] 显存")
-    w = L.dit_weights_bytes + L.text_weights_bytes + L.vae_weights_bytes
-    print(f"  DiT 权重 bf16    : {fmt_bytes(L.dit_weights_bytes)}")
+    w = L.all_dit_weights_bytes + L.text_weights_bytes + L.vae_weights_bytes
+    print(f"  DiT 权重 bf16    : {fmt_bytes(L.dit_weights_bytes)}{f' × {s.experts} 个专家' if s.experts > 1 else ''}")
     print(f"  文本编码器权重   : {fmt_bytes(L.text_weights_bytes)}")
     print(f"  VAE 权重 fp32    : {fmt_bytes(L.vae_weights_bytes)}")
     print(f"  三段权重合计     : {fmt_bytes(w)}   （{g.name} {g.hbm_gb} GB{'，放不下，需 offload 或分卡' if w > g.hbm_gb * 1e9 * 0.9 else ''}）")

@@ -39,7 +39,7 @@ strings_() {
   for abi in 0 1; do
     $CXX $FLAGS -shared $INC -D_GLIBCXX_USE_CXX11_ABI=$abi string_ext.cpp -Lbuild -lstring_lib -Wl,-rpath,'$ORIGIN' -o build/string_ext.so
     echo "== extension ABI=$abi"; nm -D build/string_ext.so | grep check | sed 's/^ *//'
-    (cd build && $PYTHON -c "import string_ext; string_ext.run()" 2>&1 | tail -1 | sed 's# /.*/# #')
+    (cd build && $PYTHON -c "import string_ext; string_ext.run()" 2>&1 || true) | tail -1 | sed 's# /.*/# #'
   done
   echo "== GLIBCXX versions the extension needs"
   objdump -T build/string_ext.so | grep -o 'GLIBCXX_[0-9.]*' | sort -Vu

@@ -12,6 +12,6 @@ INC=$($PYTHON -c "import sysconfig; print(sysconfig.get_path('include'))")
 LD=""; [ "$(uname)" = Darwin ] && LD="-undefined dynamic_lookup"
 $CXX -std=$STD -O1 -fPIC -shared -I"$INC" -I"$T/include" -I"$T/include/torch/csrc/api/include" $LD tensors.cpp \
   -L"$T/lib" -lc10 -ltorch_cpu -ltorch_python -Wl,-rpath,"$T/lib" -o "build/tensors$SUFFIX"
-PYTHONPATH=build $PYTHON run_tensors.py | tee build/out.txt
+PYTHONPATH=build PYTHONUNBUFFERED=1 $PYTHON run_tensors.py | tee build/out.txt
 if [ "${1:-}" = "--update" ]; then cp build/out.txt expected.txt; fi
 if [ -f expected.txt ]; then diff -u expected.txt build/out.txt; fi

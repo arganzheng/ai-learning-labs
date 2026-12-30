@@ -1,0 +1,10 @@
+t = torch.ones(3)                C++ = 1  Python = 1
+keep(t)                          C++ = 2  Python = 2
+del t                            C++ = 2  Python = 1
+u = get()                        C++ = 2  Python = 2
+same object: True  my_tag: hello
+clear()                          C++ = 1  Python = 1
+inside the kernel: C++ count of x = 2, GIL held = 0
+after the call: input            C++ = 1  Python = 1
+after the call: output           C++ = 1  Python = 1
+RuntimeError: myops::scale() Expected a value of type 'Tensor' for argument 'x' but instead found type 'str'.

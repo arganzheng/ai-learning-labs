@@ -35,6 +35,10 @@ jobs:
         if: matrix.suite == 'foundations'
         working-directory: python-for-ai-infra
         run: for f in */*.py; do echo "== $f"; python "$f"; done
+      - name: gpu-cluster-and-resources
+        if: matrix.suite == 'foundations'
+        working-directory: gpu-cluster-and-resources
+        run: python spares.py | diff expected/spares.txt -
       - name: deep-learning-foundations (--quick)
         if: matrix.suite == 'foundations'
         working-directory: deep-learning-foundations

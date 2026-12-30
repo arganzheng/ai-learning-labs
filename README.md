@@ -19,9 +19,10 @@
 | [`post-training/`](post-training/) | 后训练：从 SFT 到可验证奖励 | 算法 L5 | PyTorch + transformers / trl / peft；MPS 或 CUDA |
 | [`rl-post-training-infra/`](rl-post-training-infra/) | RL 后训练基础设施：rollout 与训练如何共享一组 GPU | Infra L4（11） | 纯 Python（账本）；后续实验需 verl + 8 卡 |
 | [`diffusion-inference-infra/`](diffusion-inference-infra/) | 多模态与生成模型的推理基础设施：从一张图的编码到一段视频的生成 | Infra L4（12） | 纯 Python（账本） |
+| [`gpu-cluster-and-resources/`](gpu-cluster-and-resources/) | 集群与资源：把一组 GPU 节点变成可调度、可维修的资源池（《集群可靠性》的备机数、熔断上限与检查开销） | Infra 14 | Python 标准库 |
 | [`coding-interview/`](coding-interview/) | 面试手撕代码：从 LeetCode 中等题到 Transformer 组件（19 篇） | 独立系列，不属于三张地图 | `python/` 标准库；`java/` JDK 21；`ai/` numpy + torch（CPU）；`infra/` C++17 + make |
 
-尚未收录代码的系列（PyTorch 深度实践、ML 编译器、通信与互联、vLLM、多模态与生成模型训练、算子工程、AI 平台工程、开源贡献、应用地图）会在有可运行示例时按同样方式加目录。
+尚未收录代码的系列（PyTorch 深度实践、ML 编译器、通信与互联、vLLM、多模态与生成模型训练、算子工程、模型服务、模型上线与运维、全栈性能诊断、开源贡献、应用地图）会在有可运行示例时按同样方式加目录。
 
 ## 需要什么硬件
 

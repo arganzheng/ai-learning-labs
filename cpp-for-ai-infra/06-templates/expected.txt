@@ -23,3 +23,13 @@ numel=24, sizeof(IntView)=16
 does not compile, as intended
 == ex11_comma_err
 does not compile, as intended
+== ex12_long_error_err
+does not compile, as intended
+== ex13_partial
+a value
+a pointer to a value
+a vector of a pointer to a value
+== ex14_pick_width
+Width=4 HasWeight=1 first=10
+Width=1 HasWeight=0 first=1
+Width=1 HasWeight=0 first=2

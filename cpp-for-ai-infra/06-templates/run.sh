@@ -28,5 +28,7 @@ echo "all examples match expected.txt"
 # a template defined in a .cpp: each file compiles, the link fails
 if $CXX -std=c++20 undefined/twice.cpp undefined/main.cpp -o build/undefined 2> build/undefined.log; then echo "expected a link error"; exit 1; fi
 grep -i 'undefined' build/undefined.log
+# a long template error: the last frame is the line in our own file
+grep -E 'ex12_long_error_err.cpp:6:.*(requested here|required from here)' build/ex12_long_error_err.log
 # one copy of the code per type
 nm -C build/ex06_handwritten | grep 'scale<'

@@ -1,0 +1,30 @@
+# 任务 J 加上原生 PodGroup：凑不齐 4 个就一个都不绑定
+apiVersion: scheduling.k8s.io/v1beta1
+kind: PodGroup
+metadata:
+  name: j-gang
+spec:
+  schedulingPolicy:
+    gang:
+      minCount: 4
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: j-gang
+spec:
+  parallelism: 4
+  completions: 4
+  template:
+    spec:
+      schedulingGroup:
+        podGroupName: j-gang
+      restartPolicy: Never
+      terminationGracePeriodSeconds: 0
+      containers:
+      - name: main
+        image: sched-lab/ddp:1
+        command: ["sleep", "3600"]
+        resources:
+          limits:
+            nvidia.com/gpu: "8"

@@ -9,9 +9,9 @@
 | 01 | [训练任务的状态解剖](https://arganzheng.life/training-state-anatomy-memory-and-mfu.html) | `01_state_toys.py`：bytes activations flops timeline | `01_state_figures.py` | `ledger/`、`cli.py`、`probe_memory.py` |
 | 02 | [并行策略全景](https://arganzheng.life/parallelism-strategies-which-state-to-shard.html) | `02_parallelism_toys.py`：zero tp cp/ring ulysses pp bubble ep mesh | `02_parallelism_figures.py` | `ledger/parallel.py` |
 | 03 | [Megatron-LM](https://arganzheng.life/megatron-lm-architecture-and-source-guide.html) | `03_megatron_toys.py`：groups buffer 1f1b；`03_06_one_param.py` | `03_megatron_figures.py` | `runs/megatron/` |
-| 04 | [DeepSpeed](https://arganzheng.life/deepspeed-architecture-and-source-guide.html) | `04_deepspeed_toys.py`：shards lifecycle memory；`03_06_one_param.py` | `04_deepspeed_figures.py` | `runs/deepspeed/` |
+| 04 | [DeepSpeed](https://arganzheng.life/deepspeed-architecture-and-source-guide.html) | `04_deepspeed_toys.py`：shards lifecycle memory；`03_06_one_param.py`；`04_06_live_params.py`：ds-default ds-near | `04_deepspeed_figures.py` | `runs/deepspeed/` |
 | 05 | [torchtitan](https://arganzheng.life/torchtitan-architecture-and-source-guide.html) | `05_torchtitan_toys.py`：mesh dtensor meta fsdp；`03_06_one_param.py` | `05_torchtitan_figures.py` | `runs/titan/` |
-| 06 | [三个框架对比](https://arganzheng.life/megatron-deepspeed-torchtitan-architecture-and-source-guide.html) | `06_compare_toys.py`：shard pp saw；`03_06_one_param.py` | `06_compare_figures.py` | — |
+| 06 | [三个框架对比](https://arganzheng.life/megatron-deepspeed-torchtitan-architecture-and-source-guide.html) | `06_compare_toys.py`：shard pp saw；`03_06_one_param.py`；`04_06_live_params.py`：全部 | `06_compare_figures.py` | — |
 | 07 | [千卡配置与调优（上）](https://arganzheng.life/thousand-gpu-configuration-deriving-parallelism.html) | `07_config_toys.py`：config accum recompute | `07_config_figures.py` | — |
 | 08 | [千卡配置与调优（下）](https://arganzheng.life/thousand-gpu-tuning-finding-lost-mfu.html) | — | `07_config_figures.py` | `mfu_breakdown.py`、`sweep/recipes.py` |
 | 09 | [分布式 checkpoint](https://arganzheng.life/distributed-checkpoint-format-async-save-and-resharding.html) | `08_ckpt_toys.py`：save reshard async young | — | `ckpt/`、`ledger/checkpoint_interval.py` |
@@ -49,6 +49,16 @@ python 10_data_chain.py --megatron /path/to/Megatron-LM   # 另需 Megatron Core
 | `05` dtensor、fsdp | `torch.distributed.tensor` 的 `redistribute` 与 `fully_shard` |
 | `06` shard、`08` 全部子命令 | `torch.distributed.tensor` 的公开名、`dcp.save(checkpoint_id=…)` |
 | `11` fr | `torch.distributed.flight_recorder` 的分析器 |
+
+## 实测 DeepSpeed 与 FSDP2 的通信量和参数驻留
+
+`04_06_live_params.py` 用 8 个 CPU 进程跑真的 DeepSpeed 0.20.4 和 PyTorch FSDP2，数集合通信的次数和字节、同时活着的完整参数。模型是 1.5B Llama 每维缩到 1/8，DeepSpeed 的阈值缩到 1/64，所以占 N 的比例与原尺寸相同。`expected/` 里的输出来自 GitHub Actions 的 4 核 CPU 机器，PyTorch 2.16.0。激活、耗时和 GPU 峰值显存不在这里测。
+
+```bash
+pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+DS_BUILD_OPS=0 pip install numpy deepspeed==0.20.4
+python 04_06_live_params.py                 # 约 5 分钟；也可以只跑一个，例如 ds-default
+```
 
 ## 输出与配图
 

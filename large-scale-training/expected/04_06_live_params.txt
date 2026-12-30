@@ -1,0 +1,95 @@
+== ds-default：N = 23,421,184（原尺寸约 1.50B），8 进程，累积 2 个 micro-batch，4 个 step
+micro  活着的峰值      换回原尺寸   出现在                     all-gather            reduce-scatter       发出（原尺寸）
+   1   0.175 N        0.53 GB   fwd tok_embeddings         294 次 2.000 N    26 次 1.000 N     7.87 GB
+   2   0.813 N        2.44 GB   bwd layers.15.w3            23 次 1.338 N    26 次 1.000 N     6.13 GB
+   3   0.813 N        2.44 GB   bwd layers.15.w3            23 次 1.337 N    26 次 1.000 N     6.13 GB
+   4   0.813 N        2.44 GB   bwd layers.15.w3            23 次 1.337 N    26 次 1.000 N     6.13 GB
+   5   0.813 N        2.44 GB   bwd layers.15.w3            23 次 1.337 N    26 次 1.000 N     6.13 GB
+   6   0.813 N        2.44 GB   bwd layers.15.w3            23 次 1.337 N    26 次 1.000 N     6.13 GB
+   7   0.813 N        2.44 GB   bwd layers.15.w3            23 次 1.337 N    26 次 1.000 N     6.13 GB
+   8   0.813 N        2.44 GB   bwd layers.15.w3            23 次 1.337 N    26 次 1.000 N     6.13 GB
+最后一个 step 合计：all-gather 46 次 2.674 N，reduce-scatter 52 次 2.000 N；9.35 字节 / 参数，每卡发出 12.26 GB（原尺寸）
+最后一个 micro-batch 走到第 8 层时活着：1.38, 1.39, 1.39, 1.39, 1.40, 1.43, 1.46, 1.50, 2.02 GB（原尺寸）
+低于阈值、一直不切开的小参数：8,448 个元素，不计入上表
+8 个 rank 的峰值与通信序列 完全一致
+
+== ds-near：N = 23,421,184（原尺寸约 1.50B），8 进程，累积 2 个 micro-batch，4 个 step
+micro  活着的峰值      换回原尺寸   出现在                     all-gather            reduce-scatter       发出（原尺寸）
+   1   0.175 N        0.53 GB   fwd tok_embeddings         294 次 2.000 N    26 次 1.000 N     7.87 GB
+   2   0.213 N        0.64 GB   fwd layers.15.wk           193 次 2.000 N    26 次 1.000 N     7.87 GB
+   3   0.213 N        0.64 GB   fwd layers.15.wk           217 次 1.999 N    26 次 1.000 N     7.87 GB
+   4   0.213 N        0.64 GB   fwd layers.15.wk           217 次 1.999 N    26 次 1.000 N     7.87 GB
+   5   0.213 N        0.64 GB   fwd layers.15.wk           217 次 1.999 N    26 次 1.000 N     7.87 GB
+   6   0.213 N        0.64 GB   fwd layers.15.wk           217 次 1.999 N    26 次 1.000 N     7.87 GB
+   7   0.213 N        0.64 GB   fwd layers.15.wk           217 次 1.999 N    26 次 1.000 N     7.87 GB
+   8   0.213 N        0.64 GB   fwd layers.15.wk           217 次 1.999 N    26 次 1.000 N     7.87 GB
+最后一个 step 合计：all-gather 434 次 3.999 N，reduce-scatter 52 次 2.000 N；12.00 字节 / 参数，每卡发出 15.74 GB（原尺寸）
+最后一个 micro-batch 走到第 8 层时活着：0.12 GB（原尺寸）
+低于阈值、一直不切开的小参数：8,448 个元素，不计入上表
+8 个 rank 的峰值与通信序列 完全一致
+
+== fsdp：N = 23,421,184（原尺寸约 1.50B），8 进程，累积 4 个 micro-batch，4 个 step
+micro  活着的峰值      换回原尺寸   出现在                     all-gather            reduce-scatter       发出（原尺寸）
+   1   0.216 N        0.65 GB   PRE_BACKWARD layers.15      34 次 1.650 N    18 次 1.000 N     9.57 GB
+   2   0.216 N        0.65 GB   PRE_BACKWARD layers.15      34 次 1.650 N    18 次 1.000 N     9.57 GB
+   3   0.216 N        0.65 GB   PRE_BACKWARD layers.15      34 次 1.650 N    18 次 1.000 N     9.57 GB
+   4   0.216 N        0.65 GB   PRE_BACKWARD layers.15      34 次 1.650 N    18 次 1.000 N     9.57 GB
+   5   0.216 N        0.65 GB   PRE_BACKWARD layers.15      34 次 1.650 N    18 次 1.000 N     9.57 GB
+   6   0.216 N        0.65 GB   PRE_BACKWARD layers.15      34 次 1.650 N    18 次 1.000 N     9.57 GB
+   7   0.216 N        0.65 GB   PRE_BACKWARD layers.15      34 次 1.650 N    18 次 1.000 N     9.57 GB
+   8   0.216 N        0.65 GB   PRE_BACKWARD layers.15      34 次 1.650 N    18 次 1.000 N     9.57 GB
+   9   0.216 N        0.65 GB   PRE_BACKWARD layers.15      34 次 1.650 N    18 次 1.000 N     9.57 GB
+  10   0.216 N        0.65 GB   PRE_BACKWARD layers.15      34 次 1.650 N    18 次 1.000 N     9.57 GB
+  11   0.216 N        0.65 GB   PRE_BACKWARD layers.15      34 次 1.650 N    18 次 1.000 N     9.57 GB
+  12   0.216 N        0.65 GB   PRE_BACKWARD layers.15      34 次 1.650 N    18 次 1.000 N     9.57 GB
+  13   0.216 N        0.65 GB   PRE_BACKWARD layers.15      34 次 1.650 N    18 次 1.000 N     9.57 GB
+  14   0.216 N        0.65 GB   PRE_BACKWARD layers.15      34 次 1.650 N    18 次 1.000 N     9.57 GB
+  15   0.216 N        0.65 GB   PRE_BACKWARD layers.15      34 次 1.650 N    18 次 1.000 N     9.57 GB
+  16   0.216 N        0.65 GB   PRE_BACKWARD layers.15      34 次 1.650 N    18 次 1.000 N     9.57 GB
+最后一个 step 合计：all-gather 136 次 6.598 N，reduce-scatter 72 次 4.000 N；29.20 字节 / 参数，每卡发出 38.29 GB（原尺寸）
+最后一个 micro-batch 走到第 8 层时活着：0.12, 0.24 GB（原尺寸）
+8 个 rank 的峰值与通信序列 完全一致
+
+== fsdp-defer：N = 23,421,184（原尺寸约 1.50B），8 进程，累积 4 个 micro-batch，4 个 step
+micro  活着的峰值      换回原尺寸   出现在                     all-gather            reduce-scatter       发出（原尺寸）
+   1   0.825 N        2.47 GB   PRE_BACKWARD layers.0       34 次 1.650 N     0 次 0.000 N     4.33 GB
+   2   1.000 N        3.00 GB   FORWARD tok_embeddings      17 次 0.825 N     0 次 0.000 N     2.16 GB
+   3   1.000 N        3.00 GB   FORWARD tok_embeddings      17 次 0.825 N     0 次 0.000 N     2.16 GB
+   4   1.000 N        3.00 GB   FORWARD tok_embeddings      18 次 1.000 N    18 次 1.000 N     7.87 GB
+   5   0.825 N        2.47 GB   PRE_BACKWARD layers.0       34 次 1.650 N     0 次 0.000 N     4.33 GB
+   6   1.000 N        3.00 GB   FORWARD tok_embeddings      17 次 0.825 N     0 次 0.000 N     2.16 GB
+   7   1.000 N        3.00 GB   FORWARD tok_embeddings      17 次 0.825 N     0 次 0.000 N     2.16 GB
+   8   1.000 N        3.00 GB   FORWARD tok_embeddings      18 次 1.000 N    18 次 1.000 N     7.87 GB
+   9   0.825 N        2.47 GB   PRE_BACKWARD layers.0       34 次 1.650 N     0 次 0.000 N     4.33 GB
+  10   1.000 N        3.00 GB   FORWARD tok_embeddings      17 次 0.825 N     0 次 0.000 N     2.16 GB
+  11   1.000 N        3.00 GB   FORWARD tok_embeddings      17 次 0.825 N     0 次 0.000 N     2.16 GB
+  12   1.000 N        3.00 GB   FORWARD tok_embeddings      18 次 1.000 N    18 次 1.000 N     7.87 GB
+  13   0.825 N        2.47 GB   PRE_BACKWARD layers.0       34 次 1.650 N     0 次 0.000 N     4.33 GB
+  14   1.000 N        3.00 GB   FORWARD tok_embeddings      17 次 0.825 N     0 次 0.000 N     2.16 GB
+  15   1.000 N        3.00 GB   FORWARD tok_embeddings      17 次 0.825 N     0 次 0.000 N     2.16 GB
+  16   1.000 N        3.00 GB   FORWARD tok_embeddings      18 次 1.000 N    18 次 1.000 N     7.87 GB
+最后一个 step 合计：all-gather 86 次 4.299 N，reduce-scatter 18 次 1.000 N；12.60 字节 / 参数，每卡发出 16.52 GB（原尺寸）
+最后一个 micro-batch 走到第 8 层时活着：0.12, 0.24, 1.62 GB（原尺寸）
+8 个 rank 的峰值与通信序列 完全一致
+
+== fsdp-keep：N = 23,421,184（原尺寸约 1.50B），8 进程，累积 4 个 micro-batch，4 个 step
+micro  活着的峰值      换回原尺寸   出现在                     all-gather            reduce-scatter       发出（原尺寸）
+   1   1.000 N        3.00 GB   FORWARD norm                18 次 1.000 N     0 次 0.000 N     2.62 GB
+   2   1.000 N        3.00 GB   FORWARD tok_embeddings       0 次 0.000 N     0 次 0.000 N     0.00 GB
+   3   1.000 N        3.00 GB   FORWARD tok_embeddings       0 次 0.000 N     0 次 0.000 N     0.00 GB
+   4   1.000 N        3.00 GB   FORWARD tok_embeddings       1 次 0.175 N    18 次 1.000 N     5.71 GB
+   5   1.000 N        3.00 GB   FORWARD norm                18 次 1.000 N     0 次 0.000 N     2.62 GB
+   6   1.000 N        3.00 GB   FORWARD tok_embeddings       0 次 0.000 N     0 次 0.000 N     0.00 GB
+   7   1.000 N        3.00 GB   FORWARD tok_embeddings       0 次 0.000 N     0 次 0.000 N     0.00 GB
+   8   1.000 N        3.00 GB   FORWARD tok_embeddings       1 次 0.175 N    18 次 1.000 N     5.71 GB
+   9   1.000 N        3.00 GB   FORWARD norm                18 次 1.000 N     0 次 0.000 N     2.62 GB
+  10   1.000 N        3.00 GB   FORWARD tok_embeddings       0 次 0.000 N     0 次 0.000 N     0.00 GB
+  11   1.000 N        3.00 GB   FORWARD tok_embeddings       0 次 0.000 N     0 次 0.000 N     0.00 GB
+  12   1.000 N        3.00 GB   FORWARD tok_embeddings       1 次 0.175 N    18 次 1.000 N     5.71 GB
+  13   1.000 N        3.00 GB   FORWARD norm                18 次 1.000 N     0 次 0.000 N     2.62 GB
+  14   1.000 N        3.00 GB   FORWARD tok_embeddings       0 次 0.000 N     0 次 0.000 N     0.00 GB
+  15   1.000 N        3.00 GB   FORWARD tok_embeddings       0 次 0.000 N     0 次 0.000 N     0.00 GB
+  16   1.000 N        3.00 GB   FORWARD tok_embeddings       1 次 0.175 N    18 次 1.000 N     5.71 GB
+最后一个 step 合计：all-gather 19 次 1.175 N，reduce-scatter 18 次 1.000 N；6.35 字节 / 参数，每卡发出 8.33 GB（原尺寸）
+最后一个 micro-batch 走到第 8 层时活着：1.50, 1.62, 3.00 GB（原尺寸）
+8 个 rank 的峰值与通信序列 完全一致

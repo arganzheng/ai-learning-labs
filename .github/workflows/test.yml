@@ -50,6 +50,7 @@ jobs:
           python vlm_pipeline_sim.py | diff expected/vlm_pipeline_sim.txt -
           python diffusion_objective_ledger.py | diff expected/diffusion_objective_ledger.txt -
           python eval_ledger.py | diff expected/eval_ledger.txt -
+          python distillation_ledger.py | diff expected/distillation_ledger.txt -
       - name: deep-learning-foundations (--quick)
         if: matrix.suite == 'foundations'
         working-directory: deep-learning-foundations

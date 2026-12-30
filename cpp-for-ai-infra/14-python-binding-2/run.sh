@@ -41,8 +41,9 @@ strings_() {
     echo "== extension ABI=$abi"; nm -D build/string_ext.so | grep check | sed 's/^ *//'
     (cd build && $PYTHON -c "import string_ext; string_ext.run()" 2>&1 || true) | tail -1 | sed 's# /.*/# #'
   done
-  echo "== GLIBCXX versions the extension needs"
-  objdump -T build/string_ext.so | grep -o 'GLIBCXX_[0-9.]*' | sort -Vu
+  echo "== GLIBCXX versions the library needs"
+  $CXX $FLAGS -shared glibcxx.cpp -o build/libglibcxx.so
+  objdump -T build/libglibcxx.so | grep GLIBCXX | sed 's/.*(\(GLIBCXX[^)]*\)) */\1  /; s/.*\(GLIBCXX_[0-9.]*\) */\1  /'
 }
 strings_ | tee build/strings.txt
 [ "${1:-}" = "--update" ] && cp build/strings.txt expected.linux.txt

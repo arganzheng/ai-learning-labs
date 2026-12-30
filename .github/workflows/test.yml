@@ -130,6 +130,8 @@ jobs:
           (cd 10-macros-2 && ./run.sh)
           (cd 11-concurrency-1 && ./run.sh)
           (cd 12-concurrency-2 && ./run.sh)
+          (cd 13-python-binding-1 && ./run.sh)
+          (cd 14-python-binding-2 && ./run.sh)
       - name: mini-c10
         working-directory: cpp-for-ai-infra/mini-c10
         run: ./run.sh
@@ -154,6 +156,12 @@ jobs:
           diff no_grad_threads.expected.txt /tmp/out.txt
           python -c 'import torch; print(torch.__config__.parallel_info())'
           ../12-concurrency-2/num_threads.sh
+      # refcounts on both sides of a Tensor; one .so loaded by two PyTorch versions
+      - run: pip install --target /tmp/torch211 torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+      - working-directory: cpp-for-ai-infra
+        run: |
+          13-python-binding-1/torch/run.sh
+          OLD_TORCH=/tmp/torch211 14-python-binding-2/torch/run.sh
 
   java:
     runs-on: ubuntu-latest

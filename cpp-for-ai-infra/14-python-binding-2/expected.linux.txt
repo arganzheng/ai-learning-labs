@@ -1,0 +1,13 @@
+ABI=0: sizeof(std::string) = 8
+ABI=1: sizeof(std::string) = 32
+== library exports
+T _Z5checkbRKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE
+T check(bool, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)
+== extension ABI=0
+U _Z5checkbRKSs
+ImportError: string_ext.so: undefined symbol: _Z5checkbRKSs
+== extension ABI=1
+U _Z5checkbRKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE
+check: 1 hello
+== GLIBCXX versions the library needs
+GLIBCXX_3.4.29  _ZSt10from_charsPKcS0_RdSt12chars_format

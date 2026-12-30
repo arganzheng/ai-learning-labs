@@ -1,0 +1,12 @@
+== extension V1, library V1
+extension thinks: sizeof=16, offsetof(ndim)=8
+s->get_ndim()  = 2
+shape_ndim(s)  = 2
+== extension V1, library V2
+extension thinks: sizeof=16, offsetof(ndim)=8
+s->get_ndim()  = 7
+shape_ndim(s)  = 2
+== extension V2, library V2
+extension thinks: sizeof=24, offsetof(ndim)=16
+s->get_ndim()  = 2
+shape_ndim(s)  = 2

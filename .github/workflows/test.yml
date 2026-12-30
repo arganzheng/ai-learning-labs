@@ -39,6 +39,12 @@ jobs:
         if: matrix.suite == 'foundations'
         working-directory: gpu-cluster-and-resources
         run: python spares.py | diff expected/spares.txt -
+      - name: multimodal-training-infra
+        if: matrix.suite == 'foundations'
+        working-directory: multimodal-training-infra
+        run: |
+          python multimodal_training_ledger.py | diff expected/multimodal_training_ledger.txt -
+          python multimodal_training_ledger.py --vae | diff expected/vae.txt -
       - name: deep-learning-foundations (--quick)
         if: matrix.suite == 'foundations'
         working-directory: deep-learning-foundations

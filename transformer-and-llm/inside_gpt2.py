@@ -9,6 +9,7 @@
     python inside_gpt2.py ablate      # 关掉一个部件，loss 变多少（最慢）
     python inside_gpt2.py fact        # 事实知识经过哪条路
     python inside_gpt2.py fact_bos    # 同上，句首加 <|endoftext|>，主语不再占第 0 个位置
+    python inside_gpt2.py fact_ctrl   # fact_bos 的对照：切断最后一个 token 与主语之外的 token；逐层切断
 
 层和头从 0 编号（L4H11 = 第 4 层第 11 头）。终端输出见 expected/inside_gpt2_*.txt，画图用的数写到 out/inside_gpt2_*.json。
 依赖：torch、transformers、datasets。第一次运行从 Hugging Face 下载 GPT-2 small 和 WikiText-2。
@@ -771,8 +772,38 @@ def fact_bos(model):
     save_json("fact_bos", out)
 
 
+# ---------------------------------------------------------------- 7b. fact_ctrl
+def fact_ctrl(model):
+    """fact_bos 说「最后一个 token 看不到主语」在后几层让概率下降。换成看不到别的 token 会不会也降？再把 3 层的窗口拆成单层。"""
+    windows = [list(range(i, i + 3)) for i in range(N_LAYER - 2)] + [list(range(N_LAYER))]
+    for text, answer, subject in FACTS[:2]:
+        text = "<|endoftext|>" + text
+        idx = encode(text)
+        a = tok(answer)["input_ids"][0]
+        s, T = encode(subject).shape[1], idx.shape[1]     # 主语占位置 1 .. s
+
+        def prob(layers=(), pairs=()):
+            with cut(model, layers, pairs):
+                return F.softmax(model(idx)[0][0, -1], -1)[a].item()
+
+        last = lambda ks: [(T - 1, k) for k in ks]
+        inside = [(s, k) for k in range(1, s)]
+        print(f"\n======== {text!r} → {answer!r}：不改动时概率 {prob():.4f}")
+        print(f"  主语 = {names(idx[0, 1:s + 1])}，主语与最后一个 token 之间 = {names(idx[0, s + 1:T - 1])}")
+        print("  最后一个 token 看不到：1. 主语　2. 位置 0　3. 主语与最后一个 token 之间的全部 token")
+        print("  层        " + "".join(f"{i:>9d}" for i in (1, 2, 3)))
+        for layers in windows:
+            label = "全部" if len(layers) == N_LAYER else f"{layers[0]}～{layers[-1]}"
+            row = [prob(layers, last(ks)) for ks in (range(1, s + 1), [0], range(s + 1, T - 1))]
+            print(f"  {label:8s}" + "".join(f"{v:9.4f}" for v in row))
+        print("  每次只切一层：1. 主语末 token 看不到主语其他 token　2. 最后一个 token 看不到主语")
+        for l in range(N_LAYER):
+            print(f"  L{l:<7d}{prob([l], inside):9.4f}{prob([l], last(range(1, s + 1))):9.4f}")
+
+
 COMMANDS = {"check": check, "heads": heads, "lens": lens, "contrib": contrib,
-            "induction": induction, "compose": compose, "ablate": ablate, "fact": fact, "fact_bos": fact_bos}
+            "induction": induction, "compose": compose, "ablate": ablate, "fact": fact, "fact_bos": fact_bos,
+            "fact_ctrl": fact_ctrl}
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "check"

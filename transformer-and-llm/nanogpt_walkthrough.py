@@ -59,6 +59,16 @@ if "--no-hf" not in sys.argv:
         l_nano, _ = nano(ids); l_hf = hf(ids).logits[:, -1:, :]
     print(f"  最后一个位置 logits：最大绝对差 {(l_nano - l_hf).abs().max().item():.2e}，logits 量级 {l_hf.abs().max().item():.0f}，"
           f"相对差 {((l_nano - l_hf).abs().max() / l_hf.abs().max()).item():.1e}；argmax 相同: {bool((l_nano.argmax(-1) == l_hf.argmax(-1)).all())}")
+    # 差从哪来：GPT-2 / HF 用 tanh 近似的 GELU（gelu_new），nanoGPT 用精确公式。换成同一个公式再比一次，比完换回
+    gelus = [b.mlp.gelu for b in nano.transformer.h]
+    for b in nano.transformer.h:
+        b.mlp.gelu = torch.nn.GELU(approximate="tanh")
+    with torch.no_grad():
+        l_tanh, _ = nano(ids)
+    for b, g_ in zip(nano.transformer.h, gelus):
+        b.mlp.gelu = g_
+    print(f"  两边都用 tanh 近似的 GELU（HF 配置：{hf.config.activation_function}）：最大绝对差 {(l_tanh - l_hf).abs().max().item():.2e}，"
+          f"相对差 {((l_tanh - l_hf).abs().max() / l_hf.abs().max()).item():.1e}")
     top = torch.topk(F.softmax(l_nano[0, -1], -1), 5)
     print("  下一个 token 的前五名:", [(tok.decode([i]), round(p.item(), 3)) for p, i in zip(top.values, top.indices)])
     # 5. generate

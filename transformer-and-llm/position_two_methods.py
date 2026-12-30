@@ -45,10 +45,12 @@ if __name__ == "__main__":
     print("  同一个「猫」：第 0 位是 (3, 0)，第 2 位是 (1, 0)，第 1 位是 (2, 1)——位置变了，向量就变了（绝对位置）")
 
     print("\n=== 方法二：转角度（RoPE，每个位置转 30°）===")
-    for s, off in [("猫追狗", 0), ("狗追猫", 0), ("猫追狗", 1)]:
+    # causal：只算最后一个 token 看左边的 token
+    for s, off in [("猫追狗", 0), ("狗追猫", 0), ("猫追狗", 1), ("猫狗", 0)]:
         label = s if off == 0 else f"{s}（整体后移 {off} 位）"
-        sc, diff = method2_score(s, "猫", "狗", off)
-        print(f"  {label}: 猫 看 狗 的分数 q·k = {sc:.3f}（位置差 {diff:+d} → 狗 相对 猫 转 {diff * 30:+d}°）")
+        qi, kj = s[-1], s[0]
+        sc, diff = method2_score(s, qi, kj, off)
+        print(f"  {label}: {qi} 看 {kj} 的分数 q·k = {sc:.3f}（位置差 {diff:+d} → {kj} 相对 {qi} 转 {diff * 30:+d}°）")
     bare = float(TOK["猫"] @ TOK["狗"])
     print(f"  不加位置时 猫·狗 = {bare:.3f}；两种词序分数不同，整句后移分数不变（只看相对位置）")
 
@@ -89,23 +91,22 @@ if __name__ == "__main__":
         ax1.set_aspect("equal")
         ax1.axvline(0, color="#ddd", lw=0.8, zorder=0)
 
-        # 右：方法二，猫 看 狗：狗 相对 猫 转 +60° / −60°
-        ax2.set_title("方法二：转角度，「狗」相对「猫」转 +60° 或 −60°，内积不同", fontsize=8.5)
-        q = TOK["猫"]
-        k_fwd = rot(2 * THETA) @ TOK["狗"]
-        k_bwd = rot(-2 * THETA) @ TOK["狗"]
-        arrow(ax2, q, GRAY, "q = 猫 (2, 0)", dy=-0.35)
-        arrow(ax2, TOK["狗"], GRAY, "狗 (2, 1) 未转", ls=":", lw=1.2, dy=0.1)
-        arrow(ax2, k_fwd, BLUE, f"k 转 +60°  「猫追狗」\nq·k = {float(q @ k_fwd):.2f}", dy=0.05)
-        arrow(ax2, k_bwd, RED, f"k 转 −60°  「狗追猫」\nq·k = {float(q @ k_bwd):.2f}", dy=-0.55)
-        ax2.add_patch(Arc((0, 0), 1.6, 1.6, theta1=np.degrees(np.arctan2(1, 2)),
-                          theta2=np.degrees(np.arctan2(k_fwd[1], k_fwd[0])), color=BLUE, lw=1))
-        ax2.add_patch(Arc((0, 0), 1.6, 1.6, theta1=np.degrees(np.arctan2(k_bwd[1], k_bwd[0])),
-                          theta2=np.degrees(np.arctan2(1, 2)), color=RED, lw=1))
-        ax2.set_xlim(-0.6, 4.6)
-        ax2.set_ylim(-2.0, 2.9)
+        # 右：方法二，两句话都是最后一个 token 看左边两格的 token，k 都相对 q 转 −60°
+        ax2.set_title("方法二：转角度，最后一个 token 看左边两格，k 转 −60°", fontsize=8.5)
+        for y, qw, kw, color, sent in [(1.75, "狗", "猫", BLUE, "「猫追狗」"), (-1.75, "猫", "狗", RED, "「狗追猫」")]:
+            q, k = TOK[qw], TOK[kw]
+            kr = rot(-2 * THETA) @ k
+            vec = lambda v: f"({v[0]:g}, {v[1]:g})"
+            arrow(ax2, q, color, f"q = {qw} {vec(q)}", start=(0, y), dy=0.0)
+            arrow(ax2, k, GRAY, f"{kw} {vec(k)} 未转", start=(0, y), ls=":", lw=1.2, dy=-0.22 if kw == "猫" else 0.05)
+            arrow(ax2, kr, color, f"k = {kw} 转 −60°", start=(0, y), ls="--", dy=-0.2)
+            ang = lambda v: np.degrees(np.arctan2(v[1], v[0]))
+            ax2.add_patch(Arc((0, y), 1.4, 1.4, theta1=ang(kr), theta2=ang(k), color=color, lw=1))
+            ax2.text(4.0, y - 0.1, f"{sent}{qw}看{kw}\nq·k = {float(q @ kr):.2f}", color=color, fontsize=9)
+        ax2.set_xlim(-0.3, 6.2)
+        ax2.set_ylim(-3.6, 3.1)
         ax2.set_aspect("equal")
-        ax2.axhline(0, color="#ddd", lw=0.8, zorder=0)
+        ax2.axhline(-0.25, color="#ddd", lw=0.8, zorder=0)
         ax2.axvline(0, color="#ddd", lw=0.8, zorder=0)
         for ax in (ax1, ax2):
             ax.set_xticks([])

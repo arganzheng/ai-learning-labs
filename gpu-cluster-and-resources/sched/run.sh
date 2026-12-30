@@ -89,14 +89,14 @@ sleep 20
 minres() { kubectl -n "$1" get podgroups.scheduling.volcano.sh -o json | jq -c '.items[].spec.minResources'; }
 vreset() { kubectl -n team-a delete vcjob --all --wait >/dev/null; kubectl -n team-b delete vcjob --all --wait >/dev/null
   until_ok 90 sh -c '[ -z "$(kubectl get pods -A -l volcano.sh/job-name -o name)" ]'; }
-vstart() { kubectl apply -f volcano/t.yaml >/dev/null; until_ok 180 running team-a 4; sleep 5; }
+vstart() { until_ok 60 kubectl create -f volcano/t.yaml; until_ok 180 running team-a 4; sleep 5; }
 
 say "4 Volcano $VOLCANO：默认配置，只把 proportion 换成 capacity"
 helm repo add volcano-sh https://volcano-sh.github.io/helm-charts >/dev/null
 helm install volcano volcano-sh/volcano --version "$VOLCANO" -n volcano-system --create-namespace --wait --timeout 5m >/dev/null
 vconf volcano/conf-1-default.yaml
 until_ok 60 kubectl apply -f volcano/queues.yaml
-until_ok 60 kubectl apply -f volcano/t.yaml; vstart
+vstart
 pgs team-a; pods team-a; kubectl -n team-a logs t-master-0 --tail=5
 say "4.1 b 的模板只写 limits：minResources 里没有 GPU，入队检查放行"
 grep -v 'minResources 只看' volcano/b.yaml | kubectl apply -f -; sleep 15

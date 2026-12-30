@@ -1,9 +1,23 @@
-== ex01_mutex
-200000
-== ex02_atomic
-200000
-== ex03_atomic_two_steps
-load, then fetch_sub  : sold 2, left -1
-compare_exchange      : sold 1, left 0
-== ex04_queue
-sum=5050
+== ex01_thread_local
+main  : shared=1 mine=1
+main  : shared=2 mine=2
+worker: shared=3 mine=1
+main  : shared=4 mine=3
+== ex02_guard
+1. inside the guard: 0
+2. another thread:   1
+3. after the guard:  1
+== ex03_unnamed_guard
+1
+== ex04_nested_guard
+SetTrue: after the inner guard, grad=1
+Restore: after the inner guard, grad=0
+== ex05_key_set
+0. before              excluded=000 -> Autograd
+1. outer guard         excluded=100 -> ADInplaceOrView
+2. inner guard         excluded=110 -> CPU
+3. inner destroyed     excluded=100 -> ADInplaceOrView
+4. outer destroyed     excluded=000 -> Autograd
+== ex06_propagate
+plain  : grad=1
+wrapped: grad=0

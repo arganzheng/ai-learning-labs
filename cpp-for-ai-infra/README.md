@@ -49,8 +49,8 @@ cd 02-compilation-model/libtorch && ./run.sh
 | `08-polymorphism-2/` | 签名不同的函数放进一个数组、登记时记下签名、`union` 加 tag、`std::variant`、从 Stack 取参数、按 key 集合分发 |
 | `09-macros-1/` | `#` 与 `##`、`__COUNTER__`、X-macro、自己写 `CHECK`、异常怎样接、同一文件按指令集编两遍 |
 | `10-macros-2/` | main 之前的自注册、把宏展开成函数头、`dlopen` 时注册、初始化顺序、`std::call_once` |
-| `11-concurrency-1/` | 启动线程、忘记 `join`、`thread_local`、守卫、没有名字的守卫、嵌套、按 key 集合分发、把 TLS 带到另一个线程；`no_grad_threads.py` 用真实的 torch 看 `no_grad` 影响谁 |
-| `12-concurrency-2/` | 丢失的加一、`mutex`、`atomic`、线程池；用 ThreadSanitizer 看 `relaxed` 和 `release` / `acquire` 的差别；OpenMP |
+| `11-concurrency-1/` | 启动线程、忘记 `join`；丢失的加一、`mutex`、读写锁、线程池、`future`、`atomic`、`call_once`、缩小版的 watchdog；用 ThreadSanitizer 检查每种写法 |
+| `12-concurrency-2/` | `thread_local`、守卫、没有名字的守卫、嵌套、按 key 集合分发、把 TLS 带到另一个线程；OpenMP；`no_grad_threads.py` 用真实的 torch 看 `no_grad` 影响谁 |
 | `13-python-binding-1/` | 同一个模块用 Python C API 和 pybind11 各写一遍；引用计数逐步打印；自己写 `type_caster`；放开和拿回 GIL。`torch/` 需要 torch 2.14.0：同一个 `Tensor` 在 C++ 和 Python 两边的计数 |
 | `14-python-binding-2/` | ABI：加一个字段只重编一边；`std::string` 的两种布局和 `undefined symbol`（Linux）；`abi3`。`torch/`：同一个 `.so` 装到两个版本的 PyTorch 上，经典写法和 stable ABI 对照 |
 

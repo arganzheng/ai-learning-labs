@@ -1,7 +1,0 @@
-1. main, before the guard: 1
-2. main, inside the guard: 0
-3. another thread, at the same time: 1
-4. main, after a nested guard: 0
-5. main, after the guard: 1
-6. main, left the guard by an exception: 1
-7. main, after a guard without a name: 1

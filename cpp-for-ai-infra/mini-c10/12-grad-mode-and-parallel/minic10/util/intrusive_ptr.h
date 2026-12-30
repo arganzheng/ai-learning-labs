@@ -1,5 +1,6 @@
 // minic10/util/intrusive_ptr.h：对照 c10/util/intrusive_ptr.h
 #pragma once
+#include <atomic>
 #include <cstddef>
 #include <utility>
 #include "minic10/macros/Export.h"
@@ -11,7 +12,7 @@ class MINI_API intrusive_ptr_target {
   template <class T>
   friend class intrusive_ptr;          // 只有 intrusive_ptr 能改计数
 
-  mutable size_t refcount_ = 0;
+  mutable std::atomic<size_t> refcount_{0};
 
  public:
   intrusive_ptr_target() = default;
@@ -26,10 +27,12 @@ class intrusive_ptr {
   T* target_ = nullptr;
 
   void retain() {
-    if (target_) ++target_->refcount_;
+    // 手里已经有一个引用，对象不会消失，只要加得准：relaxed 就够
+    if (target_) target_->refcount_.fetch_add(1, std::memory_order_relaxed);
   }
   void drop() {
-    if (target_ && --target_->refcount_ == 0) delete target_;
+    // 最后减到 0 的线程要 delete，必须看得到别的线程之前的写入：acq_rel
+    if (target_ && target_->refcount_.fetch_sub(1, std::memory_order_acq_rel) == 1) delete target_;
     target_ = nullptr;
   }
 
@@ -51,7 +54,7 @@ class intrusive_ptr {
   T* operator->() const { return target_; }
   T& operator*() const { return *target_; }
   bool defined() const { return target_ != nullptr; }
-  size_t use_count() const { return target_ ? target_->refcount_ : 0; }
+  size_t use_count() const { return target_ ? target_->refcount_.load() : 0; }
 
   template <class... Args>
   static intrusive_ptr make(Args&&... args) {

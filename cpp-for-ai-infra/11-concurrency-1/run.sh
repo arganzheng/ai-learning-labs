@@ -26,3 +26,31 @@ diff -u expected.txt build/out.txt
 echo "all examples match expected.txt"
 
 
+
+# race.cpp：结果每次不同，只确认它会丢数
+$CXX -std=c++20 -pthread race.cpp -o build/race
+for i in 1 2 3 4 5; do ./build/race; done | tee build/race.txt
+
+# ThreadSanitizer：哪些写法有数据竞争
+tsan() {   # tsan <文件> <race|clean> [编译选项...]
+  local src=$1 want=$2; shift 2
+  $CXX -std=c++20 -g -O1 -fsanitize=thread -pthread "$@" "$src" -o build/tsan
+  local got=clean
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    ./build/tsan > /dev/null 2> build/tsan.log || true
+    if grep -q "WARNING: ThreadSanitizer: data race" build/tsan.log; then got=race; break; fi
+  done
+  echo "$src $*: $got"
+  [ $got = "$want" ] || { cat build/tsan.log; exit 1; }
+}
+tsan race.cpp race; cp build/tsan.log build/race.tsan.log
+tsan ex04_mutex.cpp clean
+tsan ex05_shared_mutex.cpp clean
+tsan ex06_queue.cpp clean
+tsan ex07_future.cpp clean
+tsan ex10_call_once.cpp clean
+tsan ex11_watchdog.cpp clean
+tsan message.cpp clean
+tsan message.cpp race -DWRITE=std::memory_order_relaxed -DREAD=std::memory_order_relaxed
+tsan refcount.cpp clean
+tsan refcount.cpp race -DORDER=std::memory_order_relaxed

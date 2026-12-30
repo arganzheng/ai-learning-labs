@@ -7,3 +7,12 @@ for part in ${*:-debugger crash ub python}; do
   echo "######## $part"
   bash "$part/run.sh" 2>&1 | sed -u "s|$PWD/||g; s|$(dirname "$PWD")/||g; s|$HOME|~|g; s|../common.sh: line 3: *[0-9]* ||" | tee "build/$part.txt"
 done
+
+# 每一行：哪一组、输出里必须有的一段文字
+if [ $# = 0 ]; then
+  missing=0
+  while IFS=$'\t' read -r part text; do
+    grep -qF -- "$text" "build/$part.txt" || { echo "MISSING in $part: $text"; missing=1; }
+  done < expect.txt
+  exit $missing
+fi

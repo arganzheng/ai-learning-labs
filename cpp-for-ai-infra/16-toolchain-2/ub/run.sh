@@ -3,8 +3,10 @@ b=../build/ub; rm -rf $b; mkdir -p $b
 for f in oob uaf overflow uninit; do for o in -O0 -O2; do g++ $o $f.cpp -o $b/$f 2>/dev/null; echo "$f $o:"; run ./$b/$f; done; done
 echo "=== MALLOC_PERTURB_"; g++ -O0 uaf.cpp -o $b/uaf; MALLOC_PERTURB_=165 run ./$b/uaf
 echo "=== ASan"
+clang++ -g -O0 -fsanitize=address -fno-omit-frame-pointer oob.cpp -o $b/oob.asan0; run ./$b/oob.asan0
+echo "--- -O1：编译器把这次写连同 malloc 一起删了，ASan 没有东西可查"
 for f in oob uaf; do clang++ -g -O1 -fsanitize=address -fno-omit-frame-pointer $f.cpp -o $b/$f.asan; run ./$b/$f.asan; done
-g++ -g -O1 -fsanitize=address -fno-omit-frame-pointer oob.cpp -o $b/oob.gasan; run ./$b/oob.gasan
+g++ -g -O0 -fsanitize=address -fno-omit-frame-pointer oob.cpp -o $b/oob.gasan; run ./$b/oob.gasan
 echo "=== UBSan"
 clang++ -g -O1 -fsanitize=undefined overflow.cpp -o $b/ov; run ./$b/ov
 clang++ -g -O1 -fsanitize=undefined -fno-sanitize-recover=all overflow.cpp -o $b/ov2; run ./$b/ov2

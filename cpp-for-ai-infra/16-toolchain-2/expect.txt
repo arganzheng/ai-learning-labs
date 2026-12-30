@@ -1,0 +1,11 @@
+debugger	Value returned is $1 = 106
+debugger	Hardware watchpoint 2: s
+debugger	in minic10::KernelFunction::call
+crash	[exit code 139]
+ub	heap-buffer-overflow
+ub	heap-use-after-free
+ub	signed integer overflow
+ub	use-of-uninitialized-value
+ub	data race
+python	mul_kernel
+python	ASan runtime does not come first

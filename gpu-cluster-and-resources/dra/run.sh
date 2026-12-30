@@ -17,7 +17,9 @@ driver() {  # driver <profile> [helm 参数…]：装或重装一个 profile，�
     --set deviceProfile="$p" --set fullnameOverride="dra-$p" --wait --timeout 3m "$@" >/dev/null
   kubectl -n "dra-$p" rollout restart daemonset >/dev/null
   kubectl -n "dra-$p" rollout status daemonset --timeout=3m >/dev/null
-  sleep 5
+  until kubectl get resourceslice -o json | jq -e --arg d "$p.example.com" \
+    '[.items[] | select(.spec.driver == $d and .spec.devices)] | length > 0' >/dev/null; do sleep 1; done
+  sleep 5  # 重装时等新的设备清单换掉旧的
 }
 slices() { kubectl get resourceslice -o json | jq -r --arg d "$1" '
   .items[] | select(.spec.driver == $d and .spec.devices) | .spec.devices[] |

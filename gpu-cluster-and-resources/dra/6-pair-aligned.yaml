@@ -1,0 +1,33 @@
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata:
+  name: pair-aligned
+spec:
+  spec:
+    devices:
+      requests:
+      - name: gpu
+        exactly: {deviceClassName: gpu.example.com}
+      - name: nic
+        exactly: {deviceClassName: net.example.com}
+      constraints:
+      - requests: [gpu, nic]
+        matchAttribute: resource.kubernetes.io/pcieRoot
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pair-aligned
+spec:
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  resourceClaims:
+  - name: dev
+    resourceClaimTemplateName: pair-aligned
+  containers:
+  - name: main
+    image: busybox:1.37
+    command: ["sh", "-c", "env | grep DEVICE; sleep 3600"]
+    resources:
+      claims:
+      - name: dev

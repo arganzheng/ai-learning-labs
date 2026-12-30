@@ -8,6 +8,7 @@
 | `measure_tcpu.py` | [02 数据管线](https://arganzheng.life/multimodal-training-data-pipeline-decoding-and-latent-caching.html) | 量一个 cc12m-wds 分片的每样本 CPU 时间（解码、缩放、裁剪、分词），代入 W ≥ B·t_cpu / t_step 算 worker 数 | numpy、torch（CPU）、Pillow、transformers + 下载一个约 518 MiB 的分片 |
 | `pack_balance.py` | [03 变长样本](https://arganzheng.life/variable-length-samples-bucketing-and-packing.html) | 同样的包、8 张卡：按 token 数分、整包按算量分（LPT）、只重分图像，三种分法一步各多花多少 | 无 |
 | `frozen_placement_ledger.py` | [04 冻结模块放在哪](https://arganzheng.life/frozen-encoders-placement-and-precompute.html) | 冻结编码器每卡一份、FSDP 分片、CPU offload、编码集群、预先算好的每卡显存与搬运；LoRA 与全量训练的参数侧 | 无 |
+| `vlm_pipeline_sim.py` | [05 异构模型怎样切](https://arganzheng.life/heterogeneous-model-parallelism-vlm-and-video-dit.html) | Qwen3-VL-8B 四段流水线的 1F1B 模拟：纯文本、带图、重新切分、视觉编码器单独一段，各自的步时间与空闲 | 无 |
 
 ```bash
 python multimodal_training_ledger.py                                      # 四个算例
@@ -17,7 +18,8 @@ python multimodal_training_ledger.py --model vlm --train merger           # VLM 
 python multimodal_training_ledger.py --vae                                # VAE 编码器逐级
 python pack_balance.py                                                    # 约 4 秒
 python frozen_placement_ledger.py --batch 4                               # 换每卡样本数，看搬运藏不藏得住
+python vlm_pipeline_sim.py                                                # 改 IMGS、切分看第一段何时成瓶颈
 python measure_tcpu.py cc12m-train-0000.tar                               # 先下载分片，命令见脚本开头
 ```
 
-`expected/` 是账本默认运行、`--vae`、`pack_balance.py` 与 `frozen_placement_ledger.py` 的完整输出（`measure_tcpu.py` 的结果随机器变，不收录）。除 `measure_tcpu.py` 外，所有数字都是理论估算（标称峰值 × 给定 MFU），用于数量级判断与相互比较，不是实测；笔记本 CPU 就能跑。
+`expected/` 是账本默认运行、`--vae`、`pack_balance.py`、`frozen_placement_ledger.py` 与 `vlm_pipeline_sim.py` 的完整输出（`measure_tcpu.py` 的结果随机器变，不收录）。除 `measure_tcpu.py` 外，所有数字都是理论估算（标称峰值 × 给定 MFU），用于数量级判断与相互比较，不是实测；笔记本 CPU 就能跑。

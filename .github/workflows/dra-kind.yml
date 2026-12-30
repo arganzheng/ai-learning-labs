@@ -14,7 +14,7 @@ jobs:
       K8S: v1.38.0
       KIND: v0.33.0
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: kind and kubectl
         run: |
           sudo curl -fsSLo /usr/local/bin/kind https://kind.sigs.k8s.io/dl/$KIND/kind-linux-amd64
@@ -23,6 +23,7 @@ jobs:
       - name: build a node image (none is published for this version)
         run: kind build node-image --type release $K8S --image kindest/node:$K8S
       - name: run
+        shell: bash  # pipefail
         run: gpu-cluster-and-resources/dra/run.sh 2>&1 | tee out.txt
       - name: debug
         if: failure()

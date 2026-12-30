@@ -25,12 +25,12 @@ slices() { kubectl get resourceslice -o json | jq -r --arg d "$1" '
 alloc() { kubectl get resourceclaim -o json | jq -r '
   .items[] | [.status.reservedFor[0].name // "-", ([.status.allocation.devices.results[]? |
   "\(.request) → \(.device)" + (if .consumedCapacity then " \(.consumedCapacity|tojson)" else "" end)] | join("; "))] | @tsv' | sort; }
-ready() { kubectl wait pod "$@" --for=condition=Ready --timeout=2m >/dev/null; }
+ready() { kubectl wait "$@" --for=condition=Ready --timeout=2m >/dev/null; }
 pending() { sleep 8; kubectl get pod "$1" --no-headers | awk '{print $1, $3}'
   kubectl get events --field-selector involvedObject.name="$1",reason=FailedScheduling -o json | jq -r '.items[-1].message // .items[-1].note'; }
 clean() { kubectl delete pod --all --wait >/dev/null; kubectl delete resourceclaimtemplate --all >/dev/null; sleep 3; }
 
-git clone -q --depth 1 -b "$DRIVER" https://github.com/kubernetes-sigs/dra-example-driver "$SRC"
+git -c advice.detachedHead=false clone -q --depth 1 -b "$DRIVER" https://github.com/kubernetes-sigs/dra-example-driver "$SRC"
 kind create cluster --name "$CLUSTER" --image "$NODE_IMAGE" --config kind.yaml --wait 3m
 run kubectl get nodes
 

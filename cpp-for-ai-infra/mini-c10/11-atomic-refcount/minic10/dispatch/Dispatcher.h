@@ -17,7 +17,7 @@ struct MINI_API OperatorEntry {
   std::string name;
   std::string def_at;                                    // 在哪里 def 的；空串表示还没有
   std::array<KernelFunction, kNumKeys> table;
-  std::array<std::string, kNumKeys> impl_at;             // 每一格是在哪里登记的
+  std::array<std::string, kNumKeys> impl_at;             // 每一格是在哪里注册的
 
   const KernelFunction& lookup(DispatchKey key) const;   // 空格子就抛异常
 };

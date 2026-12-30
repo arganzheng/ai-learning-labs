@@ -21,7 +21,7 @@ class ThreadPool {
       if (tasks_.empty()) return;        // 醒来是因为 stop_
       std::function<void()> task = std::move(tasks_.front());
       tasks_.pop();
-      lock.unlock();                     // 执行任务时不拿着锁
+      lock.unlock();                     // 执行任务时不持有锁
       task();
       lock.lock();
     }

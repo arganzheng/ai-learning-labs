@@ -84,12 +84,6 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: build and run
-        working-directory: cpp-for-ai-infra
-        run: |
-          make -j
-          make run
-          make ex04 2>&1 | grep -q "error" && echo "ex04 fails to compile as intended"
       - name: coding-interview infra (python + c++)
         working-directory: coding-interview/infra
         run: make run

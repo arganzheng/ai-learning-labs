@@ -19,7 +19,7 @@ class KernelFunction {
 
   AnyFn fn_ = nullptr;                          // kernel 的地址，签名已经擦掉
   BoxedCaller boxed_ = nullptr;                 // 知道怎样从 Stack 取参数、再调用 fn_
-  const std::type_info* signature_ = nullptr;   // 登记时的签名；boxed kernel 没有，是空
+  const std::type_info* signature_ = nullptr;   // 注册时的签名；boxed kernel 没有，是空
 
   // 每种签名生成一份。它在编译时记住了 R 和 Args，所以能把 fn_ 转回去。
   template <class R, class... Args>

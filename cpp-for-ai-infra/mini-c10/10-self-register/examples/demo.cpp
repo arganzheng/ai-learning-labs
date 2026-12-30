@@ -1,4 +1,4 @@
-// examples/demo.cpp：没有一行登记代码，算子已经在表里
+// examples/demo.cpp：没有一行注册代码，算子已经在表里
 #include <cstdio>
 #include "minic10/dispatch/Dispatcher.h"
 #include "minic10/ops/ops.h"

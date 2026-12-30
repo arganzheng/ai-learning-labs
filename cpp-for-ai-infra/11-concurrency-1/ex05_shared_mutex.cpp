@@ -1,4 +1,4 @@
-// 登记表：查的多，改的少。读写锁让几个线程同时查
+// 注册表：查的多，改的少。读写锁让几个线程同时查
 #include <atomic>
 #include <cstdio>
 #include <map>

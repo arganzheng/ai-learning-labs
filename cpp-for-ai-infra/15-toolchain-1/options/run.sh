@@ -24,4 +24,4 @@ run clang++ -std=c++20 $w -c warnings.cpp -o /dev/null
 run g++ -std=c++20 -Werror=return-type -c warnings.cpp -o /dev/null
 echo "=== 7. 按新 CPU 编，在旧 CPU 上跑（用 qemu 模拟一颗没有 AVX 的 CPU）"
 g++ -O3 -march=x86-64-v3 -static axpy.cpp bench.cpp -o $b/avx2
-run qemu-x86_64-static -cpu Nehalem ./$b/avx2
+run qemu-x86_64 -cpu Nehalem ./$b/avx2

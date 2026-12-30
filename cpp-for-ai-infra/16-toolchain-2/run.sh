@@ -5,5 +5,5 @@ cd "$(dirname "$0")"
 mkdir -p build
 for part in ${*:-debugger crash ub python}; do
   echo "######## $part"
-  bash "$part/run.sh" 2>&1 | tee "build/$part.txt"
+  bash "$part/run.sh" 2>&1 | sed "s|$PWD/||g; s|$HOME|~|g" | tee "build/$part.txt"
 done

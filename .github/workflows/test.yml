@@ -173,7 +173,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pybind11 numpy torch==2.14.0 --extra-index-url https://download.pytorch.org/whl/cpu
-      - run: sudo apt-get update -q && sudo apt-get install -y -q ninja-build ccache gdb lldb clangd clang-tidy clang-format qemu-user-static time
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ninja-build ccache gdb lldb clangd clang-tidy clang-format qemu-user time
       # ThreadSanitizer needs a lower mmap randomisation than the runner's default
       - run: sudo sysctl vm.mmap_rnd_bits=28
       - working-directory: cpp-for-ai-infra/15-toolchain-1

@@ -6,7 +6,7 @@ cmake -S . -B ../out -DBUILD_TEST=ON -DCMAKE_BUILD_TYPE=Debug > /dev/null
 try() {   # try <说明> <文件> <sed 表达式>
   echo "--- $1"; cp $2 $b/save; sed -i "$3" $2; diff $b/save $2 || true
   cmake --build ../out -j 4 > $b/log 2>&1 || { tail -20 $b/log; }
-  for t in intrusive_ptr_test dispatcher_test; do ( timeout 60 ../out/$t > $b/$t.txt 2>&1; echo "$t: exit code $?"; grep -E '^\[  FAILED  \] [A-Z].*ms\)' $b/$t.txt || true ); done
+  for t in intrusive_ptr_test dispatcher_test; do ( rc=0; timeout 60 ../out/$t > $b/$t.txt 2>&1 || rc=$?; echo "$t: exit code $rc"; grep -E '^\[  FAILED  \] [A-Z].*ms\)' $b/$t.txt || true ); done
   cp $b/save $2; echo; }
 try "原样" $h 's/zzz/zzz/'
 try "拷贝时不加计数" $h '/rhs.target_) { retain(); }/s/{ retain(); }/{}/'

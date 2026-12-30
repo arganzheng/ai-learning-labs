@@ -1,0 +1,28 @@
+name: storage-dcp
+on:
+  push:
+    paths: ["gpu-cluster-and-resources/storage/**", ".github/workflows/storage-dcp.yml"]
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: pip install -q "torch==2.16.0" numpy --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+      - name: run
+        working-directory: gpu-cluster-and-resources/storage
+        run: |
+          set -o pipefail
+          { python stripe.py
+            echo; df -h . | tail -1; free -h | head -2; echo
+            torchrun --nproc-per-node=4 dcp-bench.py --path /home/runner/bench --gb-per-rank 0.5 --threads 1 --rounds 2 2>&1 | grep -v Warning
+            ls -la /home/runner/bench/sync-0
+            torchrun --nproc-per-node=4 dcp-bench.py --path /home/runner/bench --gb-per-rank 0.5 --threads 4 --rounds 1 2>&1 | grep -v Warning
+            ls /home/runner/bench/sync-0 | wc -l
+          } | tee out.txt
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: {name: out, path: gpu-cluster-and-resources/storage/out.txt}

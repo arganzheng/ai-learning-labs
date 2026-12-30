@@ -1,0 +1,9 @@
+# 没有在真硬件上跑过：字段按 Network Operator v26.10.1、Multus v4.3.2 的源码和示例写
+apiVersion: nv-ipam.nvidia.com/v1alpha1
+kind: IPPool
+metadata:
+  name: rdma-pool
+  namespace: nvidia-network-operator
+spec:
+  subnet: 192.168.100.0/24
+  perNodeBlockSize: 30      # 每个节点分 30 个地址，/24 够 8 个节点

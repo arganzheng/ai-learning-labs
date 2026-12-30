@@ -1,6 +1,6 @@
 # moe-layer
 
-《算子开发（07）：MoE 层（上）》《算子开发（08）：MoE 层（下）》的练习代码：MoE 层的朴素版与排序版、一个最小的 Triton 分组矩阵乘 kernel，以及照 vLLM `modular_kernel.py` 的分法拆成两段再拼起来的小模型。不带 Triton 的脚本只依赖 torch 和标准库，CPU 上就能跑（在 PyTorch 2.2.2 上运行过）。验证的是算得对，不计时。手算例子是系列共用的那一批：R0 的 3 个 token 加 R1–R4 各 1 个。
+《MoE 层（上）》《MoE 层（下）》的练习代码：MoE 层的朴素版与排序版、一个最小的 Triton 分组矩阵乘 kernel，以及照 vLLM `modular_kernel.py` 的分法拆成两段再拼起来的小模型。不带 Triton 的脚本只依赖 torch 和标准库，CPU 上就能跑（在 PyTorch 2.2.2 上运行过）。验证的是算得对，不计时。手算例子是系列共用的那一批：R0 的 3 个 token 加 R1–R4 各 1 个。
 
 | 脚本 | 内容 | 预期输出在文章哪一节 |
 |---|---|---|

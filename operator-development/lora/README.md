@@ -2,7 +2,7 @@
 
 多 adapter LoRA 线性层的最小实现，先在 CPU 上用 PyTorch 写，再用 Triton 写一对 GPU kernel：同一批里每个请求挂自己的 adapter（或不挂），基座矩阵乘大家共用，低秩增量每行不同。目的是看清这类算子要算什么、几种做法各做几次矩阵乘，不追求速度。
 
-对应文章：[《算子开发（04）：LoRA：按请求挂不同 adapter 的线性层》](https://arganzheng.life/lora-operators.html)。
+对应文章：[《LoRA：按请求挂不同 adapter 的线性层》](https://arganzheng.life/lora-operators.html)。
 
 | 脚本 | 内容 | 预期输出在文章哪里 |
 |---|---|---|

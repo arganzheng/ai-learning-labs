@@ -150,11 +150,10 @@ def main():
     init_file = os.path.join(tempfile.mkdtemp(), "init")
     mp.spawn(worker, args=(2, small, big, init_file), nprocs=2)
 
-    print("== 附加：四张卡时加法顺序不同，bf16 结果可能差一个末位 ==")
-    torch.manual_seed(1)
-    r = [torch.randn(64, 4096).to(torch.bfloat16) for _ in range(4)]
-    d = ((((r[0] + r[1]) + r[2]) + r[3]).float() - ((r[0] + r[1]) + (r[2] + r[3])).float()).abs()
-    print("不相等的元素个数:", int((d > 0).sum()), "/", d.numel())
+    print("== 第五章：四张卡时加法顺序不同，bf16 结果可能不同 ==")
+    a, b, c, d = (torch.tensor(v, dtype=torch.bfloat16) for v in (256, 0, 1, 1))
+    print("逐个加", ((a + b) + c + d).item(), "两两加", ((a + b) + (c + d)).item(),
+          "先转 fp32 再加", (a.float() + b.float() + c.float() + d.float()).to(torch.bfloat16).item())
 
 
 if __name__ == "__main__":

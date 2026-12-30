@@ -23,6 +23,11 @@ m=../../mini-c10/17-tests
 cmake -S $m -B $b/asan -DCMAKE_BUILD_TYPE=Debug -DUSE_ASAN=ON -DBUILD_PYTHON=ON -DCMAKE_CXX_COMPILER=g++ -Dpybind11_DIR="$(python -m pybind11 --cmakedir)" -DPython_EXECUTABLE=$py > /dev/null; cmake --build $b/asan -j 4 > /dev/null
 export PYTHONPATH=$b/asan
 run python $m/examples/demo.py
-LD_PRELOAD=$(g++ -print-file-name=libasan.so) python $m/examples/demo.py 2>&1 | sed -n 1,20p || true
-echo "--- detect_leaks=0"
-ASAN_OPTIONS=detect_leaks=0 LD_PRELOAD=$(g++ -print-file-name=libasan.so) python $m/examples/demo.py
+asan=$(g++ -print-file-name=libasan.so); stdcxx=$(g++ -print-file-name=libstdc++.so)
+echo "--- 只预加载 libasan：python 没有链接 libstdc++，抛异常时出错"
+ASAN_OPTIONS=detect_leaks=0 LD_PRELOAD="$asan" python $m/examples/demo.py 2>&1 | sed -n 1,8p || true
+echo "--- 两个都预加载"
+ASAN_OPTIONS=detect_leaks=0 LD_PRELOAD="$asan $stdcxx" python $m/examples/demo.py
+echo "--- 不关泄漏检测"
+LD_PRELOAD="$asan $stdcxx" python $m/examples/demo.py > $b/leak.txt 2>&1 || true
+sed -n 1,14p $b/leak.txt; tail -2 $b/leak.txt

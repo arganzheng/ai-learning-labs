@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.18)
+project(scale CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(Torch REQUIRED)
+add_library(scale SHARED scale.cpp)
+target_link_libraries(scale PRIVATE torch)

@@ -37,7 +37,7 @@ cd 02-compilation-model && ./run.sh
 cd 02-compilation-model/libtorch && ./run.sh
 ```
 
-## 工程布局、对象与所有权、模板、多态、宏与静态注册、并发
+## 工程布局、对象与所有权、模板、多态、宏与静态注册、并发、工具链
 
 | 目录 | 演示 |
 |---|---|
@@ -53,6 +53,11 @@ cd 02-compilation-model/libtorch && ./run.sh
 | `12-concurrency-2/` | `thread_local`、守卫、没有名字的守卫、嵌套、按 key 集合分发、把 TLS 带到另一个线程；OpenMP；`no_grad_threads.py` 用真实的 torch 看 `no_grad` 影响谁 |
 | `13-python-binding-1/` | 同一个模块用 Python C API 和 pybind11 各写一遍；引用计数逐步打印；自己写 `type_caster`；放开和拿回 GIL。`torch/` 需要 torch 2.14.0：同一个 `Tensor` 在 C++ 和 Python 两边的计数 |
 | `14-python-binding-2/` | ABI：加一个字段只重编一边；`std::string` 的两种布局和 `undefined symbol`（Linux）；`abi3`。`torch/`：同一个 `.so` 装到两个版本的 PyTorch 上，经典写法和 stable ABI 对照 |
+| `15-toolchain-1/` | `find_package(Torch)`；编译选项逐个对照；增量构建与 ccache；编译数据库与 clangd；C++ 标准、libstdc++、glibc 对不上时的报错（要 Docker） |
+| `16-toolchain-2/` | gdb / lldb 会话、`-O2` 下的变量、core dump 与 `addr2line`；四种未定义行为和四种 sanitizer；从 Python 断进 C++ kernel |
+| `17-toolchain-3/` | gtest 的断言、fixture、参数化；clang-format 与 clang-tidy；故意改坏 mini-c10，看测试能不能发现 |
+
+15–17 要在 Linux 上跑，依赖见 `.github/workflows/test.yml` 的 `cpp-toolchain`；输出留在各自的 `build/*.txt`，`expect.txt` 只检查关键的几行。
 
 ```bash
 cd 06-templates && ./run.sh      # 每个目录都一样：编译、运行，输出与 expected.txt 比较

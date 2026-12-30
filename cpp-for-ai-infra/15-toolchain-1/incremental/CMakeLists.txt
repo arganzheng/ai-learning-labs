@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.18)
+project(inc CXX)
+set(CMAKE_CXX_STANDARD 20)
+option(FAST_MATH "just a switch" OFF)
+add_library(ops STATIC add.cpp mul.cpp sub.cpp div.cpp version.cpp)
+add_executable(app main.cpp)
+target_link_libraries(app PRIVATE ops)
+message(STATUS "FAST_MATH = ${FAST_MATH}")

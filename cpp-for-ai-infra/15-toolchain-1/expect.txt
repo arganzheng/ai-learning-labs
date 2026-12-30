@@ -1,0 +1,6 @@
+find-torch	Could not find a package configuration file provided by "Torch"
+find-torch	Torch_VERSION      = 2.14.0
+incremental	no work to do
+versions	C++20 or later compatible compiler is required to use PyTorch
+versions	GLIBCXX_3.4.32' not found
+options	Illegal instruction

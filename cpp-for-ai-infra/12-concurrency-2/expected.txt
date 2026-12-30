@@ -1,0 +1,9 @@
+== ex01_mutex
+200000
+== ex02_atomic
+200000
+== ex03_atomic_two_steps
+load, then fetch_sub  : sold 2, left -1
+compare_exchange      : sold 1, left 0
+== ex04_queue
+sum=5050

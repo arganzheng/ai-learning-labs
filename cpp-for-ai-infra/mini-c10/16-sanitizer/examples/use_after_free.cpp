@@ -5,12 +5,15 @@
 using namespace minic10;
 
 float* make_buffer() {
-  Tensor t = empty({4}, ScalarType::Float);
-  return t.data_ptr<float>();   // 返回的只是地址；t 在这里析构，内存已经还回去
+  Tensor t = empty({64}, ScalarType::Float);
+  float* p = t.data_ptr<float>();
+  p[0] = 1;
+  return p;   // 返回的只是地址；t 在这里析构，内存已经还回去
 }
 
 int main() {
   float* p = make_buffer();
-  p[0] = 1;                     // 写一块已经释放的内存
-  std::printf("p[0] = %g\n", p[0]);
+  Tensor other = empty({64}, ScalarType::Float);
+  other.data_ptr<float>()[0] = 7;
+  std::printf("p[0] = %g\n", p[0]);   // 应该是 1
 }

@@ -49,6 +49,8 @@ target_link_libraries(demo PRIVATE minic10)
 
 add_executable(use_after_free examples/use_after_free.cpp)   # 故意写错的程序
 target_link_libraries(use_after_free PRIVATE minic10)
+add_executable(keep_alive examples/keep_alive.cpp)           # 改好的版本
+target_link_libraries(keep_alive PRIVATE minic10)
 
 # ---- 4. Python 模块 ----
 if(BUILD_PYTHON)

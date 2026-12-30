@@ -60,6 +60,7 @@ loading weights from pretrained gpt: gpt2
 forcing vocab_size=50257, block_size=1024, bias=True
 number of parameters: 123.65M
   最后一个位置 logits：最大绝对差 1.38e-02，logits 量级 155，相对差 8.9e-05；argmax 相同: True
+  两边都用 tanh 近似的 GELU（HF 配置：gelu_new）：最大绝对差 6.10e-05，相对差 3.9e-07
   下一个 token 的前五名: [(' so', 0.097), (' too', 0.055), (' a', 0.038), (' hungry', 0.024), (' the', 0.023)]
 
 == 5. generate：同一 prompt，贪心 vs 采样（temperature / top_k）

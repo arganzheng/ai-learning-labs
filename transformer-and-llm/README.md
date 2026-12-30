@@ -38,7 +38,7 @@
 | `nanogpt/` | [05 手搓 GPT（下）：nanoGPT train.py 与实训](https://arganzheng.life/nanogpt-train-py-and-training-a-model-that-writes.html) | vendored 的 `train.py` / `configurator.py` / `sample.py` / `data/shakespeare_char/prepare.py`；`expected/train_shakespeare_char_{base,L2,L8}.txt` 是 Linux CPU（Intel Xeon 8 核，PyTorch 2.10.0）上 2 / 4 / 8 层各 2000 步的日志 | PyTorch, numpy, requests, tiktoken |
 | `nanogpt/min_train.py` | 同上，第三章 | 最小的训练脚本：取 batch → 前向 → backward → step → zero_grad，2 层 64 维，501 步；CPU 约 10 秒，输出见 `expected/min_train.txt` | PyTorch, numpy |
 | `tools/gen_shakespeare_loss_svg.py` | 同上 | 三条 loss 曲线图 | 无 |
-| `inside_gpt2.py` | [06 打开训好的 GPT-2](https://arganzheng.life/inside-a-trained-gpt2-heads-layers-and-ablation.html) | 打开 GPT-2 small：`check` / `heads` / `lens` / `contrib` / `induction` / `compose` / `ablate` / `fact` / `fact_bos`（不带参数运行 `check`）；输出见 `expected/inside_gpt2_*.txt`，画图数据见 `out/inside_gpt2_*.json` | PyTorch, transformers, datasets（下载 GPT-2 与 WikiText-2） |
+| `inside_gpt2.py` | [06 打开训好的 GPT-2](https://arganzheng.life/inside-a-trained-gpt2-heads-layers-and-ablation.html) | 打开 GPT-2 small：`check` / `heads` / `lens` / `contrib` / `induction` / `compose` / `ablate` / `fact` / `fact_bos` / `fact_ctrl`（不带参数运行 `check`）；输出见 `expected/inside_gpt2_*.txt`，画图数据见 `out/inside_gpt2_*.json` | PyTorch, transformers, datasets（下载 GPT-2 与 WikiText-2） |
 
 复现 05 的实跑（`nanogpt/config/train_shakespeare_char.py` 与其余 vendored 文件同为 nanoGPT `93a43d9a`）：
 

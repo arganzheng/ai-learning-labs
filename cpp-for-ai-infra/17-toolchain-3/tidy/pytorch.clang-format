@@ -1,0 +1,12 @@
+# 取自 PyTorch v2.14.0 的 .clang-format，只留本文讲到的几项
+BasedOnStyle: Google
+AccessModifierOffset: -1
+AlignAfterOpenBracket: AlwaysBreak
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: false
+AllowShortLoopsOnASingleLine: false
+AlwaysBreakTemplateDeclarations: true
+BinPackParameters: false
+ColumnLimit: 80
+DerivePointerAlignment: false
+PointerAlignment: Left

@@ -163,6 +163,33 @@ jobs:
           13-python-binding-1/torch/run.sh
           OLD_TORCH=/tmp/torch211 14-python-binding-2/torch/run.sh
 
+  # toolchain examples of the C++ series: the articles quote this output, so it is kept as an artifact
+  cpp-toolchain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pybind11 numpy torch==2.14.0 --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ninja-build ccache gdb lldb clangd clang-tidy clang-format qemu-user-static time
+      # ThreadSanitizer needs a lower mmap randomisation than the runner's default
+      - run: sudo sysctl vm.mmap_rnd_bits=28
+      - working-directory: cpp-for-ai-infra/15-toolchain-1
+        run: ./run.sh
+      - working-directory: cpp-for-ai-infra/16-toolchain-2
+        if: always()
+        run: ./run.sh
+      - working-directory: cpp-for-ai-infra/17-toolchain-3
+        if: always()
+        run: ./run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: toolchain-output
+          path: cpp-for-ai-infra/*-toolchain-*/build/*.txt
+
   java:
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -1,0 +1,12 @@
+breakpoint set --name total
+run
+bt
+frame variable
+next
+next
+next
+print i
+breakpoint set --file total.cpp --line 6 --condition "i == 3"
+continue
+print p[i]
+finish

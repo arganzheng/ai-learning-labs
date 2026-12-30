@@ -10,6 +10,8 @@
 | `frozen_placement_ledger.py` | [04 冻结模块放在哪](https://arganzheng.life/frozen-encoders-placement-and-precompute.html) | 冻结编码器每卡一份、FSDP 分片、CPU offload、编码集群、预先算好的每卡显存与搬运；LoRA 与全量训练的参数侧 | 无 |
 | `vlm_pipeline_sim.py` | [05 异构模型怎样切](https://arganzheng.life/heterogeneous-model-parallelism-vlm-and-video-dit.html) | Qwen3-VL-8B 四段流水线的 1F1B 模拟：纯文本、带图、重新切分、视觉编码器单独一段，各自的步时间与空闲 | 无 |
 | `diffusion_objective_ledger.py` | [06 扩散训练目标](https://arganzheng.life/diffusion-training-objective-system-costs.html) | 六种时间步取法的 σ 分布、loss 加权的有效样本数、EMA 的显存 / 带宽 / checkpoint、bf16 能表示几个时间步 | 无 |
+| `eval_ledger.py` | [07 评测与采样](https://arganzheng.life/generative-model-evaluation-and-in-training-sampling.html) | 一次验证相当于多少步训练，FID / GenEval / VBench 的 GPU 时，异步评测要几张卡 | 无 |
+| `torchtitan_flux_eval/` | 同上 | 带验证的 `flux_dev` 配方、异步评测的训练与评测配方、发现新 checkpoint 就生成的脚本（没有在 GPU 上跑过） | torchtitan v0.5.0，GPU |
 
 ```bash
 python multimodal_training_ledger.py                                      # 四个算例
@@ -21,7 +23,8 @@ python pack_balance.py                                                    # 约 
 python frozen_placement_ledger.py --batch 4                               # 换每卡样本数，看搬运藏不藏得住
 python vlm_pipeline_sim.py                                                # 改 IMGS、切分看第一段何时成瓶颈
 python diffusion_objective_ledger.py                                      # 约 6 秒
+python eval_ledger.py
 python measure_tcpu.py cc12m-train-0000.tar                               # 先下载分片，命令见脚本开头
 ```
 
-`expected/` 是账本默认运行、`--vae`、`pack_balance.py`、`frozen_placement_ledger.py`、`vlm_pipeline_sim.py` 与 `diffusion_objective_ledger.py` 的完整输出（`measure_tcpu.py` 的结果随机器变，不收录）。除 `measure_tcpu.py` 外，所有数字都是理论估算（标称峰值 × 给定 MFU），用于数量级判断与相互比较，不是实测；笔记本 CPU 就能跑。
+`expected/` 是账本默认运行、`--vae`、`pack_balance.py`、`frozen_placement_ledger.py`、`vlm_pipeline_sim.py`、`diffusion_objective_ledger.py` 与 `eval_ledger.py` 的完整输出（`measure_tcpu.py` 的结果随机器变，不收录）。除 `measure_tcpu.py` 外，所有数字都是理论估算（标称峰值 × 给定 MFU），用于数量级判断与相互比较，不是实测；笔记本 CPU 就能跑。

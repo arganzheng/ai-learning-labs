@@ -45,6 +45,7 @@ jobs:
         run: |
           python multimodal_training_ledger.py | diff expected/multimodal_training_ledger.txt -
           python multimodal_training_ledger.py --vae | diff expected/vae.txt -
+          python pack_balance.py | diff expected/pack_balance.txt -
       - name: deep-learning-foundations (--quick)
         if: matrix.suite == 'foundations'
         working-directory: deep-learning-foundations

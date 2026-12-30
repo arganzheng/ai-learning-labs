@@ -1,5 +1,5 @@
-"""Python 在 AI-Infra（01）：自定义 MetaPathFinder —— 屏蔽一个模块、追踪 import 请求。
-https://arganzheng.life/python-language-mechanisms-and-runtime-internals.html
+"""Python 在 AI-Infra（03）：自定义 MetaPathFinder —— 屏蔽一个模块、追踪 import 请求。
+https://arganzheng.life/python-modules-and-the-import-system.html
 """
 import sys, importlib.abc, importlib.util
 class Blocker(importlib.abc.MetaPathFinder):

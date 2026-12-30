@@ -1,5 +1,5 @@
-"""Python 在 AI-Infra（01）：函数与代码对象 —— dis、code object、frame、traceback、LEGB、闭包晚绑定、nonlocal、UnboundLocalError、is 与 ==。
-https://arganzheng.life/python-language-mechanisms-and-runtime-internals.html
+"""Python 在 AI-Infra（01、02）：函数与代码对象 —— dis、code object、frame、traceback、LEGB、闭包晚绑定、nonlocal、UnboundLocalError、is 与 ==。
+https://arganzheng.life/python-execution-model-code-objects-functions-and-frames.html https://arganzheng.life/python-scopes-and-closures.html
 """
 import dis, sys, inspect
 print("PY", sys.version)

@@ -1,5 +1,5 @@
-"""Python 在 AI-Infra（03）：线程池 —— Future.cancel 的范围、result(timeout) 不停 worker、shutdown(cancel_futures)、Event 停止标志、threading.local vs contextvars、有界队列。
-https://arganzheng.life/python-concurrency-asynchrony-and-task-collaboration.html
+"""Python 在 AI-Infra（10）：线程池 —— Future.cancel 的范围、result(timeout) 不停 worker、shutdown(cancel_futures)、Event 停止标志、threading.local vs contextvars、有界队列。
+https://arganzheng.life/python-concurrency-threads-and-processes.html
 """
 import time, threading, asyncio, contextvars, queue, sys
 from concurrent.futures import ThreadPoolExecutor, wait

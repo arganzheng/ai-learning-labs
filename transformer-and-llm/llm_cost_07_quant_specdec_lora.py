@@ -1,5 +1,5 @@
-"""llm_cost.py 第七版（Transformer 与 LLM 07）：量化字节数、投机解码加速比、LoRA 参数量。
-https://arganzheng.life/quantization-speculative-decoding-and-lora.html
+"""llm_cost.py 第七版：量化字节数、投机解码加速比、LoRA 参数量。
+https://arganzheng.life/speculative-decoding-draft-verify-and-payoff.html https://arganzheng.life/post-training-quantization-gptq-awq-and-rotation.html https://arganzheng.life/lora-for-sft-from-low-rank-hypothesis-to-serving.html
 """
 from dataclasses import dataclass
 

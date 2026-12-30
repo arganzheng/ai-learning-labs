@@ -9,7 +9,7 @@ IMG=rdma-lab:1; DEV=/dev/infiniband/uverbs0
 say() { printf '\n### %s\n' "$*"; }
 run() { printf '$ %s\n' "$*"; "$@" 2>&1; }
 d() { docker run --rm "$@" 2>&1; }
-cleanup() { docker rm -f srv >/dev/null 2>&1; sudo rdma system set netns shared >/dev/null 2>&1; sudo rdma link del rxe0 >/dev/null 2>&1; }
+cleanup() { docker rm -f srv >/dev/null 2>&1; sudo ip netns del srv 2>/dev/null; sudo rdma system set netns shared >/dev/null 2>&1; sudo rdma link del rxe0 >/dev/null 2>&1; }
 trap cleanup EXIT
 
 docker build -q -t $IMG . >/dev/null || exit 1
@@ -57,7 +57,8 @@ echo "[宿主机]"; run rdma link
 echo "[容器]"; d --device $DEV $IMG sh -c 'echo "sysfs: $(ls /sys/class/infiniband)"; ibv_devinfo | head -4'
 say "7 把设备移进一个容器的 netns"
 docker run -d --name srv --device $DEV $IMG sleep 300 >/dev/null
-run sudo rdma dev set rxe0 netns "$(docker inspect -f '{{.State.Pid}}' srv)"
+sudo ip netns attach srv "$(docker inspect -f '{{.State.Pid}}' srv)"   # rdma 命令只认名字
+run sudo rdma dev set rxe0 netns srv
 echo "[宿主机]"; run rdma link
 echo "[这个容器]"; docker exec srv sh -c 'rdma link; ibv_devinfo | head -4' 2>&1
 echo "[另一个容器]"; d --device $DEV $IMG sh -c 'ibv_devinfo | head -4'

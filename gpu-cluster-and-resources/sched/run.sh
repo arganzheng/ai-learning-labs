@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # 两个团队各 16 卡，A 交一个 32 卡任务：原生调度器、原生 PodGroup、Kueue、Volcano 各会怎样。
 # GPU 数是假报的，训练用 CPU。依赖：docker、kind、kubectl、helm、jq。
-set -euo pipefail
+set -uo pipefail   # 不用 -e：某一步超时也接着跑，最后统一报失败
+FAILED=0
 cd "$(dirname "$0")"
 NODE_IMAGE=${NODE_IMAGE:-kindest/node:v1.38.0}
 TRAINER=${TRAINER:-v2.4.0} KUEUE=${KUEUE:-v0.21.2} VOLCANO=${VOLCANO:-1.16.1}
 CLUSTER=sched-lab
 say() { printf '\n### %s\n' "$*"; }
 run() { printf '$ %s\n' "$*"; "$@"; }
-until_ok() { local n=$1; shift; for _ in $(seq "$n"); do if "$@" >/dev/null 2>&1; then return 0; fi; sleep 1; done; echo "超时：$*" >&2; return 1; }
+until_ok() { local n=$1; shift; for _ in $(seq "$n"); do if "$@" >/dev/null 2>&1; then return 0; fi; sleep 1; done; echo "超时：$*"; FAILED=1; return 1; }
 pods() { run kubectl -n "$1" get pods -o custom-columns=NAME:.metadata.name,STATUS:.status.phase,NODE:.spec.nodeName --sort-by=.metadata.name; }
 running() { [ "$(kubectl -n "$1" get pods --no-headers 2>/dev/null | grep -c Running)" = "$2" ]; }
 used() { kubectl get pods -A -o json | jq -r '[.items[] | select(.spec.nodeName and .status.phase == "Running") |
@@ -25,16 +26,16 @@ vconf() { kubectl apply --server-side --force-conflicts -f "$1" >/dev/null
   kubectl -n volcano-system rollout restart deploy/volcano-scheduler >/dev/null
   kubectl -n volcano-system rollout status deploy/volcano-scheduler --timeout=3m >/dev/null; sleep 20; }
 
-docker build -q -t sched-lab/ddp:1 . >/dev/null
-kind create cluster --name "$CLUSTER" --image "$NODE_IMAGE" --config kind.yaml --wait 5m
-kind load docker-image sched-lab/ddp:1 --name "$CLUSTER"
+docker build -q -t sched-lab/ddp:1 . >/dev/null || exit 1
+kind create cluster --name "$CLUSTER" --image "$NODE_IMAGE" --config kind.yaml --wait 5m || exit 1
+kind load docker-image sched-lab/ddp:1 --name "$CLUSTER" >/dev/null 2>&1
 kubectl wait node --all --for=condition=Ready --timeout=3m >/dev/null
 i=0; for n in $(kubectl get nodes -o name | grep worker | sort); do
   kubectl patch "$n" --subresource=status --type=json -p '[{"op":"add","path":"/status/capacity/nvidia.com~1gpu","value":"8"}]' >/dev/null
   kubectl label "$n" nvidia.com/gpu.present=true cloud.provider.com/topology-rack=r$((i / 2 + 1)) >/dev/null; i=$((i + 1))
 done; sleep 15
 say "0 4 台机器，每台 8 张（假）GPU，两台一个 rack"
-run kubectl get nodes -l nvidia.com/gpu.present=true -L cloud.provider.com/topology-rack -o 'custom-columns=NAME:.metadata.name,GPU:.status.allocatable.nvidia\.com/gpu,RACK:.metadata.labels.cloud\.provider\.com/topology-rack'
+run kubectl get nodes -l nvidia.com/gpu.present=true -o 'custom-columns=NAME:.metadata.name,GPU:.status.allocatable.nvidia\.com/gpu,RACK:.metadata.labels.cloud\.provider\.com/topology-rack'
 
 say "1 原生调度器：J 要 4 × 8 卡，只有 3 台空机；K 要 1 × 8 卡，后提交"
 kubectl apply -f native/fragment.yaml; kubectl wait pod/fragment --for=condition=Ready --timeout=2m >/dev/null
@@ -104,3 +105,4 @@ pgs team-b; pods team-b; pgs team-a; pods team-a
 
 say "清理"
 kind delete cluster --name "$CLUSTER"
+exit $FAILED

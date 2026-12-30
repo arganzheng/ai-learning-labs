@@ -13,7 +13,7 @@ run gdb -q -batch -ex bt ./crash_nog core.crash_nog
 echo "--- 地址减去加载基址，再用带符号的那一份来查"
 run gdb -q -batch -ex 'info proc mappings' ./crash_nog core.crash_nog
 pc=$(gdb -q -batch -ex 'p/x $pc' ./crash_nog core.crash_nog 2>/dev/null | awk '/^\$1/{print $3}')
-base=$(gdb -q -batch -ex 'info proc mappings' ./crash_nog core.crash_nog 2>/dev/null | awk '/crash_nog/{print $1; exit}')
+base=$(gdb -q -batch -ex 'info proc mappings' ./crash_nog core.crash_nog 2>/dev/null | awk '/^0x.*crash_nog/{print $1; exit}')
 echo "pc=$pc base=$base"; off=$(printf '0x%x' $((pc - base)))
 run addr2line -e ./crash -f -C -i $off
 echo "=== 3. 无限递归"

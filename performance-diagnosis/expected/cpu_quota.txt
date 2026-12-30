@@ -1,0 +1,68 @@
+# 6.8.0-1060-aws  8 核  Docker version 29.10.0, build fdd4b8e
+cgroup: cgroup2fs
+
+## --cpus=2
+Unable to find image 'python:3.12-slim' locally
+3.12-slim: Pulling from library/python
+7e491ac8ab84: Pulling fs layer
+a60f705b6f2b: Pulling fs layer
+95e67d9a68c4: Pulling fs layer
+00bfd61f23e6: Pulling fs layer
+a60f705b6f2b: Download complete
+7e491ac8ab84: Download complete
+00bfd61f23e6: Download complete
+c5129b17a259: Download complete
+1e126481ce9f: Download complete
+95e67d9a68c4: Download complete
+a60f705b6f2b: Pull complete
+95e67d9a68c4: Pull complete
+7e491ac8ab84: Pull complete
+00bfd61f23e6: Pull complete
+Digest: sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+Status: Downloaded newer image for python:3.12-slim
+机器可用 8 核，配额 2 核，每步 1 ms CPU + 7 ms 等待，每组 20 s
+  编译进程     步数   P50 ms    均值 ms   P99 ms    最大 ms     限流周期     用掉的核    推算停 ms
+       0    2443      8.1       8.2      9.8      34.8         0%       0.13         0.0
+       1    2450      8.1       8.2      9.2      14.0         0%       1.13         0.0
+       2    2365      8.1       8.5     16.3      30.0       100%       2.00         0.0
+       3    1599      8.1      12.5     43.4      51.4       100%       2.00        33.3
+       4    1206      8.1      16.6     59.8      67.4       100%       2.00        50.0
+       6     796      8.1      25.2     77.8      91.9       100%       2.00        66.7
+       8 跳过：要小于机器的 8 核
+      12 跳过：要小于机器的 8 核
+      16 跳过：要小于机器的 8 核
+      24 跳过：要小于机器的 8 核
+      32 跳过：要小于机器的 8 核
+      64 跳过：要小于机器的 8 核
+
+## --cpus=6
+机器可用 8 核，配额 6 核，每步 1 ms CPU + 7 ms 等待，每组 20 s
+  编译进程     步数   P50 ms    均值 ms   P99 ms    最大 ms     限流周期     用掉的核    推算停 ms
+       0    2451      8.1       8.2      8.8      22.7         0%       0.13         0.0
+       1    2445      8.1       8.2      8.9      31.5         0%       1.13         0.0
+       2    2449      8.1       8.2      8.7      18.2         0%       2.13         0.0
+       3    2458      8.1       8.1      8.5      25.0         0%       3.13         0.0
+       4    2460      8.1       8.1      8.7      16.5         0%       4.13         0.0
+       6    2401      8.1       8.3     11.3      14.8       100%       6.00         0.0
+       8 跳过：要小于机器的 8 核
+      12 跳过：要小于机器的 8 核
+      16 跳过：要小于机器的 8 核
+      24 跳过：要小于机器的 8 核
+      32 跳过：要小于机器的 8 核
+      64 跳过：要小于机器的 8 核
+
+## --cpus=none
+机器可用 8 核，配额 不限，每步 1 ms CPU + 7 ms 等待，每组 20 s
+  编译进程     步数   P50 ms    均值 ms   P99 ms    最大 ms     限流周期     用掉的核    推算停 ms
+       0    2447      8.1       8.2      9.5      18.9         0%       0.13         0.0
+       1    2442      8.1       8.2     10.2      18.4         0%       1.13         0.0
+       2    2466      8.1       8.1      8.4      11.2         0%       2.13         0.0
+       3    2453      8.1       8.2      9.4      14.3         0%       3.13         0.0
+       4    2462      8.1       8.1      8.4      19.6         0%       4.13         0.0
+       6    2472      8.1       8.1      8.3      11.3         0%       6.13         0.0
+       8 跳过：要小于机器的 8 核
+      12 跳过：要小于机器的 8 核
+      16 跳过：要小于机器的 8 核
+      24 跳过：要小于机器的 8 核
+      32 跳过：要小于机器的 8 核
+      64 跳过：要小于机器的 8 核

@@ -37,6 +37,7 @@ spec:
             requests:
               cpu: 100m
               memory: 512Mi
+              nvidia.com/gpu: "8"    # 不能省：minResources 只看 requests
             limits:
               nvidia.com/gpu: "8"
   - name: worker
@@ -59,5 +60,6 @@ spec:
             requests:
               cpu: 100m
               memory: 512Mi
+              nvidia.com/gpu: "8"    # 不能省：minResources 只看 requests
             limits:
               nvidia.com/gpu: "8"

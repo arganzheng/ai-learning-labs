@@ -14,7 +14,7 @@ pods() { run kubectl -n "$1" get pods -o custom-columns=NAME:.metadata.name,STAT
 running() { [ "$(kubectl -n "$1" get pods --no-headers 2>/dev/null | grep -c Running)" = "$2" ]; }
 used() { kubectl get pods -A -o json | jq -r '[.items[] | select(.spec.nodeName and .status.phase == "Running") |
   .spec.containers[].resources.limits["nvidia.com/gpu"] // "0" | tonumber] | "已占用 \(add // 0) / 32 张卡"'; }
-conds() { kubectl -n "$1" get workload -o json | jq -r '.items[] | .metadata.name as $n |
+conds() { kubectl -n "$1" get workloads.kueue.x-k8s.io -o json | jq -r '.items[] | .metadata.name as $n |
   .status.conditions[]? | "\($n)  \(.type)=\(.status)  \(.reason)  \(.message)"'; }
 usage() { kubectl get clusterqueue -o json | jq -r '.items[] | .metadata.name as $n | .status.flavorsUsage[]?.resources[] |
   select(.name == "nvidia.com/gpu") | "\($n)  已用 \(.total)  其中借入 \(.borrowed // 0)"'; }
@@ -67,41 +67,59 @@ until_ok 90 kubectl apply -f kueue/queues.yaml
 say "3 A 提交 32 卡的 T：自己 16 + 借 B 的 16"
 until_ok 60 kubectl apply -f kueue/t.yaml
 until_ok 180 running team-a 4; sleep 15
-run kubectl -n team-a get workloads
+run kubectl -n team-a get workloads.kueue.x-k8s.io
 pods team-a; usage
 kubectl -n team-a get trainjob t -o json | jq -c '{suspend: .spec.suspend, runtimePatches: .spec.runtimePatches}'
 kubectl -n team-a logs -l batch.kubernetes.io/job-completion-index=0 -c node --tail=5
 say "3 B 提交 16 卡的 b，reclaimWithinCohort 是默认的 Never：B 等"
 kubectl apply -f kueue/b.yaml; sleep 15
-run kubectl -n team-b get workloads
+run kubectl -n team-b get workloads.kueue.x-k8s.io
 conds team-b; kubectl -n team-b get trainjob b -o jsonpath='suspend={.spec.suspend}{"\n"}'; kubectl -n team-b get pods; usage
 say "3 把 B 的 reclaimWithinCohort 改成 Any：T 整个被收回"
 run kubectl patch clusterqueue team-b --type=merge -p '{"spec":{"preemption":{"reclaimWithinCohort":"Any"}}}'
 until_ok 180 running team-b 2; sleep 3
 conds team-a; kubectl -n team-a get trainjob t -o jsonpath='suspend={.spec.suspend}{"\n"}'; kubectl -n team-a get pods; pods team-b; usage
 say "3 b 跑完，T 重新准入"
-until_ok 300 running team-a 4; run kubectl -n team-a get workloads; run kubectl -n team-b get workloads; usage
+until_ok 300 running team-a 4; run kubectl -n team-a get workloads.kueue.x-k8s.io; run kubectl -n team-b get workloads.kueue.x-k8s.io; usage
 kubectl -n team-a delete trainjob t --wait >/dev/null; kubectl -n team-b delete trainjob b --wait >/dev/null
 kubectl delete -f kueue/queues.yaml --wait --timeout=60s >/dev/null || true
 kubectl delete -f "https://github.com/kubernetes-sigs/kueue/releases/download/$KUEUE/manifests.yaml" --wait=false >/dev/null || true
 sleep 20
 
-say "4 Volcano $VOLCANO：capacity 插件，其余默认"
+minres() { kubectl -n "$1" get podgroups.scheduling.volcano.sh -o json | jq -c '.items[].spec.minResources'; }
+vreset() { kubectl -n team-a delete vcjob --all --wait >/dev/null; kubectl -n team-b delete vcjob --all --wait >/dev/null
+  until_ok 90 sh -c '[ -z "$(kubectl get pods -A -l volcano.sh/job-name -o name)" ]'; }
+vstart() { kubectl apply -f volcano/t.yaml >/dev/null; until_ok 180 running team-a 4; sleep 5; }
+
+say "4 Volcano $VOLCANO：默认配置，只把 proportion 换成 capacity"
 helm repo add volcano-sh https://volcano-sh.github.io/helm-charts >/dev/null
 helm install volcano volcano-sh/volcano --version "$VOLCANO" -n volcano-system --create-namespace --wait --timeout 5m >/dev/null
 vconf volcano/conf-1-default.yaml
 until_ok 60 kubectl apply -f volcano/queues.yaml
-until_ok 60 kubectl apply -f volcano/t.yaml
-until_ok 180 running team-a 4; pgs team-a; pods team-a; sleep 10
-kubectl -n team-a logs t-master-0 --tail=5
-say "4 B 提交 16 卡的 b：停在 Pending，没有 Pod"
-kubectl apply -f volcano/b.yaml; sleep 20; pgs team-b; pgwhy team-b; kubectl -n team-b get pods
-say "4 加 reclaim，overcommit-factor 1.5：b 入队了，但 task 级回收动不了 T"
-vconf volcano/conf-2-reclaim.yaml; until_ok 60 phase team-b Inqueue; sleep 20
-pgs team-b; pgwhy team-b; pods team-b; pods team-a
-say "4 换成 gangreclaim：T 整个被驱逐"
-vconf volcano/conf-3-gangreclaim.yaml; until_ok 180 running team-b 2
-pgs team-b; pods team-b; pgs team-a; pods team-a
+until_ok 60 kubectl apply -f volcano/t.yaml; vstart
+pgs team-a; pods team-a; kubectl -n team-a logs t-master-0 --tail=5
+say "4.1 b 的模板只写 limits：minResources 里没有 GPU，入队检查放行"
+grep -v 'minResources 只看' volcano/b.yaml | kubectl apply -f -; sleep 15
+minres team-b; pgs team-b; pods team-b
+kubectl -n team-b delete vcjob b --wait >/dev/null; sleep 5
+say "4.2 requests 也写上：32 x 1.2 - 32 = 6.4 < 16，b 停在 Pending，没有 Pod"
+kubectl apply -f volcano/b.yaml; sleep 20
+minres team-b; pgs team-b; pgwhy team-b; kubectl -n team-b get pods
+vreset
+say "4.3 加 reclaim，overcommit-factor 1.5：T 被拆掉 2 个 Pod"
+vconf volcano/conf-2-reclaim.yaml; vstart; kubectl apply -f volcano/b.yaml
+until_ok 90 running team-b 2; pods team-b; pods team-a; used
+echo "--- 40 秒后"; sleep 40; kubectl -n team-a get pods; pgs team-a
+kubectl -n team-a get vcjob t -o json | jq -c '{phase: .status.state.phase, retryCount: .status.retryCount, version: .status.version}'
+vreset
+say "4.4 还是 reclaim，但所有插件放在同一层 tier：动不了 T，b 一直 Inqueue"
+vconf volcano/conf-3-reclaim-one-tier.yaml; vstart; kubectl apply -f volcano/b.yaml; sleep 40
+pgs team-b; pods team-b; pods team-a
+vreset
+say "4.5 换成 gangreclaim：T 整个被驱逐"
+vconf volcano/conf-4-gangreclaim.yaml; vstart; kubectl apply -f volcano/b.yaml
+until_ok 90 running team-b 2; pods team-b; pods team-a; used
+echo "--- 40 秒后"; sleep 40; kubectl -n team-a get pods; pgs team-a
 
 say "清理"
 kind delete cluster --name "$CLUSTER"

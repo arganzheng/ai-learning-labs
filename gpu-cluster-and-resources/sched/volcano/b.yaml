@@ -32,11 +32,12 @@ spec:
             --master-addr=$MASTER_ADDR --master-port=$MASTER_PORT /ddp.py
           env:
           - name: HOLD
-            value: "40"
+            value: "180"
           resources:
             requests:
               cpu: 100m
               memory: 512Mi
+              nvidia.com/gpu: "8"    # 不能省：minResources 只看 requests
             limits:
               nvidia.com/gpu: "8"
   - name: worker
@@ -54,10 +55,11 @@ spec:
             --master-addr=$MASTER_ADDR --master-port=$MASTER_PORT /ddp.py
           env:
           - name: HOLD
-            value: "40"
+            value: "180"
           resources:
             requests:
               cpu: 100m
               memory: 512Mi
+              nvidia.com/gpu: "8"    # 不能省：minResources 只看 requests
             limits:
               nvidia.com/gpu: "8"

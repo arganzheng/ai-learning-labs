@@ -62,7 +62,7 @@ def f1_budget():
         text(ax, tx, 1.68, str(tick), ha="center", va="center", fontsize=10)
     text(ax, x0 + 100 * scale, 1.38, "显存（GB）", ha="center", va="center", fontsize=10)
 
-    text(ax, 3.8, 0.75, "$s$ = 8192，$b$ = 1；激活含 32 层与 logits。单卡装不下，下一篇看怎么切。",
+    text(ax, 3.8, 0.75, "$s$ = 8192，$b$ = 1；激活按标准层 $34sbh$ 计，含 32 层与 logits。单卡装不下，下一篇看怎么切。",
          ha="center", va="center", fontsize=10.5)
     save(fig, "training-state-budget-overview")
 
@@ -76,7 +76,7 @@ def f2_ledgers():
     right = box(ax, 3.98, 0.74, 3.30, 2.92, "", fc="#fff8f0", ec=C["orange"])
     box_title(ax, 1.97, 3.34, "字节账：显存够不够？", left, color=C["blue"])
     for yy, label in [(2.78, "参数 + 梯度 + 优化器状态"), (2.31, "+ 激活 + 非张量开销"),
-                      (1.78, "≤ 每卡可用显存（约 70 GiB）")]:
+                      (1.78, "≤ 每卡可用显存（61–72 GiB）")]:
         text(ax, 1.97, yy, label, in_box=left, ha="center", va="center", fontsize=11)
     text(ax, 1.97, 1.15, "8B：16$N$ = 128.5 GB，单卡先放不下", in_box=left,
          ha="center", va="center", fontsize=10.5, color=C["red"])
@@ -302,7 +302,7 @@ def f7_activations():
         yy = 2.32 - i * 0.47
         p = box(ax, 0.55, yy, 1.26, 0.34, name, fc="#ffffff", ec=color, fs=10)
         text(ax, 2.02, yy + 0.17, detail, ha="left", va="center", fontsize=10.5)
-    text(ax, 3.8, 0.42, "Llama 3 70B，$s$ = 8192、$b$ = 1；FlashAttention 不保存灰色斜线部分，反向时分块重算。",
+    text(ax, 3.8, 0.42, "标准层（GELU、$f$ = 4$h$），$h$ = $s$ = 8192、$b$ = 1；FlashAttention 不保存灰色斜线部分，反向时分块重算。",
          ha="center", va="center", fontsize=10.5)
     save(fig, "training-state-activation-breakdown")
 

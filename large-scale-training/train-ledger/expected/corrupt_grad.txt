@@ -1,0 +1,5 @@
+step 29: median local grad norm 1.98e-02
+step 30: rank 2 grad norm 1.31e+03 vs median 1.99e-02 -> rejected; rerun on same device -> 1.99e-02 -> TRANSIENT
+step 30: median local grad norm 1.99e-02
+step 31: median local grad norm 2.01e-02
+step 32: median local grad norm 2.03e-02

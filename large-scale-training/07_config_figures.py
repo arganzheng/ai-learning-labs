@@ -1,4 +1,4 @@
-"""《千卡配置与 MFU 调优》配图：统一使用 _plot.py 的字体、画布与碰撞检查。"""
+"""《千卡配置与调优（上）（下）》配图：统一使用 _plot.py 的字体、画布与碰撞检查。"""
 import os
 import sys
 
@@ -45,8 +45,8 @@ def four_steps():
     fig, ax = _canvas(7.6, 3.6, (0, 12), (0, 5.5))
     _label(ax, 6, 5.2, "70B 放进 1024 张 H100：四步定下五元组", 13, weight="bold")
     steps = [
-        ("① TP = 8", "层内切权重\n锁节点内 NVLink", "静态 14.0 GB"),
-        ("② PP = 4", "80 层分 4 段\n交错 v = 4", "激活 27 GB"),
+        ("① TP = 8", "层内切权重\n锁节点内 NVLink", "静态 14.1 GB"),
+        ("② PP = 4", "80 层分 4 段\n交错 v = 4", "激活 32.5 GB"),
         ("③ DP = 32", "补满 1024\nZeRO-1 可重叠", "通信可盖"),
         ("④ CP = 1", "$s$ = 8K 用不上\n留作余量", "余量留这"),
     ]
@@ -65,10 +65,10 @@ def four_steps():
     _arrow(ax, (9.6, 3.5), (9.92, 3.5), color="#888888", lw=1.2, ms=10)
     _label(ax, 10.9, 4.1, "候选 A", 11, in_box=p, weight="bold")
     _label(ax, 10.9, 3.45, "8·4·32·1\nv4 m16", 10, in_box=p)
-    _label(ax, 10.9, 2.8, "MFU 40–45%", 10, color=C["red"], in_box=p)
+    _label(ax, 10.9, 2.8, "MFU 41–43%", 10, color=C["red"], in_box=p)
     _label(ax, 6, 1.85, "候选 B（TP8/PP2/DP64）也过线：每卡多 13 GB 静态、DP 通信翻倍、气泡略低——", 10)
     _label(ax, 6, 1.4, "本篇以 A 为主线，它的显存余量允许以后加 CP 或拉长 s 而不必重新设计。", 10)
-    save(fig, "thousand-gpu-configuration-70b-four-steps")
+    save(fig, "thousand-gpu-configuration-deriving-parallelism-four-steps")
 
 
 def batch_blocks():
@@ -90,7 +90,7 @@ def batch_blocks():
     _card(ax, 8.15, 2.75, 2.4, 1.1, "B = 512 条\n4.2 M tok / step", fc=ORANGE, ec=C["orange"], size=10)
     _label(ax, 6, 2.15, "B 由训练配方定，卡数变了只能动 d 和 m；", 10)
     _label(ax, 6, 1.7, "PP 下 m 同时是流水 micro-batch 数与梯度累积步数（同一个数）。", 10)
-    save(fig, "thousand-gpu-configuration-batch-blocks")
+    save(fig, "thousand-gpu-configuration-deriving-parallelism-batch-blocks")
 
 
 def microbatch_bounds():
@@ -98,9 +98,9 @@ def microbatch_bounds():
     fig, ax = _canvas(7.6, 3.4, (0, 12), (0, 5.2))
     _label(ax, 6, 4.9, "micro-batch b 的两头约束（b = 1…4，候选 A）", 12.5, weight="bold")
     rows = [
-        ("b = 1", 3.7, GREEN, "GEMM $M$ = 8192 才 60–70% · 气泡 4.7% · ~49 GB", "可行"),
-        ("b = 2", 2.7, ORANGE, "M 翻倍 · m 8 → 气泡 9.4% · ~76 GB 太紧", "勉强"),
-        ("b = 4", 1.7, RED, "气泡 18.8% · ~130 GB 爆显存", "不可行"),
+        ("b = 1", 3.7, GREEN, "$M$ = 8192 · kernel 短、发射占比高 · 气泡 4.7% · ~55 GB", "可行"),
+        ("b = 2", 2.7, ORANGE, "m 8 → 气泡 9.4% · ~87 GB 放不下，要按层重计算", "需重算"),
+        ("b = 4", 1.7, RED, "气泡 18.8% · ~131 GB 爆显存", "不可行"),
     ]
     for name, y, col, why, tag in rows:
         _label(ax, 0.35, y, name, 10.5, ha="left")
@@ -108,12 +108,12 @@ def microbatch_bounds():
         _label(ax, 5.6, y, why, 11, in_box=p)
         _card(ax, 10.0, y - 0.32, 1.35, 0.64, tag,
               fc="#ffffff",
-              ec=C["green"] if tag == "可行" else (C["orange"] if tag == "勉强" else C["red"]),
+              ec=C["green"] if tag == "可行" else (C["orange"] if tag == "需重算" else C["red"]),
               size=10)
-    _label(ax, 1.5, 0.95, "← b 太小：GEMM M 维不够", 10, ha="left")
+    _label(ax, 1.5, 0.95, "← b 太小：kernel 短、CPU 发射占比高", 10, ha="left")
     _label(ax, 10.5, 0.95, "b 太大：显存、气泡 →", 10, ha="right")
-    _label(ax, 6, 0.45, "PP 下两头一夹，b 几乎总是 1 或 2；要大 M 只能减 p 或不用 PP。", 10)
-    save(fig, "thousand-gpu-configuration-microbatch-bounds")
+    _label(ax, 6, 0.45, "不重计算只能 b = 1；要拉长 kernel 只能减 p 或不用 PP。", 10)
+    save(fig, "thousand-gpu-configuration-deriving-parallelism-microbatch-bounds")
 
 
 def recompute_bars():
@@ -126,8 +126,8 @@ def recompute_bars():
     _label(ax, 7.2, 5.4, "多算 FLOP", 10, ha="left")
     groups = [
         ("不重计算", 285, "285 MB", 0, "+0%"),
-        ("选择性", 285, "≈ 285 MB（不省）", 4, "+3–5%"),
-        ("按层 6/20", 200, "≈ 200 MB", 10, "+10%"),
+        ("选择性", 285, "≈ 285 MB（不省）", 2.4, "+2.4%"),
+        ("按层 4/20", 231, "≈ 231 MB", 6.7, "+6.7%"),
         ("全量", 16.8, "16.8 MB", 33, "+33%"),
     ]
     bw = 285.0
@@ -144,14 +144,14 @@ def recompute_bars():
         else:
             _label(ax, 2.35, y - 0.19, flops, 10, ha="left")
     _label(ax, 6, 0.75, "FlashAttention 下 $s^2$ 项已由 kernel 内重算拿走，selective 实际几乎不省；", 10.5)
-    _label(ax, 6, 0.33, "toy recompute 实测：选择性存 36.3% 激活、+14.8% FLOP；全量存 21.2%、+33.3% FLOP。", 10)
-    save(fig, "thousand-gpu-configuration-recompute-bars")
+    _label(ax, 6, 0.33, "toy recompute 实测（整段重放）：选择性存 72.4% 激活、+4.8% FLOP；全量存 10.3%、+33.3% FLOP。", 10)
+    save(fig, "thousand-gpu-configuration-deriving-parallelism-recompute-bars")
 
 
 def mfu_waterfall():
     """F5 MFU 瀑布（横向）：42% 目标 → 七项损失 → 32% 实测。"""
     fig, ax = _canvas(7.6, 4.6, (25.5, 44), (-0.6, 10.2))
-    _label(ax, 35, 9.8, "缺的 10 个 MFU 点：构造 trace 的七项拆解（§六.9）", 12.5, weight="bold")
+    _label(ax, 35, 9.8, "缺的 10 个 MFU 点：构造 trace 的七项拆解", 12.5, weight="bold")
     rows_y = [8.7 - i * 0.82 for i in range(9)]
     bh = 0.42
     gaps = [(1.3, rows_y[-1] - bh)] + [(rows_y[i] + bh, rows_y[i - 1] - bh)
@@ -188,9 +188,9 @@ def mfu_waterfall():
                 _label(ax, level - d / 2, y, f"{d:+.1f}".replace("-", "−"), 10, in_box=p)
             else:  # 窄段的点数标在段右侧
                 _label(ax, level - d + 0.5, y, f"{d:+.1f}".replace("-", "−"), 10, ha="left")
-    _label(ax, 35, 0.35, "四项配置错误（通信、重计算、kernel、CPU）共约 7 点先修；straggler 归第九篇；", 10)
-    _label(ax, 35, -0.1, "气泡是结构问题；数据等待归第十篇——先修配置错误，再查硬件，最后碰结构。", 10)
-    save(fig, "thousand-gpu-configuration-mfu-waterfall")
+    _label(ax, 35, 0.35, "四项配置错误（通信、重计算、kernel、CPU）共约 7 点先修；straggler 归《容错与弹性（下）》；", 10)
+    _label(ax, 35, -0.1, "气泡是结构问题；数据等待归《训练数据管线》——先修配置错误，再查硬件，最后碰结构。", 10)
+    save(fig, "thousand-gpu-tuning-finding-lost-mfu-mfu-waterfall")
 
 
 def main():

@@ -1,10 +1,10 @@
 """《长时间训练的可观测性与运维》配图：_plot.py 风格，collide()=0。
 数据均来自 11_obs_toys.py 的实测输出（expected/*.json）。
 
-F1 fr-rings：4 个 rank 的 FR 环形缓冲按 seq 对齐，rank 3 缺席 seq 6（§三.2/6）
-F2 step-time-phases：分阶段堆叠面积 + 回归检测器开火点（§四.1–2）
-F3 rank-step-heatmap：rank × step 的 compute 时间热力图（§二.6）
-F4 alert-timeline：吞吐曲线 + 告警状态泳道（§五.1–3）
+F1 fr-rings：4 个 rank 的 FR 环形缓冲按 seq 对齐，rank 3 缺席 seq 6
+F2 step-time-phases：分阶段堆叠面积 + 回归检测器开火点
+F3 rank-step-heatmap：rank × step 的 compute 时间热力图
+F4 alert-timeline：吞吐曲线 + 告警状态泳道
 """
 import json
 import os

@@ -38,7 +38,7 @@ dump 目录（模拟 torchtitan 的 comm_traces/）：/var/folders/jj/fwmm45ns4d
   step 120  total  222.5ms  data 133.5  fwd 30.6  bwd 48.5  opt  9.9
 
 回归检测器：20 步窗口中位数 vs 基线 100.1ms，>10% 报警 → 第 76 步开火
-step 60 占比：data 12%  step 120 占比：data 60%（其余阶段没变 → 嫌疑是数据，§四.1 表格第一行）
+step 60 占比：data 12%  step 120 占比：data 60%（其余阶段没变 → 嫌疑是数据）
 
 4 rank × 20 step；rank 1 从 step 8 起 compute 多 30ms（straggler）
 左 = compute_ms（本 rank 自己的计算），右 = step_ms（含等 all_reduce）
@@ -89,11 +89,11 @@ step   rank       0rank       1rank       2rank       3
   19       50.4    50.5    50.4    50.5
   20       54.0    54.1    54.1    54.1
 
-compute 平均： {'rank0': 15.6, 'rank1': 41.0, 'rank2': 15.8, 'rank3': 16.0} → step 时间被 all_reduce 等齐、看不出谁慢；compute 时间 rank 1 明显长 → 每 rank 计时才是 §二.6 的眼睛
+compute 平均： {'rank0': 15.6, 'rank1': 41.0, 'rank2': 15.8, 'rank3': 16.0} → step 时间被 all_reduce 等齐、看不出谁慢；compute 时间 rank 1 明显长 → 每 rank 计时才找得到慢的 rank
 
 合成的曲线：吞吐基线 1000 tok/s，600–900s 掉到 800（-20%）；心跳（last_step）在 1410s 后不再前进；1500–1680s torchrun 自动重启
 
-规则（§五.2 的表达式的模拟评估）：
+规则：
   TrainingStepStalled  page   for:0m   time-last_step>90
   ThroughputDip        record for:2m   throughput<850 持续 2 分钟
   TrainingMfuDegraded  page   for:30m  throughput<850 持续 30 分钟

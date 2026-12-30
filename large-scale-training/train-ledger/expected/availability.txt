@@ -1,0 +1,12 @@
+== 1024 GPUs, cluster MTBF 48.83 h, tau_opt 171.2 min; hang 600s explicit 5s restart 300s load 120s delta 300s
+  hang   0.0%  Td     5s  goodput  94.09%  | ckpt  2.75  detect  0.00  restart  0.17  load  0.07  rollback  2.92  | dominant: rollback
+  hang   1.7%  Td    15s  goodput  94.08%  | ckpt  2.75  detect  0.01  restart  0.17  load  0.07  rollback  2.92  | dominant: rollback
+  hang  20.0%  Td   124s  goodput  94.02%  | ckpt  2.75  detect  0.07  restart  0.17  load  0.07  rollback  2.92  | dominant: rollback
+  hang  50.0%  Td   302s  goodput  93.92%  | ckpt  2.74  detect  0.17  restart  0.17  load  0.07  rollback  2.92  | dominant: rollback
+  hang 100.0%  Td   600s  goodput  93.76%  | ckpt  2.74  detect  0.34  restart  0.17  load  0.07  rollback  2.92  | dominant: rollback
+== 16384 GPUs, cluster MTBF 3.05 h, tau_opt 42.8 min; hang 600s explicit 5s restart 300s load 120s delta 300s
+  hang   0.0%  Td     5s  goodput  75.61%  | ckpt  8.84  detect  0.05  restart  2.73  load  1.09  rollback 11.68  | dominant: rollback
+  hang   1.7%  Td    15s  goodput  75.53%  | ckpt  8.83  detect  0.14  restart  2.73  load  1.09  rollback 11.68  | dominant: rollback
+  hang  20.0%  Td   124s  goodput  74.64%  | ckpt  8.72  detect  1.13  restart  2.73  load  1.09  rollback 11.68  | dominant: rollback
+  hang  50.0%  Td   302s  goodput  73.19%  | ckpt  8.55  detect  2.75  restart  2.73  load  1.09  rollback 11.68  | dominant: rollback
+  hang 100.0%  Td   600s  goodput  70.76%  | ckpt  8.27  detect  5.46  restart  2.73  load  1.09  rollback 11.68  | dominant: rollback

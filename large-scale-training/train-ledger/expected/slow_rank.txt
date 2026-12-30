@@ -1,0 +1,4 @@
+rank 0: compute   16.2 ms  wait   83.3 ms  sum   99.5 ms
+rank 1: compute   16.5 ms  wait   81.4 ms  sum   97.9 ms
+rank 2: compute   78.7 ms  wait   21.2 ms  sum   99.9 ms  <-- straggler
+rank 3: compute   17.0 ms  wait   80.9 ms  sum   97.9 ms

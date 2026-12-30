@@ -1,10 +1,10 @@
-"""11《长时间训练的可观测性与运维》toys：全部真实运行，输出实测值。
+"""《长时训练的可观测与运维》的四个 CPU 小实验（timers 的各阶段用 sleep 模拟，alert 是规则求值的模拟）。
 
   python 11_obs_toys.py fr       # 4 rank gloo：rank 3 缺席第 5 次 all_reduce，超时后用真正的
                                 # Flight Recorder dump + torch 自带的 fr_trace 分析器定位缺席者
   python 11_obs_toys.py timers   # Megatron Timers 式分阶段计时：dataloader 渐变慢，回归检测器开火
   python 11_obs_toys.py ranks    # 4 rank × 20 step 矩阵：rank 1 从 step 8 起慢 30ms
-  python 11_obs_toys.py alert    # §五.1–3 规则评估的模拟：for: 语义、page/record、inhibit
+  python 11_obs_toys.py alert    # 告警规则求值的模拟：for: 语义、page/record、inhibit
   python 11_obs_toys.py all
 """
 
@@ -50,7 +50,7 @@ def cmd_fr():
 
     torch 2.14 的 ProcessGroupGloo 也写 FR（profiling_name 是 gloo:*，字段名相同），
     _dump_fr_trace 返回每 rank 的 pickle；分析用 torch 自带的
-    torch.distributed.flight_recorder（torchfrtrace）——与正文 §三.5 是同一个工具。
+    torch.distributed.flight_recorder（torchfrtrace），与 torchfrtrace 是同一个工具。
     """
     import multiprocessing as mp
     import os
@@ -154,7 +154,7 @@ def cmd_timers():
     s60, s120 = series[59], series[119]
     print(f"step 60 占比：data {s60['data_ms']/s60['total_ms']*100:.0f}%  "
           f"step 120 占比：data {s120['data_ms']/s120['total_ms']*100:.0f}%"
-          f"（其余阶段没变 → 嫌疑是数据，§四.1 表格第一行）")
+          f"（其余阶段没变 → 嫌疑是数据）")
 
     with open("expected/11_obs_timers.json", "w") as f:
         json.dump({"base": base, "baseline_ms": baseline,
@@ -229,7 +229,7 @@ def cmd_ranks():
            for r in range(world)}
     print("\ncompute 平均：", {f"rank{r}": round(v, 1) for r, v in med.items()},
           "→ step 时间被 all_reduce 等齐、看不出谁慢；"
-          "compute 时间 rank 1 明显长 → 每 rank 计时才是 §二.6 的眼睛")
+          "compute 时间 rank 1 明显长 → 每 rank 计时才找得到慢的 rank")
 
     with open("expected/11_obs_ranks.json", "w") as f:
         json.dump({"world": world, "steps": nsteps,
@@ -237,7 +237,7 @@ def cmd_ranks():
 
 
 def cmd_alert():
-    """§五.1–3 规则评估的模拟：for: 语义、page/record、inhibit_rules。
+    """告警规则求值的模拟：for: 语义、page/record、inhibit_rules。
 
     这是规则评估的模拟，不是真的 Prometheus：合成一条吞吐曲线与心跳序列，
     按正文的表达式逐 tick 求值。
@@ -254,7 +254,7 @@ def cmd_alert():
     def heartbeat(t):          # 最近一次 step 完成的时刻
         return min(t, 1410)
 
-    # 规则（正文 §五.2）：
+    # 规则：
     #   TrainingStepStalled (page, for 0m): time - last_step > 3*p50_step(=90s) 且 >90s
     #   TrainingMfuDegraded (page, for 30m): MFU 下滑 >15% —— 5 分钟 dip 不够长 → 不 page
     #   ThroughputDip      (record, for 2m): 吞吐 < 85% 基线持续 2 分钟
@@ -298,7 +298,7 @@ def cmd_alert():
 
     print("合成的曲线：吞吐基线 1000 tok/s，600–900s 掉到 800（-20%）；"
           "心跳（last_step）在 1410s 后不再前进；1500–1680s torchrun 自动重启\n")
-    print("规则（§五.2 的表达式的模拟评估）：")
+    print("规则：")
     print("  TrainingStepStalled  page   for:0m   time-last_step>90")
     print("  ThroughputDip        record for:2m   throughput<850 持续 2 分钟")
     print("  TrainingMfuDegraded  page   for:30m  throughput<850 持续 30 分钟")

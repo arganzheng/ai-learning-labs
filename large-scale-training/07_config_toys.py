@@ -1,7 +1,7 @@
 """《千卡配置与 MFU 调优》小实验。
 
 子命令：
-  config    按正文 §二 的四步规则枚举 70B / 1024 H100 的候选配置并过滤
+  config    按正文的四步规则枚举 70B / 1024 H100 的候选配置并过滤
   accum     micro-batch × 梯度累积 vs 一次大 batch 的参数最大误差
   recompute 无 / 选择性 / 全量重计算的激活字节与 FLOP 实测比例
 """
@@ -10,56 +10,75 @@ import argparse
 import torch
 import torch.nn as nn
 
-# —— 正文 §二 的账本常量（70B Llama-3 形状，bf16 训练，Megatron fp32 梯度累积）——
+# —— 正文的账本常量（Llama 3 70B，bf16 训练，Megatron fp32 梯度累积）——
 L_LAYERS = 80
 H = 8192
 SEQ = 8192
+N_PARAMS = 70.55e9
 N_GPUS = 1024
-PER_PARAM_BYTES = 18          # bf16 参数2 + fp32 梯度累积4 + fp32 主参数4 + m4 + v4
-ACT_PER_LAYER_MB = 285.0      # 34·s·b·h/t，TP=8、不重计算（正文 §二.6）
-ACT_FULL_MB = 16.8            # 全量重计算后每层只存输入 s·b·h·2/t
-LOGITS_OVERHEAD_GB = 8.0      # 正文推导表里的 logits/开销项
+SEQS_PER_STEP = 512           # global batch 4M token / 8192
+PER_PARAM_BYTES = 18          # bf16 参数 2 + fp32 梯度 4 + fp32 主参数 4 + m 4 + v 4
+ACT_SCALE = 1.2               # Llama 式层的激活系数 40.5 约是标准层 34 的 1.2 倍
+OVERHEAD_GB = 8.0             # logits、CUDA context、NCCL buffer、碎片
 H100_GB = 80.0
 
 
-def cmd_config(_):
-    """TP∈{1,2,4,8} × PP∈{整除 L 的值} × CP∈{1,2} × DP 补满 1024。
+def _act_layer_gb(tp, cp, b=1):
+    """一层、一个 micro-batch 的激活：34·s·b·h 字节，TP+SP 与 CP 各切一份。"""
+    return 34 * SEQ * b * H / (tp * cp) / 1e9
 
-    过滤：每卡静态状态（ZeRO-1 口径）+ 不重计算激活 + 开销 < 80 GB。
-    打印过滤结果，不另外打分（正文没给统一的排序口径）。
+
+def _in_flight_layers(pp, m):
+    """Megatron 交错 1F1B 下第一个 stage 同时在途的层数（v 取 ≤ 4 且整除每 stage 层数的最大值）。"""
+    per_stage = L_LAYERS // pp
+    if pp == 1:
+        return per_stage, 1
+    v = max(x for x in (1, 2, 3, 4) if per_stage % x == 0)
+    if v == 1:                                               # 不交错的 1F1B：warmup p − 1 个，稳态再 1 个
+        return min(m, pp) * per_stage, v
+    chunks = min(m * v, 2 * (pp - 1) + (v - 1) * pp + 1)   # warmup + 1，见 get_pp_rank_microbatches()
+    return chunks * per_stage // v, v
+
+
+def cmd_config(_):
+    """TP∈{1,2,4,8} × PP∈{整除 L 的值} × CP∈{1,2} × DP 补满 1024，b = 1。
+
+    过滤：每卡静态状态（ZeRO-1：优化器按 DP×CP 切）+ 在途激活（不重计算）+ 开销 < 80 GB。
+    只过滤不打分（正文没给统一的排序口径）。
     """
-    p_choices = [p for p in (1, 2, 4, 5, 8, 10, 16, 20, 40, 80) if L_LAYERS % p == 0]
     rows = []
     for tp in (1, 2, 4, 8):
-        for pp in p_choices:
+        for pp in (p for p in (1, 2, 4, 5, 8, 10, 16, 20, 40, 80) if L_LAYERS % p == 0):
             for cp in (1, 2):
                 if N_GPUS % (tp * pp * cp):
                     continue
                 dp = N_GPUS // (tp * pp * cp)
-                # 静态：参数+梯度+优化器 18B/参数，TP 切参数与梯度、DP(ZeRO-1)只切优化器
-                # 正文候选 A：70e9*18/1024/1... 实际按推导表 14.0 GB 校准：
-                # static = N*18B /(tp*pp) / dp 的 ZeRO-1 折减 ≈ N/tp/pp*(2+4+ (4+4+4)/dp +2(tp 梯度 bf16->fp32 不省))
-                # 直接用正文公式：参数 70e9，每卡 P=(2+4)/tp/pp*？——用推导表锚定：
-                # 候选 A(tp8,pp4,dp32) static=14.0 GB → 70e9*18B*(2/18 按 tp*pp 切 + 16/18 按 dp 折)
-                # 简化为正文 §二 口径：static_GB = 70e9*18e-9 * (w_p+w_o)，其中
-                #   参数+梯度字节 (2+4)/18 由 tp*pp 全切；优化器字节 12/18 再被 dp(ZeRO-1) 切
-                static_gb = 70e9 * 18e-9 * ((6.0 / 18) / (tp * pp) + (12.0 / 18) / (tp * pp * dp))
-                # 推导表口径：在途激活按 80 层-micro-batch 计（流水线上同时在算的份额），
-                # 与 pp 无关——285 MB × 80 × 1.2 ≈ 27 GB
-                act_gb = ACT_PER_LAYER_MB * L_LAYERS * 1.2 / 1024
-                total = static_gb + act_gb + LOGITS_OVERHEAD_GB
-                rows.append(dict(tp=tp, pp=pp, dp=dp, cp=cp,
+                if SEQS_PER_STEP % dp:
+                    continue
+                m = SEQS_PER_STEP // dp
+                local = N_PARAMS / (tp * pp)
+                static_gb = local * (2 + 4) / 1e9 + local * 12 / (dp * cp) / 1e9
+                layers, v = _in_flight_layers(pp, m)
+                act_gb = layers * _act_layer_gb(tp, cp) * ACT_SCALE
+                total = static_gb + act_gb + OVERHEAD_GB
+                rows.append(dict(tp=tp, pp=pp, dp=dp, cp=cp, v=v, m=m, layers=layers,
                                  static=static_gb, act=act_gb, total=total))
     ok = [r for r in rows if r["total"] < H100_GB]
-    ok.sort(key=lambda r: (r["total"], -(r["tp"] * r["pp"] * r["dp"])))
-    print(f"70B / {N_GPUS} H100，L={L_LAYERS}，过滤口径：static+act(不重计算)+{LOGITS_OVERHEAD_GB:.0f}GB 开销 < {H100_GB:.0f} GB")
-    print(f"{'tp':>3} {'pp':>3} {'dp':>4} {'cp':>3} | {'static GB':>9} {'act GB':>7} {'total GB':>8}")
+    ok.sort(key=lambda r: (r["total"], -r["dp"]))
+    print(f"70B / {N_GPUS} H100，L={L_LAYERS}，b=1，过滤口径：static + 在途激活（不重计算，×{ACT_SCALE}）+ {OVERHEAD_GB:.0f} GB 开销 < {H100_GB:.0f} GB")
+    print(f"{'tp':>3} {'pp':>3} {'dp':>4} {'cp':>3} {'v':>2} {'m':>4} {'layers':>6} | {'static GB':>9} {'act GB':>7} {'total GB':>8}")
     for r in ok:
-        mark = "  <- 候选 A" if (r["tp"], r["pp"], r["dp"], r["cp"]) == (8, 4, 32, 1) else ""
-        mark = mark or ("  <- 候选 B" if (r["tp"], r["pp"], r["dp"], r["cp"]) == (8, 2, 64, 1) else "")
-        print(f"{r['tp']:>3} {r['pp']:>3} {r['dp']:>4} {r['cp']:>3} | {r['static']:>9.1f} {r['act']:>7.1f} {r['total']:>8.1f}{mark}")
-    print(f"\n通过过滤 {len(ok)}/{len(rows)} 组；b=2 时激活翻倍，A: {14.0+54+8:.0f} GB 仍在界内、B: {27.3+54+8:.0f} GB 越界")
-    print("正文没有给统一的排序口径：按总显存排序如上；候选 A 在表内且余量最大（可给 CP/b 留空间）")
+        key = (r["tp"], r["pp"], r["dp"], r["cp"])
+        mark = {(8, 4, 32, 1): "  <- 候选 A", (8, 2, 64, 1): "  <- 候选 B"}.get(key, "")
+        print(f"{r['tp']:>3} {r['pp']:>3} {r['dp']:>4} {r['cp']:>3} {r['v']:>2} {r['m']:>4} {r['layers']:>6} | "
+              f"{r['static']:>9.1f} {r['act']:>7.1f} {r['total']:>8.1f}{mark}")
+    c = next(r for r in rows if (r["tp"], r["pp"], r["cp"]) == (8, 1, 1))
+    print(f"\n通过过滤 {len(ok)}/{len(rows)} 组；TP8/PP1/DP128（候选 C）{c['total']:.1f} GB 越界")
+    for name, tp, pp in (("A", 8, 4), ("B", 8, 2)):
+        r = next(x for x in rows if (x["tp"], x["pp"], x["cp"]) == (tp, pp, 1))
+        layers, _ = _in_flight_layers(pp, r["m"] // 2)
+        b2 = r["static"] + layers * _act_layer_gb(tp, 1, b=2) * ACT_SCALE + OVERHEAD_GB
+        print(f"b=2 时候选 {name}：m={r['m'] // 2}，在途 {layers} 层，总计 {b2:.1f} GB")
 
 
 def _model(seed=0):
@@ -93,54 +112,73 @@ def cmd_accum(_):
     print("注意：不除 16 的话梯度是均值的 16 倍——累积里 loss 必须按步数平均")
 
 
+class _Block(nn.Module):
+    """一个标准 Transformer 层：LayerNorm、朴素注意力（分数矩阵物化，全 mask）、4h GELU MLP。"""
+
+    def __init__(self, d, heads):
+        super().__init__()
+        self.heads = heads
+        self.ln1, self.ln2 = nn.LayerNorm(d), nn.LayerNorm(d)
+        self.qkv, self.out = nn.Linear(d, 3 * d), nn.Linear(d, d)
+        self.fc1, self.fc2 = nn.Linear(d, 4 * d), nn.Linear(4 * d, d)
+        self.selective = False
+
+    def core_attn(self, q, k, v):          # Megatron 的 core_attn：QK^T、softmax、PV
+        p = torch.softmax(q @ k.transpose(-1, -2) / q.shape[-1] ** 0.5, dim=-1)
+        return p @ v
+
+    def forward(self, x):
+        from torch.utils.checkpoint import checkpoint
+        b, s, d = x.shape
+        q, k, v = self.qkv(self.ln1(x)).view(b, s, 3, self.heads, d // self.heads).permute(2, 0, 3, 1, 4)
+        if self.selective:
+            a = checkpoint(self.core_attn, q, k, v, use_reentrant=False)
+        else:
+            a = self.core_attn(q, k, v)
+        x = x + self.out(a.transpose(1, 2).reshape(b, s, d))
+        return x + self.fc2(nn.functional.gelu(self.fc1(self.ln2(x))))
+
+
 def cmd_recompute(_):
-    """三种重计算的实测：saved_tensors_hooks 量激活字节，FlopCounterMode 量 FLOP。"""
-    from torch.utils.checkpoint import checkpoint
+    """三种重计算的实测：saved_tensors_hooks 量激活字节，FlopCounterMode 量 FLOP。
+
+    s = h = 512：全 mask 下注意力两个矩阵乘法的前向是每 token 4sh，整层前向加反向是
+    72h² + 12sh，选择性重计算多出 4sh / 84h² ≈ 4.8%；因果 mask 下减半为 2.4%。
+    """
+    from torch.utils.checkpoint import checkpoint, set_checkpoint_early_stop
     from torch.utils.flop_counter import FlopCounterMode
 
     torch.manual_seed(0)
-    d = 512
-    block = nn.Sequential(
-        nn.Linear(d, 4 * d), nn.GELU(), nn.Linear(4 * d, d),
-        nn.Linear(d, d), nn.LayerNorm(d))
-    x = torch.randn(8, 512, d, requires_grad=True)
-    y = torch.randn(8, 512, d)
-    saved = []
+    d, s = 512, 512
+    block = _Block(d, heads=8)
+    x = torch.randn(4, s, d, requires_grad=True)
+    y = torch.randn(4, s, d)
+    seen = {}
 
     def pack(t):
-        saved.append(t.numel() * t.element_size())
+        seen.setdefault(t.untyped_storage().data_ptr(), t.untyped_storage().nbytes())
         return t
     hooks = torch.autograd.graph.saved_tensors_hooks(pack, lambda t: t)
 
-    def run(mode):
-        saved.clear()
-        blk = _model_block(mode)
-        with hooks, FlopCounterMode(display=False) as fc:
-            out = blk(x)
-            loss = nn.functional.mse_loss(out, y)
-            loss.backward()
-            return fc.get_total_flops()
+    def run(mode, early_stop):
+        seen.clear()
+        block.selective = mode == "selective"
+        fwd = (lambda inp: checkpoint(block, inp, use_reentrant=False)) if mode == "full" else block
+        with hooks, FlopCounterMode(display=False) as fc, set_checkpoint_early_stop(early_stop):
+            nn.functional.mse_loss(fwd(x), y).backward()
+        return sum(seen.values()), fc.get_total_flops()
 
-    def _model_block(mode):
-        if mode == "none":
-            return block
-        if mode == "full":
-            return lambda inp: checkpoint(block, inp, use_reentrant=False)
-        if mode == "selective":
-            # 模拟正文：只重算注意力/softmax 类小块——这里取最后一个 Linear+LN 子块
-            head, tail = block[:-2], block[-2:]
-            return lambda inp: tail(checkpoint(head, inp, use_reentrant=False))
-
-    base_b = base_f = None
-    for mode in ("none", "selective", "full"):
-        f = run(mode)
-        b = sum(saved)
-        if base_b is None:
-            base_b, base_f = b, f
-        print(f"{mode:>9}: 反向期保存的激活 {b/2**20:8.1f} MiB（{b/base_b*100:5.1f}%），"
-              f"FLOP {f/1e9:6.2f} G（{f/base_f*100:5.1f}%）")
-    print("\n注：saved_tensors_hooks 记录的是 backward 实际用到的保存张量；")
-    print("checkpoint 只存入口输入，反向时重放前向——上表是 toy 尺寸下的实测比例，不凑正文 94%/33%。")
+    base_b, base_f = run("none", False)
+    print(f"{'none':>9}: 反向期保存的激活 {base_b/2**20:6.1f} MiB（100.0%），FLOP {base_f/1e9:6.2f} G（100.0%）")
+    for mode in ("selective", "full"):
+        for early_stop in (False, True):
+            b, f = run(mode, early_stop)
+            tag = "early stop" if early_stop else "整段重放"
+            print(f"{mode:>9}: 反向期保存的激活 {b/2**20:6.1f} MiB（{b/base_b*100:5.1f}%），"
+                  f"FLOP {f/1e9:6.2f} G（{f/base_f*100:5.1f}%）  {tag}")
+    print("\n注：激活按存储去重（同一份存储只计一次）。朴素注意力把 softmax 输出 [b, a, s, s] 存下来，")
+    print("选择性重计算省的就是它。整段重放对应 Megatron 的 checkpoint；PyTorch 非重入 checkpoint")
+    print("默认 early stop，反向需要的张量一凑齐就停，最后的 PV、fc2 不再重算。")
 
 
 def main():

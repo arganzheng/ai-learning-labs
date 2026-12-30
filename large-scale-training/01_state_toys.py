@@ -241,7 +241,7 @@ def toy_flops():
     head = torch.nn.Linear(H, V, bias=False)
     x = torch.randint(0, V, (b, s))
     n = sum(p.numel() for mod in (blocks, emb, head) for p in mod.parameters())
-    # 参与 GEMM 的参数 = 非 embedding 参数 + 输出层（与正文 §六.1 同口径）
+    # 参与 GEMM 的参数 = 非 embedding 参数 + 输出层
     n_gemm = sum(p.numel() for mod in (blocks, head) for p in mod.parameters())
     tokens = s * b
 

@@ -1,7 +1,11 @@
-"""《容错与弹性》toys：mtbf / watchdog / elastic / straggler。
+"""《容错与弹性（上）（下）》toys。
 
-CPU + gloo 真实多进程（_spawn 起 N 个 __worker__ 子进程）。
-数字全部来自正文表格与推导，只打印实测，不凑数。
+  mtbf       集群 MTBF 与四个场景的有效训练时间（上篇第二章第 5 节的表；公式在 train-ledger/ledger/availability.py）
+  watchdog   2 rank，一个 hang，另一个等 3 秒超时（上篇第三章）
+  elastic    3 个副本，一个掉线两步再回来（上篇第七章）
+  straggler  4 rank，rank 2 每步多睡 50 ms（下篇第二章）
+
+CPU + gloo 真实多进程（_spawn 起 N 个 __worker__ 子进程），只打印实测。
 """
 import os
 import subprocess
@@ -9,6 +13,7 @@ import sys
 import tempfile
 import time
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "train-ledger"))
 PORT = "29519"
 
 
@@ -18,6 +23,7 @@ def _spawn(fn, world, tmpdir, extra_args=None, stagger=0.0, port=None):
     env = dict(os.environ)
     env["MASTER_ADDR"] = "127.0.0.1"
     env["MASTER_PORT"] = port or PORT
+    sys.stdout.flush()                    # 先把标题写出去，再让子进程打印
     procs = []
     for r in range(world):
         procs.append(subprocess.Popen(args + [str(r)], env=env))
@@ -28,52 +34,32 @@ def _spawn(fn, world, tmpdir, extra_args=None, stagger=0.0, port=None):
         raise SystemExit(f"worker failed: {[p.returncode for p in procs]}")
 
 
-# ---------- mtbf：集群 MTBF 与五项有效时间（§二.1 / §二.4 表） ----------
-
-def _G(delta, M, Td, Tr, Tl):
-    t_opt = (2 * delta * M) ** 0.5
-    L = Td + Tr + Tl + t_opt / 2
-    g = (1 - L / M) / (1 + delta / t_opt)
-    parts = {
-        "检测 T_d": Td / M,
-        "重启 T_r": Tr / M,
-        "加载 T_l": Tl / M,
-        "回退 τ/2": t_opt / 2 / M,
-        "保存 δ/τ": (delta / t_opt) * g,  # 分母项折算进 G 的份额
-    }
-    return t_opt, g, parts
-
+# ---------- mtbf：集群 MTBF 与四个场景的有效训练时间（上篇第二章） ----------
 
 def cmd_mtbf(_):
-    M_GPU = 50000.0  # h，Llama 3 反推（正文 §一.2 表末行 ≈5.1 万小时）
-    print(f"单卡 M_gpu = {M_GPU:.0f} h（≈{M_GPU/24/365:.1f} 年）")
-    for N in (1024, 16384):
-        print(f"  N={N:>6}: 集群 M = M_gpu/N = {M_GPU/N:6.2f} h = {M_GPU/N*3600:8.0f} s")
-    print()
-    scenes = {
-        "A 同步 δ=300s Td=600s Tr=300s Tl=120s": (300, 600, 300, 120),
-        "B 异步 δ=10s  其余同 A            ": (10, 600, 300, 120),
-        "C 异步 δ=10s  Td=120s Tr=180s Tl=60s": (10, 120, 180, 60),
-    }
-    for name, (d, td, tr, tl) in scenes.items():
-        print(f"-- 场景 {name.strip()}")
-        for N in (1024, 16384):
-            M = M_GPU / N * 3600
-            t_opt, g, parts = _G(d, M, td, tr, tl)
-            seg = "、".join(f"{k} {v*100:.1f}%" for k, v in parts.items())
-            print(f"   N={N:>6} (M={M/3600:5.1f} h): τ_opt={t_opt/60:5.1f} min"
-                  f"  G={g*100:.1f}%  [{seg}]")
-    print("\n五项分解（16K 卡，G 的构成，与 F-new1 一致）：")
-    for name, (d, td, tr, tl) in scenes.items():
-        M = M_GPU / 16384 * 3600
-        t_opt, g, parts = _G(d, M, td, tr, tl)
-        tot = (Td := parts)
-        loss = sum(v for k, v in tot.items() if k != "保存 δ/τ")
-        print(f"   {name.split()[0]}: 有效 {g*100:.1f}% + "
-              + " ".join(f"{k.split()[-1]} {v*100:.1f}%" for k, v in tot.items()))
+    from ledger.availability import Cluster, Recovery, goodput, mean_detect_s
+
+    M_GPU = 50_000.0         # h，由 Llama 3 的 419 次中断反推
+    clusters = [Cluster(n, M_GPU) for n in (1024, 16384)]
+    print(f"单卡 M_gpu = {M_GPU:.0f} h（≈{M_GPU / 24 / 365:.1f} 年）")
+    for c in clusters:
+        print(f"  N={c.n_gpus:>6}: 集群 M = M_gpu/N = {c.mtbf_s / 3600:6.2f} h = {c.mtbf_s:8.0f} s")
+    # (δ, hang 等多久, T_r, T_l)；h 是要等满超时的 hang 占故障的比例，其余故障 5 s 内发现
+    scenes = {"A  慢存储上同步保存": (300, 600, 300, 120), "A2 快存储上同步保存": (11, 600, 300, 120),
+              "B  异步保存": (10, 600, 300, 120), "C  再缩短三段": (10, 120, 180, 60),
+              "C，δ 再降到 2 s": (2, 120, 180, 60)}
+    names = {"checkpoint": "保存", "detect": "检测", "restart": "重启", "load": "加载", "rollback": "重算"}
+    for name, (delta, t_hang, tr, tl) in scenes.items():
+        print(f"\n-- {name}：δ={delta}s hang 等 {t_hang}s T_r={tr}s T_l={tl}s")
+        for c in clusters:
+            for h in (0.0, 0.2, 1.0):
+                g = goodput(c, Recovery(mean_detect_s(h, t_hang, 5), tr, tl, delta))
+                terms = "  ".join(f"{names[k]} {v:5.1%}" for k, v in g.terms.items())
+                print(f"   N={c.n_gpus:>6} h={h:4.0%}: τ_opt={g.tau_s / 60:5.1f} min  G={g.goodput:.1%}  "
+                      f"[{terms}]  最大项 {names[g.dominant]}")
 
 
-# ---------- watchdog：2 rank，一个故意 hang（§三.3 的 gloo 类比） ----------
+# ---------- watchdog：2 rank，一个故意 hang（上篇第三章的 gloo 类比） ----------
 
 def _worker_watchdog(world, rank, tmpdir):
     import datetime
@@ -100,14 +86,15 @@ def _worker_watchdog(world, rank, tmpdir):
     dist.destroy_process_group()
 
 
-# ---------- elastic：torchft 副本组机制的多进程模拟（§六） ----------
+# ---------- elastic：torchft 副本组机制的多进程模拟（上篇第七章） ----------
 
 def _worker_elastic(world, rank, tmpdir):
     # 副本间协调用 tmpdir 里的文件（模拟 torchft 的 store / transport，见注记）
     def put(key, val):
         p = os.path.join(tmpdir, key)
-        with open(p, "w") as f:
+        with open(f"{p}.tmp{rank}", "w") as f:
             f.write(str(val))
+        os.replace(f"{p}.tmp{rank}", p)       # 改名是原子的：别的副本不会读到写了一半的文件
 
     def get(key, deadline=60.0):
         p = os.path.join(tmpdir, key)
@@ -123,7 +110,7 @@ def _worker_elastic(world, rank, tmpdir):
     for step in range(6):
         live = [r for r in range(world) if not (r == 1 and step in {3, 4})]
         if rank == 1 and step == 5:
-            w = get("w_0")  # heal：从邻居拉参数（§六.4）
+            w = get("w_0")  # heal：从邻居拉参数
             print(f"rank 1: step 5 heal，从 rank 0 拉参数 w={w:.4f}", flush=True)
         if rank in live:
             g = w + 1.0 + rank  # 各副本本地梯度不同，看归一化
@@ -142,7 +129,7 @@ def _worker_elastic(world, rank, tmpdir):
               f"  最大差 = {max(vals)-min(vals):.2e}", flush=True)
 
 
-# ---------- straggler：4 rank，rank 2 每步多睡 50ms（§八.2） ----------
+# ---------- straggler：4 rank，rank 2 每步多睡 50ms，三步合计（下篇第二章） ----------
 
 def _worker_straggler(world, rank, tmpdir):
     import torch
@@ -185,7 +172,7 @@ def main():
             print("===== elastic（3 副本模拟 torchft）=====")
             _spawn("elastic", 3, tempfile.mkdtemp())
         elif c == "straggler":
-            print("===== straggler（4 rank，rank 2 慢 50ms/步）=====")
+            print("===== straggler（4 rank，rank 2 慢 50ms/步，3 步合计）=====")
             _spawn("straggler", 4, tempfile.mkdtemp(), port="29520")
 
 

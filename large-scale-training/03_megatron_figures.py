@@ -93,7 +93,7 @@ def f2():
 
     # 五层堆叠（自下而上），每层：框 + 一句话
     layers = [
-        ("parallel_state（模块级全局变量 + RankGenerator）", "给上面每一层提供进程组：TP / DP / PP / …", "#444444"),
+        ("parallel_state（RankGenerator 建组）", "给上面每一层提供进程组（pg_collection）：TP / DP / PP / …", "#444444"),
         ("tensor_parallel：ColumnParallel / RowParallel / mappings", "模型由切开的层搭成；通信是手写的 autograd.Function", C["blue"]),
         ("_ParamAndGradBuffer + Bucket(Group)", "两段连续内存；参数与 main_grad 是视图；通信单位是 bucket", C["orange"]),
         ("DistributedDataParallel", "包装模型，注册 hook：梯度就绪发 reduce-scatter、前向等 all-gather", C["green"]),

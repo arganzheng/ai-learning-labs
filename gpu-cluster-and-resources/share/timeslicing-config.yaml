@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: device-plugin-config
+  namespace: gpu-operator
+data:
+  # 默认：不共享
+  default: |-
+    version: v1
+    flags:
+      migStrategy: none
+  # 开发环境节点：每张卡 4 个时间片副本，改名为 nvidia.com/gpu.shared
+  time-slicing-4: |-
+    version: v1
+    flags:
+      migStrategy: none
+    sharing:
+      timeSlicing:
+        renameByDefault: true
+        failRequestsGreaterThanOne: true
+        resources:
+        - name: nvidia.com/gpu
+          replicas: 4
+---
+apiVersion: nvidia.com/v1
+kind: ClusterPolicy
+metadata:
+  name: cluster-policy
+spec:
+  devicePlugin:
+    enabled: true
+    config:
+      name: device-plugin-config
+      default: default
+  # ……其余字段（driver、toolkit、dcgmExporter 等）省略

@@ -1,0 +1,5 @@
+# 只用于测试集群
+driver:
+  version: "570.211.01"         # 570 分支，原生支持到 CUDA 12.8
+cdi:
+  enabled: true

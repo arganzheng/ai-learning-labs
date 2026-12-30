@@ -5,7 +5,7 @@ https://arganzheng.life/rl-step-ledger-flops-bytes-seconds.html
 在给定 MFU 假设下花多少秒，以及整步的 GPU 利用率上限。纯标准库。
 
 用法：
-    python rl_ledger.py                       # 三个内置场景：对话 / 推理 / MoE 推理
+    python rl_ledger.py                       # 四个内置场景：8B 对话 / 8B 推理 / 32B 推理 / MoE 推理
     python rl_ledger.py --profile reasoning --gpus 128 --G 32
     python rl_ledger.py --model 32b --tp 2 --profile reasoning --ppo
     python rl_ledger.py -h
@@ -26,6 +26,7 @@ class ModelSpec:
     kv_bytes_per_token: int  # 一个 token 的 K+V 字节数（bf16）
     rollout_dtype_bytes: int = 2  # 推理引擎里权重的字节数（bf16 = 2，FP8 = 1）
     train_dtype_bytes: int = 4    # 训练器里参数的字节数（verl FSDP 默认 fp32 = 4，Megatron bf16 = 2）
+    kv_split_by_tp: bool = True   # KV 头能否按 TP 切开：GQA 可以；MLA 的压缩 KV 在 TP 组的每张卡上各存一份
 
 
 def gqa_kv_bytes(layers, kv_heads, head_dim, dtype_bytes=2):
@@ -42,7 +43,7 @@ MODELS = {
     # DeepSeek-V3：671B 总 / 37B 激活；MLA 每层缓存 c_kv(512)+k_rope(64) → 61×576×2 B ≈ 70 KB/token
     # 推理侧按官方部署用 FP8 权重；训练侧走 Megatron，参数是 bf16
     "dsv3": ModelSpec("DeepSeek-V3", 671e9, 37e9, 61, 61 * (512 + 64) * 2, rollout_dtype_bytes=1,
-                      train_dtype_bytes=2),
+                      train_dtype_bytes=2, kv_split_by_tp=False),
 }
 
 
@@ -53,7 +54,8 @@ class Hardware:
     hbm_bytes: float = 80e9
     hbm_bw: float = 3.35e12
     pcie_bw: float = 25e9          # 单向，训练状态 offload 走这里
-    sync_bw: float = 50e9          # 跨机权重广播的有效带宽（400 Gb/s IB 一条链路）
+    sync_bw: float = 50e9          # 跨机权重广播：一条 400 Gb/s 链路的标称带宽
+    sync_bw_measured: float = 8.5e9  # 同一条链路上广播的实测有效带宽（verl 文档的量级）
 
 
 # ---------------------------------------------------------------- 一步的配置
@@ -67,7 +69,8 @@ class RLConfig:
     L: int = 8192           # 回答平均长度
     L_max: int = 32768      # 回答最大长度（决定长尾）
     gpus: int = 64
-    tp: int = 1             # 推理引擎的张量并行度（一个实例占几张卡）
+    tp: int = 1             # 推理引擎一个实例占几张卡（dense 模型就是 TP 度）
+    dp: int = 1             # 一个实例里有几个 DP 副本（MoE：32 卡 = TP 8 × DP 4）
     ppo: bool = False       # PPO：多一个价值模型
     reward_model: bool = False  # 用奖励模型（否则是规则 / 验证器，不占 GPU）
     recompute_old_logprob: bool = True  # 训练器重算 log pi_old（训推不一致的默认做法）
@@ -116,7 +119,9 @@ def ledger(m: ModelSpec, c: RLConfig, hw: Hardware):
     instances = c.gpus // c.tp
     usable = hw.hbm_bytes * c.tp * (1 - c.overhead_frac) - per_gpu_rollout_w * c.tp
     # 连续批处理下在飞的序列平均只生成到一半：按 P + L/2 估每条的 KV，得到一个实例的稳态并发
-    kv_per_seq_avg = (c.P + c.L / 2) * m.kv_bytes_per_token
+    # MLA 的 KV 不随 TP 切开，一条序列在它那个 DP 副本的 tp / dp 张卡上各占一份
+    kv_copies = 1 if m.kv_split_by_tp else c.tp // c.dp
+    kv_per_seq_avg = (c.P + c.L / 2) * m.kv_bytes_per_token * kv_copies
     concurrent = max(1, int(usable // kv_per_seq_avg))
     concurrent = min(concurrent, math.ceil(seqs / instances))    # 序列不够多时并发由序列数决定
     kv_inflight = concurrent * kv_per_seq_avg
@@ -150,7 +155,7 @@ def ledger(m: ModelSpec, c: RLConfig, hw: Hardware):
         waves=seqs / (instances * concurrent), t_gen=t_gen, t_tail=t_tail, mfu_decode=mfu_decode,
         tok_s_gpu=concurrent / t_decode_step / c.tp,
         t_prefill=t_prefill, t_fwd=t_fwd, t_train=t_train, t_switch=t_switch, t_sync=t_sync,
-        t_step=t_step, step_mfu=step_mfu,
+        t_step=t_step, step_mfu=step_mfu, t_sync_measured=w_bytes / hw.sync_bw_measured,
     )
 
 
@@ -178,8 +183,9 @@ def report(m: ModelSpec, c: RLConfig, hw: Hardware):
     print("  -- 时间（秒）")
     for k, v in (("生成（含长尾 %.0fs）" % r["t_tail"], r["t_gen"]), ("prompt prefill", r["t_prefill"]),
                  ("参考/旧策略/RM 前向", r["t_fwd"]), ("训练", r["t_train"]),
-                 ("显存切换（共置）", r["t_switch"]), ("权重同步", r["t_sync"])):
+                 ("显存切换（共置）", r["t_switch"]), ("权重同步（标称带宽）", r["t_sync"])):
         print(f"     {k:<22}{v:8.1f}   {100 * v / r['t_step']:5.1f}%")
+    print(f"     按实测有效带宽 {hw.sync_bw_measured / 1e9:.1f} GB/s，权重同步是 {r['t_sync_measured']:.1f} 秒（未计入墙钟）")
     print(f"     {'一步墙钟':<22}{r['t_step']:8.1f}   decode 步 {1000 * r['t_decode_step']:.1f} ms，"
           f"每卡 {r['tok_s_gpu']:.0f} token/s，decode MFU {100 * r['mfu_decode']:.1f}%")
     print(f"  -- 全步 MFU {100 * r['step_mfu']:.1f}%   ({fmt(r['f_total'], 'FLOP')} / "
@@ -199,7 +205,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", choices=MODELS, default=None)
     ap.add_argument("--profile", choices=PROFILES, default=None)
-    for f in ("B", "G", "P", "L", "L_max", "gpus", "tp"):
+    for f in ("B", "G", "P", "L", "L_max", "gpus", "tp", "dp"):
         ap.add_argument(f"--{f}", type=int)
     ap.add_argument("--ppo", action="store_true")
     ap.add_argument("--rm", action="store_true", help="用奖励模型而不是规则奖励")
@@ -210,10 +216,10 @@ def main():
         report(MODELS["8b"], PROFILES["chat"], hw)
         report(MODELS["8b"], PROFILES["reasoning"], hw)
         report(MODELS["32b"], replace(PROFILES["reasoning"], tp=2), hw)
-        report(MODELS["dsv3"], replace(PROFILES["reasoning"], gpus=256, tp=32), hw)
+        report(MODELS["dsv3"], replace(PROFILES["reasoning"], gpus=256, tp=32, dp=4), hw)
         return
     c = PROFILES[a.profile or "reasoning"]
-    over = {f: getattr(a, f) for f in ("B", "G", "P", "L", "L_max", "gpus", "tp") if getattr(a, f) is not None}
+    over = {f: getattr(a, f) for f in ("B", "G", "P", "L", "L_max", "gpus", "tp", "dp") if getattr(a, f) is not None}
     c = replace(c, ppo=a.ppo, reward_model=a.rm, recompute_old_logprob=not a.no_recompute, **over)
     report(MODELS[a.model or "8b"], c, hw)
 

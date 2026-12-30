@@ -11,7 +11,7 @@
 namespace py = pybind11;
 using namespace minic10;
 
-// 参数已经转成 C++ 类型，计算时不再碰 Python 对象，所以可以放开 GIL
+// 参数已经转成 C++ 类型，计算时不再碰 Python 对象，所以可以释放 GIL
 static Tensor py_add(const Tensor& a, const Tensor& b) {
   py::gil_scoped_release no_gil;
   return add(a, b);

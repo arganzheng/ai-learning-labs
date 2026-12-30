@@ -16,7 +16,7 @@ void add(uint64_t a, uint64_t b, uint64_t excluded = 0) {
 }
 
 int main() {
-  uint64_t x = bit(CUDA) | bit(Autograd);        // 在 GPU 上、需要梯度
+  uint64_t x = bit(CUDA) | bit(Autograd);        // 在 GPU 上、要经过自动求导
   uint64_t y = bit(CUDA);
   add(x, y);
   std::printf("--\n");

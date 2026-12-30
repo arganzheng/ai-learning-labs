@@ -95,6 +95,9 @@ if command -v "$PYCONFIG" >/dev/null; then
   run ${CC:-cc} -fPIC -fvisibility=hidden $("$PYCONFIG" --includes) -shared $undef demo.c -o "$out/demo.so"
   if [ "$(uname)" = Linux ]; then nm -D "$out/demo.so" | grep ' T '; else nm -gU "$out/demo.so"; fi
   (cd "$out" && "${PYCONFIG%-config}" -c 'import demo; print(demo)')
+  # the file name must match PyInit_<name>
+  cp "$out/demo.so" "$out/fast_ops.so"
+  must_fail "${PYCONFIG%-config}" -c "import sys; sys.path.insert(0, '$out'); import fast_ops"
 fi
 
 title "6. error messages"

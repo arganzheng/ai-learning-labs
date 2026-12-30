@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 IMG=rdma-lab:1; DEV=/dev/infiniband/uverbs0
 say() { printf '\n### %s\n' "$*"; }
 run() { printf '$ %s\n' "$*"; "$@" 2>&1; }
-d() { run docker run --rm "$@"; }
+d() { docker run --rm "$@" 2>&1; }
 cleanup() { docker rm -f srv >/dev/null 2>&1; sudo rdma system set netns shared >/dev/null 2>&1; sudo rdma link del rxe0 >/dev/null 2>&1; }
 trap cleanup EXIT
 
@@ -31,13 +31,13 @@ d $IMG sh -c 'ls /sys/class/infiniband; ls /dev/infiniband; ibv_devinfo'
 say "2 给设备文件"
 d --device $DEV $IMG sh -c 'ls /dev/infiniband; ibv_devinfo | head -20'
 
-# 一对容器，同一个网络命名空间配置；$1 是说明，$2 是给两边的 docker 参数
-pair() { say "$1"; shift; docker rm -f srv >/dev/null 2>&1
+# 一对容器跑 ib_write_bw：$1 是说明，其余是给两边的 docker 参数
+pair() { say "$1"; shift; docker rm -f srv >/dev/null 2>&1; echo "docker 参数：--device $DEV $*"
   docker run -d --name srv "$@" --device $DEV $IMG ib_write_bw -d rxe0 -x "$V4" -s 65536 -n 200 -F >/dev/null; sleep 2
   local ip; ip=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' srv); [ -n "$ip" ] && [ "$ip" != "invalid IP" ] || ip=127.0.0.1
-  d "$@" --device $DEV $IMG sh -c "echo \"ulimit -l: \$(ulimit -l)\"; grep CapEff /proc/self/status; capsh --decode=\$(awk '/CapEff/{print \$2}' /proc/self/status) | grep -o cap_ipc_lock || echo '没有 cap_ipc_lock'
-    timeout 60 ib_write_bw -d rxe0 -x $V4 -s 65536 -n 200 -F $ip; echo \"退出码 \$?\""
-  echo "--- server"; docker logs srv 2>&1 | tail -6; docker rm -f srv >/dev/null 2>&1; }
+  d "$@" --device $DEV $IMG sh -c "echo \"ulimit -l   \$(ulimit -l)\"; echo \"CapEff      \$(awk '/CapEff/{print \$2}' /proc/self/status)  \$(capsh --decode=\$(awk '/CapEff/{print \$2}' /proc/self/status) | grep -o cap_ipc_lock || echo 没有 cap_ipc_lock)\"
+    timeout 60 ib_write_bw -d rxe0 -x $V4 -s 65536 -n 200 -F $ip >/tmp/o 2>&1; r=\$?; grep -iE 'MR|resources|GID index|GID:|#bytes|^ 65536' /tmp/o | grep -v 'QPs'; echo \"退出码 \$r\""
+  docker rm -f srv >/dev/null 2>&1; }
 
 pair "3 能锁的内存只有 64 KB，也没有 IPC_LOCK" --network host --ulimit memlock=65536:65536
 pair "4 加上 IPC_LOCK，memlock 仍是 64 KB" --network host --ulimit memlock=65536:65536 --cap-add IPC_LOCK
@@ -46,13 +46,19 @@ pair "6 容器用自己的 netns，GID 还是宿主机网卡的" --ulimit memloc
 say "6 容器自己的 netns 里，GID 表读到什么"
 d --device $DEV $IMG sh -c "ip -br addr; cat /sys/class/infiniband/rxe0/ports/1/gids/$V4; cat /sys/class/infiniband/rxe0/ports/1/gid_attrs/ndevs/$V4"
 
-say "7 netns 改成 exclusive：设备只归一个 netns"
-if run sudo rdma system set netns exclusive; then
-  run rdma system; echo "宿主机："; run rdma link
-  echo "容器："; d --device $DEV $IMG sh -c 'rdma link; ls /sys/class/infiniband; ibv_devinfo'
-  docker run -d --name srv --device $DEV $IMG sleep 300 >/dev/null
-  pid=$(docker inspect -f '{{.State.Pid}}' srv)
-  run sudo rdma dev set rxe0 netns "$pid"
-  echo "移进容器之后，宿主机："; run rdma link; echo "容器："; run docker exec srv sh -c 'rdma link; ibv_devinfo | head -6'
-fi
+say "7 netns 改成 exclusive：已经有别的网络命名空间时改不了"
+run sudo rdma system set netns exclusive
+say "7 重新加载内核模块，加载时就设成 exclusive"
+sudo rdma link del rxe0; docker rm -f srv >/dev/null 2>&1
+sudo modprobe -r rdma_rxe; for m in rdma_ucm rdma_cm iw_cm ib_cm ib_uverbs ib_umad ib_core; do sudo modprobe -r $m 2>/dev/null; done
+run sudo modprobe ib_core netns_mode=0; sudo modprobe rdma_rxe; sudo rdma link add rxe0 type rxe netdev "$NIC"
+run rdma system
+echo "[宿主机]"; run rdma link
+echo "[容器]"; d --device $DEV $IMG sh -c 'echo "sysfs: $(ls /sys/class/infiniband)"; ibv_devinfo | head -4'
+say "7 把设备移进一个容器的 netns"
+docker run -d --name srv --device $DEV $IMG sleep 300 >/dev/null
+run sudo rdma dev set rxe0 netns "$(docker inspect -f '{{.State.Pid}}' srv)"
+echo "[宿主机]"; run rdma link
+echo "[这个容器]"; docker exec srv sh -c 'rdma link; ibv_devinfo | head -4' 2>&1
+echo "[另一个容器]"; d --device $DEV $IMG sh -c 'ibv_devinfo | head -4'
 exit 0

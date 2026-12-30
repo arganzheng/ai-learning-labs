@@ -1,0 +1,14 @@
+# 一个控制面 + 4 个 worker；run.sh 给每个 worker 报 8 张假 GPU，合计 32 张
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+featureGates:                 # 只有 native/ 用到，v1.38 默认关
+  GenericWorkload: true
+  TopologyAwareWorkloadScheduling: true
+runtimeConfig:
+  scheduling.k8s.io/v1beta1: "true"
+nodes:
+- role: control-plane
+- role: worker
+- role: worker
+- role: worker
+- role: worker

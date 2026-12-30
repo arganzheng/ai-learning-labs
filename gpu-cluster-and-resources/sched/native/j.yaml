@@ -1,0 +1,19 @@
+# 任务 J：4 个 Pod，每个 8 卡，由 kube-scheduler 逐个调度
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: j
+spec:
+  parallelism: 4
+  completions: 4
+  template:
+    spec:
+      restartPolicy: Never
+      terminationGracePeriodSeconds: 0
+      containers:
+      - name: main
+        image: sched-lab/ddp:1
+        command: ["sleep", "3600"]
+        resources:
+          limits:
+            nvidia.com/gpu: "8"

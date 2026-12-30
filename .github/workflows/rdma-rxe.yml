@@ -1,0 +1,20 @@
+name: rdma-rxe
+
+# gpu-cluster-and-resources/rdma: what a container needs for RDMA, checked with Soft-RoCE, no RDMA NIC needed.
+on:
+  workflow_dispatch:
+  push:
+    paths: ["gpu-cluster-and-resources/rdma/**", ".github/workflows/rdma-rxe.yml"]
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: run
+        shell: bash  # pipefail
+        run: gpu-cluster-and-resources/rdma/run.sh 2>&1 | tee out.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: out, path: out.txt}

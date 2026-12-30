@@ -1,0 +1,42 @@
+# 自定义 mig-parted 配置：在默认配置之外加一个 "two-services" 几何
+# 由 ClusterPolicy.spec.migManager.config.name 引用；键名必须是 config.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: custom-mig-parted-config
+  namespace: gpu-operator
+data:
+  config.yaml: |-
+    version: v1
+    mig-configs:
+      all-disabled:
+        - devices: all
+          mig-enabled: false
+      # A100 40GB：两个 3g.20gb（核心问题的方案一，本章用这个）
+      two-services:
+        - devices: all
+          mig-enabled: true
+          mig-devices:
+            "3g.20gb": 2
+      # 4 卡节点：只切第 0 张卡，其余整卡留给训练（同节点混合，本章不用）
+      gpu0-only:
+        - devices: [0]
+          mig-enabled: true
+          mig-devices:
+            "3g.20gb": 2
+        - devices: [1, 2, 3]
+          mig-enabled: false
+---
+apiVersion: nvidia.com/v1
+kind: ClusterPolicy
+metadata:
+  name: cluster-policy
+spec:
+  mig:
+    strategy: mixed          # 上报 nvidia.com/mig-3g.20gb 而非 nvidia.com/gpu
+  migManager:
+    enabled: true
+    config:
+      name: custom-mig-parted-config
+      default: all-disabled
+  # ……其余字段省略

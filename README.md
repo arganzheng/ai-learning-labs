@@ -19,7 +19,7 @@
 | [`post-training/`](post-training/) | 后训练：从 SFT 到可验证奖励 | 算法 L5 | PyTorch + transformers / trl / peft；MPS 或 CUDA |
 | [`rl-post-training-infra/`](rl-post-training-infra/) | RL 后训练基础设施：rollout 与训练如何共享一组 GPU | Infra L4（11） | 纯 Python（账本）；后续实验需 verl + 8 卡 |
 | [`diffusion-inference-infra/`](diffusion-inference-infra/) | 多模态与生成模型的推理基础设施：从一张图的编码到一段视频的生成 | Infra L4（12） | 纯 Python（账本） |
-| [`gpu-cluster-and-resources/`](gpu-cluster-and-resources/) | 集群与资源：把一组 GPU 节点变成可调度、可维修的资源池（《集群可靠性》的备机数、熔断上限与检查开销） | Infra 14 | Python 标准库 |
+| [`gpu-cluster-and-resources/`](gpu-cluster-and-resources/) | 集群与资源：把一组 GPU 节点变成可调度、可维修的资源池（备机数与检查开销；kind 里跑 DRA、gang、借用与回收；Soft-RoCE；checkpoint 写法） | Infra 14 | Python 标准库、docker、kind |
 | [`performance-diagnosis/`](performance-diagnosis/) | 全栈性能诊断：从现象追到根因（5 篇正文的诊断脚本，和 CPU 配额限流的复现） | Infra 18 | 多数用 Python 标准库或 CPU 上的 PyTorch；复现要 Linux + Docker；少数要 NVIDIA GPU |
 | [`coding-interview/`](coding-interview/) | 面试手撕代码：从 LeetCode 中等题到 Transformer 组件（19 篇） | 独立系列，不属于三张地图 | `python/` 标准库；`java/` JDK 21；`ai/` numpy + torch（CPU）；`infra/` C++17 + make |
 

@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: volcano-scheduler-configmap
+  namespace: volcano-system
+data:
+  volcano-scheduler.conf: |
+    actions: "enqueue, allocate, reclaim, backfill"
+    tiers:                       # 所有插件放在同一层：gang 的否决才拦得住 capacity
+    - plugins:
+      - name: priority
+      - name: gang
+        enablePreemptable: false
+      - name: conformance
+      - name: overcommit
+        arguments:
+          overcommit-factor: 1.5
+      - name: drf
+        enablePreemptable: false
+      - name: predicates
+      - name: capacity          # 换掉默认的 proportion，deserved / capability 才有人解释
+      - name: nodeorder
+      - name: binpack

@@ -1,0 +1,16 @@
+name: k8s-basics
+
+# gpu-cluster-and-resources/k8s-basics: RBAC seen from inside a Pod, in kind.
+on:
+  workflow_dispatch:
+  push:
+    paths: ["gpu-cluster-and-resources/k8s-basics/**", ".github/workflows/k8s-basics.yml"]
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: kind create cluster && kubectl version
+      - run: gpu-cluster-and-resources/k8s-basics/rbac.sh

@@ -1,0 +1,248 @@
+Creating cluster "sched-lab" ...
+ • Ensuring node image (kindest/node:v1.38.0) 🖼️  ...
+ ✓ Ensuring node image (kindest/node:v1.38.0) 🖼️
+ • Preparing nodes 📦 📦 📦 📦 📦   ...
+ ✓ Preparing nodes 📦 📦 📦 📦 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Joining worker nodes 🚜  ...
+ ✓ Joining worker nodes 🚜
+ • Waiting ≤ 5m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 5m0s for control-plane = Ready ⏳
+ • Ready after 7s 💚
+Set kubectl context to "kind-sched-lab"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-sched-lab
+
+Not sure what to do next? 😅  Check out https://kind.sigs.k8s.io/docs/user/quick-start/
+
+### 0 4 台机器，每台 8 张（假）GPU，两台一个 rack
+$ kubectl get nodes -l nvidia.com/gpu.present=true -o custom-columns=NAME:.metadata.name,GPU:.status.allocatable.nvidia\.com/gpu,RACK:.metadata.labels.cloud\.provider\.com/topology-rack
+NAME                GPU   RACK
+sched-lab-worker    8     r1
+sched-lab-worker2   8     r1
+sched-lab-worker3   8     r2
+sched-lab-worker4   8     r2
+
+### 1 原生调度器：J 要 4 × 8 卡，只有 3 台空机；K 要 1 × 8 卡，后提交
+pod/fragment created
+job.batch/j created
+job.batch/k created
+$ kubectl -n default get pods -o custom-columns=NAME:.metadata.name,STATUS:.status.phase,NODE:.spec.nodeName --sort-by=.metadata.name
+NAME       STATUS    NODE
+fragment   Running   sched-lab-worker
+j-4sxlp    Running   sched-lab-worker3
+j-dzqsr    Pending   <none>
+j-q7jkk    Running   sched-lab-worker2
+j-z8522    Running   sched-lab-worker4
+k-2772b    Pending   <none>
+已占用 26 / 32 张卡
+0/5 nodes are available: 1 node(s) had untolerated taint(s), 4 Insufficient nvidia.com/gpu. preemption: 0/5 nodes are available: 1 Preemption is not helpful for scheduling, 4 No preemption victims found for incoming pod.
+
+### 2 原生 PodGroup：同样的 J 和 K
+podgroup.scheduling.k8s.io/j-gang created
+job.batch/j-gang created
+job.batch/k created
+$ kubectl -n default get pods -o custom-columns=NAME:.metadata.name,STATUS:.status.phase,NODE:.spec.nodeName --sort-by=.metadata.name
+NAME           STATUS    NODE
+fragment       Running   sched-lab-worker
+j-gang-hqkwv   Pending   <none>
+j-gang-hskcj   Pending   <none>
+j-gang-t2m8r   Pending   <none>
+j-gang-ts72t   Pending   <none>
+k-cjsv2        Running   sched-lab-worker4
+已占用 10 / 32 张卡
+{
+  "conditions": [
+    {
+      "lastTransitionTime": "2026-12-30T15:53:26Z",
+      "message": "0/1 placements are available, first placement status: scheduling policy's minimum threshold (4) cannot be satisfied: 3 scheduled, 1 unschedulable, 0 not-evaluated, deallocation and deletion of ResourceClaims completed, pod group preemption: No preemption victims found for incoming preemptor",
+      "reason": "Unschedulable",
+      "status": "False",
+      "type": "PodGroupInitiallyScheduled"
+    }
+  ]
+}
+
+### 2 删掉碎片和 K，4 台都空出来
+$ kubectl -n default get pods -o custom-columns=NAME:.metadata.name,STATUS:.status.phase,NODE:.spec.nodeName --sort-by=.metadata.name
+NAME           STATUS    NODE
+j-gang-hqkwv   Running   sched-lab-worker4
+j-gang-hskcj   Running   sched-lab-worker2
+j-gang-t2m8r   Running   sched-lab-worker3
+j-gang-ts72t   Running   sched-lab-worker
+
+### 2 拓扑约束：rack r1 里有一台不空，2 个 Pod 只能去 r2
+pod/fragment created
+podgroup.scheduling.k8s.io/rack-gang created
+job.batch/rack-gang created
+$ kubectl -n default get pods -o custom-columns=NAME:.metadata.name,STATUS:.status.phase,NODE:.spec.nodeName --sort-by=.metadata.name
+NAME              STATUS    NODE
+fragment          Running   sched-lab-worker
+rack-gang-24vk6   Running   sched-lab-worker3
+rack-gang-9dd6z   Running   sched-lab-worker4
+
+### 3 Kueue：装 Trainer v2.4.0 与 Kueue v0.21.2
+
+### 3 A 提交 32 卡的 T：自己 16 + 借 B 的 16
+$ kubectl -n team-a get workloads.kueue.x-k8s.io
+NAME               QUEUE   RESERVED IN   ADMITTED   FINISHED   AGE
+trainjob-t-17965   gpu     team-a        True                  16s
+$ kubectl -n team-a get pods -o custom-columns=NAME:.metadata.name,STATUS:.status.phase,NODE:.spec.nodeName --sort-by=.metadata.name
+NAME               STATUS    NODE
+t-node-0-0-5n9gr   Running   sched-lab-worker3
+t-node-0-1-7wqd6   Running   sched-lab-worker4
+t-node-0-2-98kc6   Running   sched-lab-worker
+t-node-0-3-nl4xr   Running   sched-lab-worker2
+team-a  已用 32  其中借入 16
+team-b  已用 0  其中借入 0
+{"suspend":false,"runtimePatches":[{"manager":"kueue.x-k8s.io/manager","time":"2026-12-30T15:57:42Z","trainingRuntimeSpec":{"template":{"spec":{"replicatedJobs":[{"name":"node","template":{"spec":{"template":{"metadata":{"annotations":{"kueue.x-k8s.io/workload":"trainjob-t-17965"},"labels":{"kueue.x-k8s.io/cluster-queue-name":"team-a","kueue.x-k8s.io/local-queue-name":"gpu","kueue.x-k8s.io/podset":"node"}},"spec":{"nodeSelector":{"nvidia.com/gpu.present":"true"}}}}}}]}}}}]}
+rank 0/4 on t-node-0-0: all_reduce -> 6.0
+
+### 3 B 提交 16 卡的 b，reclaimWithinCohort 是默认的 Never：B 等
+trainjob.trainer.kubeflow.org/b created
+$ kubectl -n team-b get workloads.kueue.x-k8s.io
+NAME               QUEUE   RESERVED IN   ADMITTED   FINISHED   AGE
+trainjob-b-10802   gpu                   False                 15s
+trainjob-b-10802  QuotaReserved=False  WaitingForQuota  couldn't assign flavors to pod set node: insufficient unused quota for nvidia.com/gpu in flavor gpu-default, 16 more needed
+trainjob-b-10802  Admitted=False  NoReservation  The workload has no reservation
+trainjob-b-10802  PodsReady=False  WaitForStart  Not all pods are ready or succeeded
+suspend=true
+No resources found in team-b namespace.
+team-a  已用 32  其中借入 16
+team-b  已用 0  其中借入 0
+
+### 3 把 B 的 reclaimWithinCohort 改成 Any：T 整个被收回
+$ kubectl patch clusterqueue team-b --type=merge -p {"spec":{"preemption":{"reclaimWithinCohort":"Any"}}}
+clusterqueue.kueue.x-k8s.io/team-b patched
+trainjob-t-17965  QuotaReserved=False  WaitingForQuota  couldn't assign flavors to pod set node: insufficient unused quota for nvidia.com/gpu in flavor gpu-default, 16 more needed
+trainjob-t-17965  Evicted=True  Preempted  Preempted to accommodate a workload (UID: 041de9e3-ad84-43c7-be45-aad72630bdc8, JobUID: 82c94fba-d0dd-4c08-bf3d-311f50365ddb) due to reclamation within the cohort; preemptor path: /gpu-pool/team-b; preemptee path: /gpu-pool/team-a
+trainjob-t-17965  Admitted=False  NoReservation  The workload has no reservation
+trainjob-t-17965  Preempted=True  InCohortReclamation  Preempted to accommodate a workload (UID: 041de9e3-ad84-43c7-be45-aad72630bdc8, JobUID: 82c94fba-d0dd-4c08-bf3d-311f50365ddb) due to reclamation within the cohort; preemptor path: /gpu-pool/team-b; preemptee path: /gpu-pool/team-a
+trainjob-t-17965  Requeued=True  Preempted  Preempted to accommodate a workload (UID: 041de9e3-ad84-43c7-be45-aad72630bdc8, JobUID: 82c94fba-d0dd-4c08-bf3d-311f50365ddb) due to reclamation within the cohort; preemptor path: /gpu-pool/team-b; preemptee path: /gpu-pool/team-a
+trainjob-t-17965  PodsReady=False  WaitForStart  Not all pods are ready or succeeded
+suspend=true
+No resources found in team-a namespace.
+$ kubectl -n team-b get pods -o custom-columns=NAME:.metadata.name,STATUS:.status.phase,NODE:.spec.nodeName --sort-by=.metadata.name
+NAME               STATUS    NODE
+b-node-0-0-45rl5   Running   sched-lab-worker3
+b-node-0-1-vtbc4   Running   sched-lab-worker
+team-a  已用 0  其中借入 0
+team-b  已用 16  其中借入 0
+
+### 3 b 跑完，T 重新准入
+$ kubectl -n team-a get workloads.kueue.x-k8s.io
+NAME               QUEUE   RESERVED IN   ADMITTED   FINISHED   AGE
+trainjob-t-17965   gpu     team-a        True                  82s
+$ kubectl -n team-b get workloads.kueue.x-k8s.io
+NAME               QUEUE   RESERVED IN   ADMITTED   FINISHED   AGE
+trainjob-b-10802   gpu     team-b        True       True       66s
+team-a  已用 32  其中借入 16
+team-b  已用 0  其中借入 0
+
+### 4 Volcano 1.16.1：默认配置，只把 proportion 换成 capacity
+$ kubectl -n team-a get podgroups.scheduling.volcano.sh -o custom-columns=NAME:.metadata.name,PHASE:.status.phase,MINMEMBER:.spec.minMember
+NAME                                     PHASE     MINMEMBER
+t-3613e776-8a22-446f-85d9-df4a33212c43   Running   4
+$ kubectl -n team-a get pods -o custom-columns=NAME:.metadata.name,STATUS:.status.phase,NODE:.spec.nodeName --sort-by=.metadata.name
+NAME         STATUS    NODE
+t-master-0   Running   sched-lab-worker3
+t-worker-0   Running   sched-lab-worker4
+t-worker-1   Running   sched-lab-worker
+t-worker-2   Running   sched-lab-worker2
+rank 0/4 on t-master-0: all_reduce -> 6.0
+
+### 4.1 b 的模板只写 limits：minResources 里没有 GPU，入队检查放行
+job.batch.volcano.sh/b created
+{"count/pods":"2","cpu":"200m","memory":"1Gi","pods":"2","requests.cpu":"200m","requests.memory":"1Gi"}
+$ kubectl -n team-b get podgroups.scheduling.volcano.sh -o custom-columns=NAME:.metadata.name,PHASE:.status.phase,MINMEMBER:.spec.minMember
+NAME                                     PHASE     MINMEMBER
+b-4f2e8ff4-215c-4b8b-a2c8-a3112ab4bc3e   Inqueue   2
+$ kubectl -n team-b get pods -o custom-columns=NAME:.metadata.name,STATUS:.status.phase,NODE:.spec.nodeName --sort-by=.metadata.name
+NAME         STATUS    NODE
+b-master-0   Pending   <none>
+b-worker-0   Pending   <none>
+
+### 4.2 requests 也写上：32 x 1.2 - 32 = 6.4 < 16，b 停在 Pending，没有 Pod
+job.batch.volcano.sh/b created
+{"count/pods":"2","cpu":"200m","memory":"1Gi","nvidia.com/gpu":"16","pods":"2","requests.cpu":"200m","requests.memory":"1Gi","requests.nvidia.com/gpu":"16"}
+$ kubectl -n team-b get podgroups.scheduling.volcano.sh -o custom-columns=NAME:.metadata.name,PHASE:.status.phase,MINMEMBER:.spec.minMember
+NAME                                     PHASE     MINMEMBER
+b-c5814143-0aaf-4e77-bf69-4652ea40ed25   Pending   2
+condition  null  null  null
+event  Unschedulable  0/0 tasks in gang unschedulable: pod group is not ready, 2 minAvailable
+event  Unschedulable  2/2 tasks in gang unschedulable: pod group is not ready, 2 Pending, 2 minAvailable; Pending: 2 Unschedulable. Node: b-worker-0: 0/5 nodes are unavailable: 5 Insufficient nvidia.com/gpu.
+event  Unschedulable  resource in cluster is overused: overused nvidia.com/gpu
+No resources found in team-b namespace.
+
+### 4.3 加 reclaim，overcommit-factor 1.5：T 被拆掉 2 个 Pod
+job.batch.volcano.sh/b created
+$ kubectl -n team-b get pods -o custom-columns=NAME:.metadata.name,STATUS:.status.phase,NODE:.spec.nodeName --sort-by=.metadata.name
+NAME         STATUS    NODE
+b-master-0   Running   sched-lab-worker
+b-worker-0   Running   sched-lab-worker4
+$ kubectl -n team-a get pods -o custom-columns=NAME:.metadata.name,STATUS:.status.phase,NODE:.spec.nodeName --sort-by=.metadata.name
+NAME         STATUS    NODE
+t-worker-0   Running   sched-lab-worker3
+t-worker-1   Running   sched-lab-worker2
+已占用 32 / 32 张卡
+--- 40 秒后
+NAME         READY   STATUS    RESTARTS   AGE
+t-master-0   0/1     Pending   0          10s
+t-worker-0   0/1     Pending   0          9s
+t-worker-1   0/1     Pending   0          9s
+t-worker-2   0/1     Pending   0          10s
+$ kubectl -n team-a get podgroups.scheduling.volcano.sh -o custom-columns=NAME:.metadata.name,PHASE:.status.phase,MINMEMBER:.spec.minMember
+NAME                                     PHASE     MINMEMBER
+t-4f7540dc-c362-4304-be4f-e8d258b6ab82   Inqueue   4
+{"phase":"Pending","retryCount":1,"version":1}
+
+### 4.4 还是 reclaim，但所有插件放在同一层 tier：动不了 T，b 一直 Inqueue
+job.batch.volcano.sh/b created
+$ kubectl -n team-b get podgroups.scheduling.volcano.sh -o custom-columns=NAME:.metadata.name,PHASE:.status.phase,MINMEMBER:.spec.minMember
+NAME                                     PHASE     MINMEMBER
+b-70f2abce-422d-4041-9e70-85953eec3aa9   Inqueue   2
+$ kubectl -n team-b get pods -o custom-columns=NAME:.metadata.name,STATUS:.status.phase,NODE:.spec.nodeName --sort-by=.metadata.name
+NAME         STATUS    NODE
+b-master-0   Pending   <none>
+b-worker-0   Pending   <none>
+$ kubectl -n team-a get pods -o custom-columns=NAME:.metadata.name,STATUS:.status.phase,NODE:.spec.nodeName --sort-by=.metadata.name
+NAME         STATUS    NODE
+t-master-0   Running   sched-lab-worker3
+t-worker-0   Running   sched-lab-worker4
+t-worker-1   Running   sched-lab-worker2
+t-worker-2   Running   sched-lab-worker
+
+### 4.5 换成 gangreclaim：T 整个被驱逐
+job.batch.volcano.sh/b created
+$ kubectl -n team-b get pods -o custom-columns=NAME:.metadata.name,STATUS:.status.phase,NODE:.spec.nodeName --sort-by=.metadata.name
+NAME         STATUS    NODE
+b-master-0   Running   sched-lab-worker4
+b-worker-0   Running   sched-lab-worker2
+$ kubectl -n team-a get pods -o custom-columns=NAME:.metadata.name,STATUS:.status.phase,NODE:.spec.nodeName --sort-by=.metadata.name
+NAME         STATUS    NODE
+t-master-0   Pending   <none>
+t-worker-0   Pending   <none>
+t-worker-1   Pending   <none>
+t-worker-2   Pending   <none>
+已占用 16 / 32 张卡
+--- 40 秒后
+NAME         READY   STATUS    RESTARTS   AGE
+t-master-0   0/1     Pending   0          42s
+t-worker-0   0/1     Pending   0          42s
+t-worker-1   0/1     Pending   0          42s
+t-worker-2   0/1     Pending   0          42s
+$ kubectl -n team-a get podgroups.scheduling.volcano.sh -o custom-columns=NAME:.metadata.name,PHASE:.status.phase,MINMEMBER:.spec.minMember
+NAME                                     PHASE     MINMEMBER
+t-8f737f51-3995-4ea9-a165-52bb33c64422   Inqueue   4
+
+### 清理
+Deleting cluster "sched-lab" ...
+Deleted nodes: ["sched-lab-worker3" "sched-lab-control-plane" "sched-lab-worker" "sched-lab-worker2" "sched-lab-worker4"]

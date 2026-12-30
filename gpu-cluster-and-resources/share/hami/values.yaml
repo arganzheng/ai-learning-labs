@@ -1,0 +1,14 @@
+# helm install hami hami-charts/hami -n kube-system --version 2.11.1 -f share/hami/values.yaml
+scheduler:
+  defaultSchedulerPolicy:
+    nodeSchedulerPolicy: binpack     # 共享负载集中到少数节点
+    gpuSchedulerPolicy: spread       # 节点内摊到各卡
+devicePlugin:
+  nvidiaNodeSelector:
+    gpu: "on"                        # 只接管打了 gpu=on 的节点
+devices:
+  nvidia:
+    deviceSplitCount: 10             # 每张卡最多 10 个 vGPU
+    deviceMemoryScaling: 1           # 不超卖显存
+    gpuCorePolicy: default
+    runtimeClassName: nvidia         # Operator 的 CDI 模式不把 nvidia 设成默认运行时

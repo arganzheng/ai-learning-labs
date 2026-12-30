@@ -1,0 +1,117 @@
+
+### 0 宿主机上的 RDMA 设备
+$ uname -r
+7.0.0-1024-azure
+$ rdma link
+link rxe0/1 state ACTIVE physical_state LINK_UP netdev eth0 
+$ rdma system
+netns shared privileged-qkey off monitor on copy-on-fork on
+$ ls /dev/infiniband
+by-ibdev
+uverbs0
+
+### 0 GID 表：每个 IP 生成一条，RoCE v2
+GID[0]  fe80:0000:0000:0000:72a8:a5ff:feb1:af75  RoCE v2  eth0
+GID[1]  0000:0000:0000:0000:0000:ffff:0a01:0072  RoCE v2  eth0
+IPv4 对应的 GID 下标：1
+
+### 1 不给设备文件：sysfs 里看得到设备，打不开
+rxe0
+ls: cannot access '/dev/infiniband': No such file or directory
+No IB devices found
+
+### 2 给设备文件
+uverbs0
+hca_id:	rxe0
+	transport:			InfiniBand (0)
+	fw_ver:				0.0.0
+	node_guid:			72a8:a5ff:feb1:af75
+	sys_image_guid:			72a8:a5ff:feb1:af75
+	vendor_id:			0xffffff
+	vendor_part_id:			0
+	hw_ver:				0x0
+	phys_port_cnt:			1
+		port:	1
+			state:			PORT_ACTIVE (4)
+			max_mtu:		4096 (5)
+			active_mtu:		1024 (3)
+			sm_lid:			0
+			port_lid:		0
+			port_lmc:		0x00
+			link_layer:		Ethernet
+
+
+### 3 能锁的内存只有 64 KB，也没有 IPC_LOCK
+docker 参数：--device /dev/infiniband/uverbs0 --network host --ulimit memlock=65536:65536
+ulimit -l   64
+CapEff      00000000a80425fb  没有 cap_ipc_lock
+Couldn't allocate MR
+failed to create mr
+Failed to create MR
+ Couldn't create IB resources
+退出码 1
+
+### 4 加上 IPC_LOCK，memlock 仍是 64 KB
+docker 参数：--device /dev/infiniband/uverbs0 --network host --ulimit memlock=65536:65536 --cap-add IPC_LOCK
+ulimit -l   64
+CapEff      00000000a80465fb  cap_ipc_lock
+ GID index       : 1
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:01:00:114
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:01:00:114
+ #bytes     #iterations    BW peak[MB/sec]    BW average[MB/sec]   MsgRate[Mpps]
+ 65536      200              354.16             253.98 		   0.004064
+退出码 0
+
+### 5 没有 IPC_LOCK，memlock 不限
+docker 参数：--device /dev/infiniband/uverbs0 --network host --ulimit memlock=-1:-1
+ulimit -l   unlimited
+CapEff      00000000a80425fb  没有 cap_ipc_lock
+ GID index       : 1
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:01:00:114
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:01:00:114
+ #bytes     #iterations    BW peak[MB/sec]    BW average[MB/sec]   MsgRate[Mpps]
+ 65536      200              356.12             295.16 		   0.004723
+退出码 0
+
+### 6 容器用自己的 netns，GID 还是宿主机网卡的
+docker 参数：--device /dev/infiniband/uverbs0 --ulimit memlock=-1:-1
+ulimit -l   unlimited
+CapEff      00000000a80425fb  没有 cap_ipc_lock
+ GID index       : 1
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:01:00:114
+ GID: 00:00:00:00:00:00:00:00:00:00:255:255:10:01:00:114
+ #bytes     #iterations    BW peak[MB/sec]    BW average[MB/sec]   MsgRate[Mpps]
+ 65536      200              349.39             263.25 		   0.004212
+退出码 0
+
+### 6 容器自己的 netns 里，GID 表读到什么
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if15        UP             172.17.0.2/16 
+0000:0000:0000:0000:0000:ffff:0a01:0072
+eth0
+
+### 7 netns 改成 exclusive：已经有别的网络命名空间时改不了
+$ sudo rdma system set netns exclusive
+error: Device or resource busy
+
+### 7 重新加载内核模块，加载时就设成 exclusive
+$ sudo modprobe ib_core netns_mode=0
+$ rdma system
+netns exclusive privileged-qkey off monitor on copy-on-fork on
+[宿主机]
+$ rdma link
+link rxe0/1 state ACTIVE physical_state LINK_UP netdev eth0 
+[容器]
+sysfs: 
+No IB devices found
+
+### 7 把设备移进一个容器的 netns
+$ sudo rdma dev set rxe0 netns srv
+error: Operation not supported
+[宿主机]
+$ rdma link
+link rxe0/1 state ACTIVE physical_state LINK_UP netdev eth0 
+[这个容器]
+No IB devices found
+[另一个容器]
+No IB devices found

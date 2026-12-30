@@ -1,0 +1,17 @@
+apiVersion: scheduling.volcano.sh/v1beta1
+kind: Queue
+metadata:
+  name: team-a
+spec:
+  deserved:
+    nvidia.com/gpu: "16"
+  capability:
+    nvidia.com/gpu: "32"
+---
+apiVersion: scheduling.volcano.sh/v1beta1
+kind: Queue
+metadata:
+  name: team-b
+spec:
+  deserved:
+    nvidia.com/gpu: "16"

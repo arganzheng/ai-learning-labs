@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: who
+  namespace: ai-basics
+spec:
+  serviceAccountName: pod-reader
+  containers:
+  - name: main
+    image: curlimages/curl:8.24.0
+    command: [sleep, "3600"]

@@ -7,7 +7,7 @@ namespace minic10 {
 Tensor add(const Tensor& a, const Tensor& b);
 Tensor mul(const Tensor& a, const Tensor& b);
 
-// 手工登记：用算子之前先调用一次
+// 手工注册：用算子之前先调用一次
 void register_add();
 void register_mul();
 

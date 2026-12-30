@@ -1,0 +1,11 @@
+== ex01_self_register
+register add
+register mul
+main start, 2 ops
+12
+== ex02_my_library
+def foo
+main
+== ex03_once
+Table()
+load()

@@ -1,0 +1,41 @@
+== ex01_shape
+Circle area=3.14
+Shape area=4.00
+== ex02_vptr
+sizeof(Plain)=8 sizeof(Circle)=16
+a @1
+b @1
+c @2
+== ex03_missing_const_err
+does not compile, as intended
+== ex04_override_err
+does not compile, as intended
+== ex05_dtor
+~Bad
+--
+~GoodChild
+~Good
+== ex06_slicing
+by_value: Shape
+by_ref: Circle
+== ex07_function_pointer
+7
+7
+12
+sizeof(BinOp)=8
+== ex08_capture_err
+does not compile, as intended
+== ex09_std_function
+11
+11, news=0
+11, news=1
+bad_function_call
+== ex10_function_ref
+30 33
+sizeof(FnRef)=16
+== ex11_move_only_err
+does not compile, as intended
+== ex12_crtp
+Circle area=3
+Square area=4
+sizeof(Circle)=8

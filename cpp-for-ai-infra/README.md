@@ -37,7 +37,7 @@ cd 02-compilation-model && ./run.sh
 cd 02-compilation-model/libtorch && ./run.sh
 ```
 
-## 工程布局、对象与所有权、模板
+## 工程布局、对象与所有权、模板、多态、宏与静态注册
 
 | 目录 | 演示 |
 |---|---|
@@ -45,6 +45,10 @@ cd 02-compilation-model/libtorch && ./run.sh
 | `04-objects-and-ownership-1/` | 栈与堆、拷贝、临时对象、vector 扩容、double free、移动、按值返回、`noexcept` |
 | `05-objects-and-ownership-2/` | RAII、析构顺序、`unique_ptr`、`shared_ptr` / `weak_ptr`、循环引用、二十行的引用计数 |
 | `06-templates/` | 实例化、推导、枚举到类型的映射、lambda 捕获、手写与用宏的 dtype 分派、`ArrayRef` 的最小版、`requires` |
+| `07-polymorphism-1/` | 虚函数与 vptr、漏写 `const`、虚析构、切片、函数指针、`std::function` 何时分配内存、最小的 `function_ref`、CRTP |
+| `08-polymorphism-2/` | 签名不同的函数放进一个数组、登记时记下签名、`union` 加 tag、`std::variant`、从 Stack 取参数、按 key 集合分发 |
+| `09-macros-1/` | `#` 与 `##`、`__COUNTER__`、X-macro、自己写 `CHECK`、异常怎样接、同一文件按指令集编两遍 |
+| `10-macros-2/` | main 之前的自注册、把宏展开成函数头、`dlopen` 时注册、初始化顺序、`std::call_once` |
 
 ```bash
 cd 06-templates && ./run.sh      # 每个目录都一样：编译、运行，输出与 expected.txt 比较

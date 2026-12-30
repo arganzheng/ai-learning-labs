@@ -1,0 +1,31 @@
+== ex01_square
+5 9
+== ex02_stringize
+1 + 2
+__LINE__ 9
+7 8
+== ex03_redefinition_err
+does not compile, as intended
+== ex04_counter
+add
+mul
+== ex05_xmacro
+Float 4
+Double 8
+Long 8
+== ex06_check
+f(1) ok, calls=0
+check failed: x > 0 at line 23: got -3, count 1
+== ex07_function_check
+calls=1
+expensive at line 9
+== ex08_if_else_err
+does not compile, as intended
+== ex09_missing_arg_err
+does not compile, as intended
+== ex10_catch
+IndexError: dim 3 out of range
+RuntimeError: shape mismatch
+== ex11_throw_in_dtor
+using f
+exit code 134

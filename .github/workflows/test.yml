@@ -120,6 +120,10 @@ jobs:
           (cd 04-objects-and-ownership-1 && ./run.sh)
           (cd 05-objects-and-ownership-2 && ./run.sh)
           (cd 06-templates && ./run.sh)
+          (cd 07-polymorphism-1 && ./run.sh)
+          (cd 08-polymorphism-2 && ./run.sh)
+          (cd 09-macros-1 && ./run.sh)
+          (cd 10-macros-2 && ./run.sh)
       - name: mini-c10
         working-directory: cpp-for-ai-infra/mini-c10
         run: ./run.sh

@@ -1,5 +1,5 @@
-"""Python 在 AI-Infra（01）：import 系统 —— spec、loader、meta_path、path_hooks、find_spec、sys.modules。
-https://arganzheng.life/python-language-mechanisms-and-runtime-internals.html
+"""Python 在 AI-Infra（03）：import 系统 —— spec、loader、meta_path、path_hooks、find_spec、sys.modules。
+https://arganzheng.life/python-modules-and-the-import-system.html
 """
 import sys, json, importlib, importlib.util, importlib.machinery
 print("=== json spec")

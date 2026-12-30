@@ -1,5 +1,5 @@
-"""Python 在 AI-Infra（01）：对象模型 —— type、描述符优先级、bound method、__getattr__ / __getattribute__、__new__、MRO、__hash__、__slots__。
-https://arganzheng.life/python-language-mechanisms-and-runtime-internals.html
+"""Python 在 AI-Infra（05）：对象模型 —— type、描述符优先级、bound method、__getattr__ / __getattribute__、__new__、MRO、__hash__、__slots__。
+https://arganzheng.life/python-object-model-and-protocols.html
 """
 print("=== class is object / type")
 class Runner:

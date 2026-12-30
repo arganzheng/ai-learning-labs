@@ -1,5 +1,5 @@
-"""Python 在 AI-Infra（03）：进程池 —— cancel 语义、contextvars 不跨进程、worker 崩溃 -> BrokenProcessPool、有界 mp.Queue。
-https://arganzheng.life/python-concurrency-asynchrony-and-task-collaboration.html
+"""Python 在 AI-Infra（10）：进程池 —— cancel 语义、contextvars 不跨进程、worker 崩溃 -> BrokenProcessPool、有界 mp.Queue。
+https://arganzheng.life/python-concurrency-threads-and-processes.html
 """
 import os, sys, time, multiprocessing as mp, contextvars
 from concurrent.futures import ProcessPoolExecutor, TimeoutError as FTimeout

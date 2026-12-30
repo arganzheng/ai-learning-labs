@@ -1,5 +1,5 @@
-"""Python 在 AI-Infra（01）：协议与控制流 —— property 与 __getattr__ 的坑、super 的 __class__ cell、生成器状态与 close、with 展开、contextmanager、异常链、finally。
-https://arganzheng.life/python-language-mechanisms-and-runtime-internals.html
+"""Python 在 AI-Infra（04、05、06）：协议与控制流 —— property 与 __getattr__ 的坑、super 的 __class__ cell、生成器状态与 close、with 展开、contextmanager、异常链、finally。
+https://arganzheng.life/python-exceptions-and-failure-propagation.html https://arganzheng.life/python-object-model-and-protocols.html https://arganzheng.life/python-decorators-generators-and-context-managers.html
 """
 import sys, dis, inspect
 print("=== property AttributeError masked by __getattr__")

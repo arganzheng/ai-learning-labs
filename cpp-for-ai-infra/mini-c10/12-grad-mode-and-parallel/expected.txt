@@ -1,0 +1,13 @@
+1. main, before the guard: 1
+2. main, inside the guard: 0
+3. another thread, at the same time: 1
+4. main, after a nested guard: 0
+5. main, after the guard: 1
+6. main, left the guard by an exception: 1
+7. main, after a guard without a name: 1
+8. 4 chunks, each element's chunk starts at: 0 0 0 3 3 3 6 6 6 9
+   chunk 0 ran on the calling thread: 1
+9. 4 outer chunks x 2 inner loops -> 8 inner chunks
+10. inside no_grad, grad mode seen by each chunk: 0 1 1 1
+11. caught on the calling thread: chunk 2 failed
+12. sum of add(a, a) = 2e+06

@@ -14,8 +14,8 @@ diff -ru 05-first-tensor 06-kernel-by-dtype
 | `08-dispatcher` | `DispatchKey`、`KernelFunction`、`IValue`、`Dispatcher` | 同一行 `add(a, b)` 按参数跑到 CPU 或 Meta kernel |
 | `09-mini-check` | `MINI_CHECK`、`Error`；`ScalarType` 改由一张表展开 | 报错带条件原文、文件和行号 |
 | `10-self-register` | `MINI_LIBRARY`、`MINI_LIBRARY_IMPL`、`MINI_API` | `main` 之前算子已经登记好；四种链接方式的对照 |
-| `11-grad-mode` | `GradMode`、`NoGradGuard` | 守卫只影响自己的线程 |
-| `12-atomic-and-parallel` | 原子引用计数、`parallel_for` | 8 个线程拷贝同一个 Tensor，计数不丢 |
+| `11-atomic-refcount` | 引用计数改成 `std::atomic` | 8 个线程拷贝同一个 Tensor，计数不丢 |
+| `12-grad-mode-and-parallel` | `GradMode`、`NoGradGuard`、`parallel_for` | 守卫只影响自己的线程；循环切成几块 |
 | `13-python-module` | `_minic10` 模块（pybind11） | 从 Python 调 `add` |
 | `15-full-cmake` | 完整的 `CMakeLists.txt` | 构建类型、开关、`compile_commands.json` |
 | `16-sanitizer` | `USE_ASAN` | 找到一次 use-after-free |

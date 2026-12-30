@@ -10,7 +10,6 @@ add_library(minic10 SHARED
   minic10/util/Exception.cpp
   minic10/core/Allocator.cpp
   minic10/core/Tensor.cpp
-  minic10/core/GradMode.cpp
   minic10/dispatch/Dispatcher.cpp
   minic10/ops/ops.cpp
   minic10/ops/RegisterSchema.cpp

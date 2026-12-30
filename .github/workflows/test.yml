@@ -48,6 +48,7 @@ jobs:
           python pack_balance.py | diff expected/pack_balance.txt -
           python frozen_placement_ledger.py | diff expected/frozen_placement_ledger.txt -
           python vlm_pipeline_sim.py | diff expected/vlm_pipeline_sim.txt -
+          python diffusion_objective_ledger.py | diff expected/diffusion_objective_ledger.txt -
       - name: deep-learning-foundations (--quick)
         if: matrix.suite == 'foundations'
         working-directory: deep-learning-foundations

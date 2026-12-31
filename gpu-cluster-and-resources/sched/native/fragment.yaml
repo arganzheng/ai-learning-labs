@@ -1,0 +1,16 @@
+# 占 1 台机器的 2 张卡：这台剩 6 张，放不下要 8 张卡的 Pod
+apiVersion: v1
+kind: Pod
+metadata:
+  name: fragment
+spec:
+  terminationGracePeriodSeconds: 0
+  nodeSelector:
+    kubernetes.io/hostname: sched-lab-worker
+  containers:
+  - name: main
+    image: sched-lab/ddp:1
+    command: ["sleep", "3600"]
+    resources:
+      limits:
+        nvidia.com/gpu: "2"

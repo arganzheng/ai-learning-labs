@@ -33,3 +33,10 @@ a vector of a pointer to a value
 Width=4 HasWeight=1 first=10
 Width=1 HasWeight=0 first=1
 Width=1 HasWeight=0 first=2
+== ex15_decltype
+x=2 calls=0
+y=1.5 calls=1
+== ex16_declval_err
+does not compile, as intended
+== ex17_detect_err
+does not compile, as intended

@@ -69,14 +69,15 @@ def paged_decode_kernel(q_ptr, k_ptr, v_ptr, bt_ptr, seq_lens_ptr, o_ptr, scale,
     tl.store(o_ptr + req * stride_ot + qh * stride_oh + offs_d, out.to(o_ptr.dtype.element_ty))
 
 
-def paged_decode_triton(query, key_cache, value_cache, block_table, seq_lens, scale):
+def paged_decode_triton(query, key_cache, value_cache, block_table, seq_lens, scale, out=None):
     """query: [R, Hq, D]（每个请求 1 行）；key_cache、value_cache: [B, N, Hkv, D] 的视图；
     block_table: [R, 每请求最多页数] int32；seq_lens: [R] int32。"""
     R, Hq, D = query.shape
     _, N, Hkv, _ = key_cache.shape
     assert Hq % Hkv == 0 and key_cache.stride(3) == 1 and value_cache.stride(3) == 1
     assert query.stride(2) == 1 and D == triton.next_power_of_2(D) and N == triton.next_power_of_2(N)
-    out = torch.empty_like(query)
+    if out is None:                              # vLLM 会传进预分配好的 output
+        out = torch.empty_like(query)
     paged_decode_kernel[(R, Hq)](
         query, key_cache, value_cache, block_table, seq_lens, out, scale,
         query.stride(0), query.stride(1),

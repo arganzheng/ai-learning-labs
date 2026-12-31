@@ -1,0 +1,9 @@
+# 只用于测试集群
+driver:
+  version: "570.211.01"
+cdi:
+  enabled: false                # 只关它不够：Toolkit 默认的 auto 仍会选 jit-cdi
+toolkit:
+  env:
+  - name: NVIDIA_CONTAINER_RUNTIME_MODE
+    value: legacy

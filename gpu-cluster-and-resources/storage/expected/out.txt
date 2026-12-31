@@ -1,0 +1,36 @@
+1000 GB，16 个存储目标 × 1.25 GB/s，聚合 20.0 GB/s
+ 文件数  条带数       均匀铺开     随机落点（平均）
+     1      1        800 s          800 s
+     1      2        400 s          400 s
+     1      4        200 s          200 s
+     1      8        100 s          100 s
+     1     16         50 s           50 s
+    64      1         50 s           98 s
+    64      2         50 s           82 s
+    64      4         50 s           70 s
+    64      8         50 s           61 s
+    64     16         50 s           50 s
+
+/dev/root       145G   61G   84G  43% /
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       950Mi        12Gi        46Mi       2.2Gi        14Gi
+
+world=4 backend=gloo total=2.0 GB threads=1 path=/home/runner/bench
+single file        total=   2.84s  rate=  0.18 GB/s
+round 0 sync     total=  11.68s  agg=  0.17 GB/s
+round 0 async    stage=  0.29s  total=  11.27s  agg=  0.18 GB/s
+round 1 sync     total=  10.66s  agg=  0.19 GB/s
+round 1 async    stage=  0.29s  total=  10.93s  agg=  0.18 GB/s
+total 1953216
+drwxr-xr-x 2 runner runner      4096 Dec 30 15:33 .
+drwxr-xr-x 7 runner runner      4096 Dec 30 15:34 ..
+-rw-r--r-- 1 runner runner      7374 Dec 30 15:33 .metadata
+-rw-r--r-- 1 runner runner 500012360 Dec 30 15:33 __0_0.distcp
+-rw-r--r-- 1 runner runner 500012360 Dec 30 15:33 __1_0.distcp
+-rw-r--r-- 1 runner runner 500012360 Dec 30 15:33 __2_0.distcp
+-rw-r--r-- 1 runner runner 500012360 Dec 30 15:33 __3_0.distcp
+world=4 backend=gloo total=2.0 GB threads=4 path=/home/runner/bench
+single file        total=   2.83s  rate=  0.18 GB/s
+round 0 sync     total=   9.58s  agg=  0.21 GB/s
+round 0 async    stage=  0.29s  total=   9.93s  agg=  0.20 GB/s
+16

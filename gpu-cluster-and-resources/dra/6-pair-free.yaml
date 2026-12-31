@@ -1,0 +1,30 @@
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata:
+  name: pair-free
+spec:
+  spec:
+    devices:
+      requests:
+      - name: gpu
+        exactly: {deviceClassName: gpu.example.com}
+      - name: nic
+        exactly: {deviceClassName: net.example.com}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pair-free
+spec:
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 0
+  resourceClaims:
+  - name: dev
+    resourceClaimTemplateName: pair-free
+  containers:
+  - name: main
+    image: busybox:1.37
+    command: ["sh", "-c", "env | grep DEVICE; sleep 3600"]
+    resources:
+      claims:
+      - name: dev

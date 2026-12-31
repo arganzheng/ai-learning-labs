@@ -34,7 +34,7 @@ Tensor add_meta(const Tensor& a, const Tensor& b) {
 
 }  // namespace
 
-// 库加载时，两个静态对象的构造函数把 kernel 登记进 Dispatcher。
+// 库加载时，两个静态对象的构造函数把 kernel 注册进 Dispatcher。
 // 没有别的文件引用这个 .cpp 里的任何名字。
 MINI_LIBRARY_IMPL(CPU, m) { m.impl("add", &add_cpu); }
 MINI_LIBRARY_IMPL(Meta, m) { m.impl("add", &add_meta); }

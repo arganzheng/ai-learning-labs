@@ -1,0 +1,54 @@
+# 由 Helm 渲染；此处保留与本篇相关的字段，其余段落省略
+apiVersion: nvidia.com/v1
+kind: ClusterPolicy
+metadata:
+  name: cluster-policy
+spec:
+  operator:
+    runtimeClass: nvidia
+  hostPaths:
+    rootFS: /
+    driverInstallDir: /run/nvidia/driver
+  daemonsets:
+    priorityClassName: system-node-critical
+    tolerations:
+    - key: nvidia.com/gpu
+      operator: Exists
+      effect: NoSchedule
+    updateStrategy: RollingUpdate
+  cdi:
+    enabled: true
+  mig:
+    strategy: single
+  driver:
+    enabled: true
+    kernelModuleType: auto
+    repository: nvcr.io/nvidia
+    image: driver
+    version: "595.91.07"
+  toolkit:
+    enabled: true
+    repository: nvcr.io/nvidia/k8s
+    image: container-toolkit
+    version: v1.20.3
+  devicePlugin:
+    enabled: true
+    repository: nvcr.io/nvidia
+    image: k8s-device-plugin
+    version: v0.20.2
+  gfd:
+    enabled: true
+    repository: nvcr.io/nvidia
+    image: k8s-device-plugin
+    version: v0.20.2
+  dcgmExporter:
+    enabled: true
+    repository: nvcr.io/nvidia/k8s
+    image: dcgm-exporter
+    version: 4.7.0-4.9.0-distroless
+  dcgm:
+    enabled: false
+  migManager:
+    enabled: false
+  nodeStatusExporter:
+    enabled: false

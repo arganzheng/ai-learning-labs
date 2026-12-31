@@ -7,7 +7,7 @@
 | 目录 | 系列 | 所在地图与层 | 依赖 |
 |---|---|---|---|
 | [`python-for-ai-infra/`](python-for-ai-infra/) | Python 在 AI-Infra：从语言机制到生产交付 | Infra L1 | Python 3.10+ 标准库 |
-| [`cpp-for-ai-infra/`](cpp-for-ai-infra/) | C++ 在 AI-Infra：从对象模型到算子扩展 | Infra L1 | C++20 编译器 + make；`mini-c10/` 另需 CMake，部分步骤需 pybind11 |
+| [`cpp-for-ai-infra/`](cpp-for-ai-infra/) | C++ 在 AI-Infra：从对象模型到算子扩展 | Infra L1 | C++20 编译器；`mini-c10/` 另需 CMake，部分步骤需 pybind11 |
 | [`transformer-and-llm/`](transformer-and-llm/) | Transformer 与 LLM：结构、实现与演进（14 篇）+ 预训练：从 tokenizer 到训练配方（5 篇：`pretrain_e2e/` 端到端流水线、`llm_cost_09`–`_12` 及配套实验） | Infra L2 · 算法 L4（成本表两张地图共享；预训练只在算法地图） | 纯 Python；部分实验 NumPy / PyTorch；tokenizer 对比需 tiktoken + tokenizers |
 | [`algorithm-tooling/`](algorithm-tooling/) | 算法工程师的工具箱：从一个想法到一次能跑的实验 | 算法 L1 | numpy、torch（CPU）、pandas、matplotlib；04 需 transformers / peft / trl + 下载 Qwen2.5-0.5B |
 | [`gpu-kernel-engineering/`](gpu-kernel-engineering/) | GPU Kernel 工程（12：Ascend C Add 对照） | Infra L2（06） | NumPy 账本可用 CPU；编译/CPU 调试需 CANN，性能需昇腾 NPU |
@@ -20,10 +20,11 @@
 | [`rl-post-training-infra/`](rl-post-training-infra/) | RL 后训练基础设施：rollout 与训练如何共享一组 GPU | Infra L4（11） | 纯 Python（账本）；后续实验需 verl + 8 卡 |
 | [`diffusion-inference-infra/`](diffusion-inference-infra/) | 多模态与生成模型的推理基础设施：从一张图的编码到一段视频的生成 | Infra L4（12） | 纯 Python（账本） |
 | [`multimodal-training-infra/`](multimodal-training-infra/) | 多模态与生成模型的训练基础设施：从一个 batch 到一次训练 | Infra 11 | 纯 Python（账本）；`measure_tcpu.py` 需 torch（CPU）+ transformers |
-| [`gpu-cluster-and-resources/`](gpu-cluster-and-resources/) | 集群与资源：把一组 GPU 节点变成可调度、可维修的资源池（《集群可靠性》的备机数、熔断上限与检查开销） | Infra 14 | Python 标准库 |
+| [`gpu-cluster-and-resources/`](gpu-cluster-and-resources/) | 集群与资源：把一组 GPU 节点变成可调度、可维修的资源池（备机数与检查开销；kind 里跑 DRA、gang、借用与回收；Soft-RoCE；checkpoint 写法） | Infra 14 | Python 标准库、docker、kind |
+| [`performance-diagnosis/`](performance-diagnosis/) | 全栈性能诊断：从现象追到根因（5 篇正文的诊断脚本，和 CPU 配额限流的复现） | Infra 18 | 多数用 Python 标准库或 CPU 上的 PyTorch；复现要 Linux + Docker；少数要 NVIDIA GPU |
 | [`coding-interview/`](coding-interview/) | 面试手撕代码：从 LeetCode 中等题到 Transformer 组件（19 篇） | 独立系列，不属于三张地图 | `python/` 标准库；`java/` JDK 21；`ai/` numpy + torch（CPU）；`infra/` C++17 + make |
 
-尚未收录代码的系列（PyTorch 深度实践、ML 编译器、通信与互联、vLLM、算子工程、模型服务、模型上线与运维、全栈性能诊断、开源贡献、应用地图）会在有可运行示例时按同样方式加目录。
+尚未收录代码的系列（PyTorch 深度实践、ML 编译器、通信与互联、vLLM、算子工程、模型服务、模型上线与运维、开源贡献、应用地图）会在有可运行示例时按同样方式加目录。
 
 ## 需要什么硬件
 

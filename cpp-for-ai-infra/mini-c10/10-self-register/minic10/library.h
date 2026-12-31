@@ -48,9 +48,9 @@ struct LibraryInit {
   static const minic10::LibraryInit obj(&fn, __FILE__, __LINE__, minic10::DispatchKey::KEY); \
   static void fn(minic10::Library& m)
 
-// MINI_LIBRARY(m) { m.def("add"); }                登记有哪些算子
+// MINI_LIBRARY(m) { m.def("add"); }                注册有哪些算子
 #define MINI_LIBRARY(m) \
   MINI_LIBRARY_BLOCK(MINI_CONCAT(mini_def_, __LINE__), MINI_CONCAT(mini_def_init_, __LINE__), CPU, m)
-// MINI_LIBRARY_IMPL(CPU, m) { m.impl("add", &f); } 登记某个后端的实现
+// MINI_LIBRARY_IMPL(CPU, m) { m.impl("add", &f); } 注册某个后端的实现
 #define MINI_LIBRARY_IMPL(KEY, m) \
   MINI_LIBRARY_BLOCK(MINI_CONCAT(mini_impl_, __LINE__), MINI_CONCAT(mini_impl_init_, __LINE__), KEY, m)

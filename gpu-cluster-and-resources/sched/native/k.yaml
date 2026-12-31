@@ -1,0 +1,17 @@
+# 任务 K：1 个 Pod，8 卡，比 J 晚提交
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: k
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      terminationGracePeriodSeconds: 0
+      containers:
+      - name: main
+        image: sched-lab/ddp:1
+        command: ["sleep", "3600"]
+        resources:
+          limits:
+            nvidia.com/gpu: "8"

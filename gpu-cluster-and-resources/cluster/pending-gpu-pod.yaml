@@ -1,0 +1,17 @@
+# 在裸集群（未装 device plugin）上提交，预期 Pending；《容器里的 GPU》装完 GPU Operator 后同一份 manifest 预期 Running。
+apiVersion: v1
+kind: Pod
+metadata:
+  name: gpu-probe
+  namespace: default
+  labels:
+    app: gpu-probe
+spec:
+  restartPolicy: Never
+  containers:
+    - name: probe
+      image: nvidia/cuda:12.8.1-base-ubuntu22.04
+      command: ["nvidia-smi", "-L"]
+      resources:
+        limits:
+          nvidia.com/gpu: 1

@@ -1,0 +1,17 @@
+# 没有在真硬件上跑过：字段按 Network Operator v26.10.1、Multus v4.3.2 的源码和示例写
+apiVersion: k8s.cni.cncf.io/v1
+kind: NetworkAttachmentDefinition
+metadata:
+  name: rdma-net
+  namespace: default
+spec:
+  config: '{
+    "cniVersion": "0.3.1",
+    "name": "rdma-net",
+    "type": "ipoib",
+    "master": "ibs3f1",
+    "ipam": {
+      "type": "nv-ipam",
+      "poolName": "rdma-pool"
+    }
+  }'

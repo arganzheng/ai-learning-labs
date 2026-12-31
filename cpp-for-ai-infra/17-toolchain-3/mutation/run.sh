@@ -12,7 +12,7 @@ try "原样" $h 's/zzz/zzz/'
 try "拷贝时不加计数" $h '/rhs.target_) { retain(); }/s/{ retain(); }/{}/'
 try "移动时也加计数" $h 's/{ rhs.target_ = nullptr; }/{ retain(); rhs.target_ = nullptr; }/'
 try "计数不是原子的" $h 's/target_->refcount_.fetch_add(1, std::memory_order_relaxed)/target_->refcount_.store(target_->refcount_.load() + 1)/'
-try "Meta 的格子登记成 CPU kernel" minic10/ops/add.cpp 's/m.impl("add", \&add_meta)/m.impl("add", \&add_cpu)/'
+try "Meta 的格子注册成 CPU kernel" minic10/ops/add.cpp 's/m.impl("add", \&add_meta)/m.impl("add", \&add_cpu)/'
 try "去掉形状检查" minic10/ops/add.cpp '/MINI_CHECK(a.sizes()/d'
 cmake --build ../out -j 4 > /dev/null
 run ../out/intrusive_ptr_test

@@ -93,17 +93,36 @@ jobs:
           python tools/gen_schedule_svg.py /tmp/schedule.svg
       # post-training/ is not run in CI: it downloads Qwen2.5-0.5B (~1 GB) and fine-tunes it; see its README.
 
+  # the CPU scripts of the performance-diagnosis series; the debug server needs the PyTorch the series is pinned to
+  performance-diagnosis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install torch==2.16.0 numpy jinja2 aiohttp tabulate --extra-index-url https://download.pytorch.org/whl/cpu
+      - working-directory: performance-diagnosis
+        run: |
+          for f in *.sh; do bash -n "$f"; done
+          python -m py_compile *.py
+          python compare.py 3067,3178,3131 2402,2433,2424 && exit 1 || [ $? -eq 1 ]
+          python make_fr_records.py /tmp/fr
+          python first_stopped.py /tmp/fr rank_ | tee /tmp/fr.txt
+          tail -1 /tmp/fr.txt | grep -F '[6]'
+          python step_timer.py
+          torchrun --nproc-per-node 4 compare_ranks.py | tee /tmp/cmp.txt
+          grep -F "fwd" /tmp/cmp.txt | grep -F "(2, '1.250x')"
+          torchrun --nproc-per-node 4 ringwatch.py /tmp/ring
+          ls /tmp/ring; [ "$(ls /tmp/ring | grep -c step70_)" = 4 ]
+          torchrun --nproc-per-node 2 grab_trace.py
+
   cpp:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: build and run
-        working-directory: cpp-for-ai-infra
-        run: |
-          make -j
-          make run
-          make ex04 2>&1 | grep -q "error" && echo "ex04 fails to compile as intended"
       - name: coding-interview infra (python + c++)
         working-directory: coding-interview/infra
         run: make run

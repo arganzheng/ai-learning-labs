@@ -1,0 +1,555 @@
+running build_ext
+-- The CXX compiler identification is GNU 11.4.0
+-- The C compiler identification is GNU 11.4.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Found Python3: /home/ubuntu/venvs/triton/bin/python (found version "3.12.16") found components: Interpreter
+downloading llvm-5f07f818-ubuntu-x64-1:
+downloading :
+downloading nvcc:
+copy /home/ubuntu/.triton/nvidia/nvcc/cuda_nvcc-linux-x86_64-12.9.86-archive/bin/ptxas to /home/ubuntu/repos/triton-v3.8.0/third_party/nvidia/backend/bin/ptxas ...
+downloading nvcc-blackwell:
+copy /home/ubuntu/.triton/nvidia/nvcc-blackwell/cuda_nvcc-linux-x86_64-13.3.33-archive/bin/ptxas to /home/ubuntu/repos/triton-v3.8.0/third_party/nvidia/backend/bin/ptxas-blackwell ...
+downloading cuobjdump:
+copy /home/ubuntu/.triton/nvidia/cuobjdump/cuda_cuobjdump-linux-x86_64-13.1.80-archive/bin/cuobjdump to /home/ubuntu/repos/triton-v3.8.0/third_party/nvidia/backend/bin/cuobjdump ...
+downloading nvdisasm:
+copy /home/ubuntu/.triton/nvidia/nvdisasm/cuda_nvdisasm-linux-x86_64-13.1.80-archive/bin/nvdisasm to /home/ubuntu/repos/triton-v3.8.0/third_party/nvidia/backend/bin/nvdisasm ...
+downloading nvcc-crt:
+copy /home/ubuntu/.triton/nvidia/nvcc-crt/cuda_crt-linux-x86_64-13.1.80-archive/include to /home/ubuntu/repos/triton-v3.8.0/third_party/nvidia/backend/include ...
+downloading cudart:
+copy /home/ubuntu/.triton/nvidia/cudart/cuda_cudart-linux-x86_64-13.1.80-archive/include to /home/ubuntu/repos/triton-v3.8.0/third_party/nvidia/backend/include ...
+downloading cupti:
+copy /home/ubuntu/.triton/nvidia/cupti/cuda_cupti-linux-x86_64-12.8.90-archive/include to /home/ubuntu/repos/triton-v3.8.0/third_party/nvidia/backend/include ...
+copy /home/ubuntu/.triton/nvidia/cupti/cuda_cupti-linux-x86_64-12.8.90-archive/lib to /home/ubuntu/repos/triton-v3.8.0/third_party/nvidia/backend/lib/cupti ...
+downloading cupti-blackwell:
+copy /home/ubuntu/.triton/nvidia/cupti-blackwell/cuda_cupti-linux-x86_64-13.3.35-archive/lib to /home/ubuntu/repos/triton-v3.8.0/third_party/nvidia/backend/lib/cupti-blackwell ...
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found ZLIB: /usr/lib/x86_64-linux-gnu/libz.so (found version "1.2.11")
+-- Could NOT find LibXml2 (missing: LIBXML2_LIBRARY LIBXML2_INCLUDE_DIR) 
+-- Linker detection: GNU ld
+-- Adding Python module
+-- Found Python3: /home/ubuntu/venvs/triton/bin/python (found version "3.12.16") found components: Development.Module Interpreter
+-- Performing Test HAS_FLTO_AUTO
+-- Performing Test HAS_FLTO_AUTO - Success
+-- Found pybind11: /home/ubuntu/venvs/triton/lib/python3.12/site-packages/pybind11/include (found version "3.1.0")
+-- Could NOT find LibXml2 (missing: LIBXML2_LIBRARY LIBXML2_INCLUDE_DIR) 
+-- Found LLD distro-package @ /home/ubuntu/.triton/llvm/llvm-5f07f818-ubuntu-x64-1/lib/cmake/lld and LLD include dirs @ /home/ubuntu/.triton/llvm/llvm-5f07f818-ubuntu-x64-1/include
+-- Triton backends tuple: nvidia,amd,proton
+-- Configuring done (49.2s)
+-- Generating done (0.8s)
+-- Build files have been written to: /home/ubuntu/repos/triton-v3.8.0/build
+[1/463] Building Dialect.cpp.inc...
+[2/463] Building Types.cpp.inc...
+[3/463] Building Types.h.inc...
+[4/463] Building Dialect.h.inc...
+[5/463] Building Dialect.h.inc...
+[6/463] Building Ops.cpp.inc...
+[7/463] Building Dialect.cpp.inc...
+[8/463] Building Ops.h.inc...
+[9/463] Building Dialect.cpp.inc...
+[10/463] Building Dialect.h.inc...
+[11/463] Building Types.cpp.inc...
+[12/463] Building Ops.cpp.inc...
+[13/463] Building AttrDefs.h.inc...
+[14/463] Building AttrDefs.cpp.inc...
+[15/463] Building AttrInterfaces.cpp.inc...
+[16/463] Building Ops.cpp.inc...
+[17/463] Building AttrInterfaces.h.inc...
+[18/463] Building Ops.h.inc...
+[19/463] Building Ops.h.inc...
+[20/463] Building Types.h.inc...
+[21/463] Building Dialect.cpp.inc...
+[22/463] Building OpsEnums.cpp.inc...
+[23/463] Building Ops.cpp.inc...
+[24/463] Building Dialect.h.inc...
+[25/463] Building Ops.h.inc...
+[26/463] Building Types.cpp.inc...
+[27/463] Building Types.h.inc...
+[28/463] Building OpsEnums.h.inc...
+[29/463] Building Passes.h.inc...
+[30/463] Building Dialect.cpp.inc...
+[31/463] Building OpsEnums.cpp.inc...
+[32/463] Building Dialect.h.inc...
+[33/463] Building OpsEnums.h.inc...
+[34/463] Building CGAEncodingAttr.h.inc...
+[35/463] Building Ops.h.inc...
+[36/463] Building Ops.cpp.inc...
+[37/463] Building TritonNvidiaGPUAttrDefs.cpp.inc...
+[38/463] Building TritonNvidiaGPUAttrDefs.h.inc...
+[39/463] Building AttrInterfaces.h.inc...
+[40/463] Building TypeInterfaces.cpp.inc...
+[41/463] Building AttrInterfaces.cpp.inc...
+[42/463] Building TypeInterfaces.h.inc...
+[43/463] Building Dialect.cpp.inc...
+[44/463] Building OpInterfaces.h.inc...
+[45/463] Building Dialect.h.inc...
+[46/463] Building OpInterfaces.cpp.inc...
+[47/463] Building TypeInterfaces.cpp.inc...
+[48/463] Building OpsEnums.cpp.inc...
+[49/463] Building TypeInterfaces.h.inc...
+[50/463] Building Types.cpp.inc...
+[51/463] Building Passes.h.inc...
+[52/463] Building OpsEnums.h.inc...
+[53/463] Building Types.h.inc...
+[54/463] Building Passes.h.inc...
+[55/463] Building Passes.h.inc...
+[56/463] Building OpInterfaces.cpp.inc...
+[57/463] Building Ops.cpp.inc...
+[58/463] Building Ops.h.inc...
+[59/463] Building TritonNvidiaGPUOpInterfaces.cpp.inc...
+[60/463] Building OpInterfaces.h.inc...
+[61/463] Building TritonNvidiaGPUOpInterfaces.h.inc...
+[62/463] Building Passes.h.inc...
+[63/463] Building Dialect.cpp.inc...
+[64/463] Building Dialect.h.inc...
+[65/463] Building OpsEnums.cpp.inc...
+[66/463] Building OpsEnums.h.inc...
+[67/463] Building Dialect.cpp.inc...
+[68/463] Building Dialect.h.inc...
+[69/463] Building GluonAttrDefs.cpp.inc...
+[70/463] Building GluonAttrDefs.h.inc...
+[71/463] Building Ops.cpp.inc...
+[72/463] Building Ops.h.inc...
+[73/463] Building Ops.cpp.inc...
+[74/463] Building Ops.h.inc...
+[75/463] Building TritonCanonicalize.inc...
+[76/463] Building Dialect.cpp.inc...
+[77/463] Building Dialect.h.inc...
+[78/463] Building TritonCombine.inc...
+[79/463] Building Ops.cpp.inc...
+[80/463] Building Ops.h.inc...
+[81/463] Building OpsConversions.inc...
+[82/463] Building OpsEnums.cpp.inc...
+[83/463] Building OpsEnums.h.inc...
+[84/463] Building NVWSAttrDefs.cpp.inc...
+[85/463] Building NVWSAttrEnums.cpp.inc...
+[86/463] Building NVWSAttrDefs.h.inc...
+[87/463] Building NVWSAttrEnums.h.inc...
+[88/463] Building Passes.h.inc...
+[89/463] Building NVWSOpInterfaces.cpp.inc...
+[90/463] Building NVWSOpInterfaces.h.inc...
+[91/463] Building AttrDefs.cpp.inc...
+[92/463] Building AttrDefs.h.inc...
+[93/463] Building Dialect.h.inc...
+[94/463] Building Dialect.cpp.inc...
+[95/463] Building OpsConversions.inc...
+[96/463] Building OpsEnums.cpp.inc...
+[97/463] Building OpsEnums.h.inc...
+[98/463] Building AttrDefs.cpp.inc...
+[99/463] Building Passes.h.inc...
+[100/463] Building Ops.cpp.inc...
+[101/463] Building Ops.h.inc...
+[102/463] Building OpsEnums.h.inc...
+[103/463] Building AttrDefs.h.inc...
+[104/463] Building OpsEnums.cpp.inc...
+[105/463] Building Passes.h.inc...
+[106/463] Building Passes.h.inc...
+[107/463] Building Passes.h.inc...
+[108/463] Building CXX object _deps/googletest-build/googletest/CMakeFiles/gtest_main.dir/src/gtest_main.cc.o
+[109/463] Building CXX object _deps/googletest-build/googlemock/CMakeFiles/gmock.dir/src/gmock-all.cc.o
+[110/463] Building CXX object lib/Analysis/CMakeFiles/TritonAnalysis.dir/Alias.cpp.o
+[111/463] Building CXX object _deps/googletest-build/googletest/CMakeFiles/gtest.dir/src/gtest-all.cc.o
+[112/463] Linking CXX static library lib/libgtest.a
+[113/463] Building CXX object lib/Analysis/CMakeFiles/TritonAnalysis.dir/Membar.cpp.o
+[114/463] Building CXX object lib/Dialect/Triton/IR/CMakeFiles/TritonIR.dir/DiscardableAttributes.cpp.o
+[115/463] Building CXX object lib/Analysis/CMakeFiles/TritonAnalysis.dir/BufferRegion.cpp.o
+[116/463] Building CXX object lib/Dialect/Triton/IR/CMakeFiles/TritonIR.dir/OpInterfaces.cpp.o
+[117/463] Building CXX object lib/Analysis/CMakeFiles/TritonAnalysis.dir/Allocation.cpp.o
+[118/463] Building CXX object lib/Analysis/CMakeFiles/TritonAnalysis.dir/Utility.cpp.o
+[119/463] Building CXX object lib/Analysis/CMakeFiles/TritonAnalysis.dir/AxisInfo.cpp.o
+[120/463] Building CXX object lib/Dialect/Triton/IR/CMakeFiles/TritonIR.dir/Dialect.cpp.o
+[121/463] Building CXX object lib/Dialect/Triton/IR/CMakeFiles/TritonIR.dir/Types.cpp.o
+[122/463] Building CXX object lib/Dialect/Triton/IR/CMakeFiles/TritonIR.dir/Traits.cpp.o
+[123/463] Building CXX object lib/Dialect/Triton/Transforms/CMakeFiles/TritonTransforms.dir/LoopAwareCSE.cpp.o
+[124/463] Building CXX object lib/Dialect/Triton/Transforms/CMakeFiles/TritonTransforms.dir/Combine.cpp.o
+[125/463] Building CXX object lib/Dialect/Triton/Transforms/CMakeFiles/TritonTransforms.dir/LoopUnroll.cpp.o
+[126/463] Building CXX object lib/Dialect/Triton/IR/CMakeFiles/TritonIR.dir/Utility.cpp.o
+[127/463] Building CXX object lib/Dialect/Triton/Transforms/CMakeFiles/TritonTransforms.dir/ReorderBroadcast.cpp.o
+[128/463] Building CXX object lib/Dialect/Triton/Transforms/CMakeFiles/TritonTransforms.dir/ArithTypeConversion.cpp.o
+[129/463] Building CXX object lib/Dialect/Triton/Transforms/CMakeFiles/TritonTransforms.dir/LoopInvariantCodeMotion.cpp.o
+[130/463] Building CXX object lib/Dialect/Triton/Transforms/CMakeFiles/TritonTransforms.dir/LoopPeeling.cpp.o
+[131/463] Building CXX object lib/Dialect/Triton/Transforms/CMakeFiles/TritonTransforms.dir/RewriteTensorDescriptorToPointer.cpp.o
+[132/463] Building CXX object lib/Dialect/Triton/Transforms/CMakeFiles/TritonTransforms.dir/FunctionTypeConversion.cpp.o
+[133/463] Building CXX object lib/Dialect/TritonGPU/IR/CMakeFiles/TritonGPUIR.dir/Traits.cpp.o
+[134/463] Building CXX object lib/Dialect/TritonGPU/IR/CMakeFiles/TritonGPUIR.dir/Types.cpp.o
+[135/463] Building CXX object lib/Dialect/Triton/IR/CMakeFiles/TritonIR.dir/Ops.cpp.o
+[136/463] Building CXX object lib/Dialect/TritonNvidiaGPU/IR/CMakeFiles/TritonNvidiaGPUIR.dir/TensorMemoryUtils.cpp.o
+[137/463] Building CXX object lib/Dialect/TritonGPU/IR/CMakeFiles/TritonGPUIR.dir/LinearLayoutConversions.cpp.o
+[138/463] Building CXX object lib/Dialect/TritonNvidiaGPU/IR/CMakeFiles/TritonNvidiaGPUIR.dir/NvmmaSmemAttrs.cpp.o
+[139/463] Building CXX object lib/Dialect/TritonInstrument/IR/CMakeFiles/TritonInstrumentIR.dir/Dialect.cpp.o
+[140/463] Building CXX object lib/Dialect/TritonNvidiaGPU/IR/CMakeFiles/TritonNvidiaGPUIR.dir/Dialect.cpp.o
+[141/463] Building CXX object lib/Tools/CMakeFiles/TritonTools.dir/GenericSwizzling.cpp.o
+[142/463] Building CXX object lib/Dialect/TritonGPU/IR/CMakeFiles/TritonGPUIR.dir/Ops.cpp.o
+[143/463] Building CXX object lib/Dialect/TritonGPU/IR/CMakeFiles/TritonGPUIR.dir/Dialect.cpp.o
+[144/463] Building CXX object lib/Dialect/TritonInstrument/IR/CMakeFiles/TritonInstrumentIR.dir/Utility.cpp.o
+[145/463] Building GSan runtime
+[146/463] Building NVGPUAttrDefs.cpp.inc...
+[147/463] Building NVGPUAttrDefs.h.inc...
+[148/463] Building Passes.h.inc...
+[149/463] Building Passes.h.inc...
+[150/463] Building CXX object lib/Dialect/TritonInstrument/IR/CMakeFiles/TritonInstrumentIR.dir/FunctionBuilder.cpp.o
+[151/463] Building CXX object lib/Tools/CMakeFiles/TritonTools.dir/LayoutUtils.cpp.o
+[152/463] Building CXX object lib/Tools/CMakeFiles/TritonTools.dir/PluginUtils.cpp.o
+[153/463] Building CXX object lib/Dialect/TritonInstrument/IR/CMakeFiles/TritonInstrumentIR.dir/Ops.cpp.o
+[154/463] Building CXX object lib/Dialect/Gluon/IR/CMakeFiles/GluonIR.dir/Dialect.cpp.o
+[155/463] Building CXX object lib/Tools/CMakeFiles/TritonTools.dir/LinearLayout.cpp.o
+[156/463] Building CXX object third_party/nvidia/lib/Dialect/NVWS/Transforms/CMakeFiles/NVWSTransforms.dir/Utilities.cpp.o
+[157/463] Building CXX object third_party/nvidia/lib/Dialect/NVWS/Transforms/CMakeFiles/NVWSTransforms.dir/LowerWarpGroup.cpp.o
+[158/463] Building CXX object third_party/nvidia/lib/Dialect/NVWS/IR/CMakeFiles/NVWSIR.dir/Dialect.cpp.o
+[159/463] Building Passes.h.inc...
+[160/463] Building TritonAMDGPUAttrDefs.cpp.inc...
+[161/463] Building TritonAMDGPUAttrDefs.h.inc...
+[162/463] Building TritonAMDGPUEnums.cpp.inc...
+[163/463] Building TritonAMDGPUEnums.h.inc...
+[164/463] Building TritonAMDGPUOpInterfaces.cpp.inc...
+[165/463] Building TritonAMDGPUOpInterfaces.h.inc...
+[166/463] Building Passes.h.inc...
+[167/463] Building Passes.h.inc...
+[168/463] Building CXX object lib/Dialect/TritonNvidiaGPU/IR/CMakeFiles/TritonNvidiaGPUIR.dir/Ops.cpp.o
+[169/463] Building CXX object third_party/nvidia/lib/Dialect/NVWS/Transforms/CMakeFiles/NVWSTransforms.dir/LowerAref.cpp.o
+[170/463] Building CXX object third_party/nvidia/lib/Dialect/NVWS/Transforms/CMakeFiles/NVWSTransforms.dir/AssignStagePhase.cpp.o
+[171/463] Building CXX object third_party/nvidia/lib/Dialect/NVWS/IR/CMakeFiles/NVWSIR.dir/Ops.cpp.o
+[172/463] Building CXX object third_party/nvidia/lib/Dialect/NVWS/Transforms/CMakeFiles/NVWSTransforms.dir/InsertAref.cpp.o
+[173/463] Building CXX object third_party/amd/test/lib/Analysis/CMakeFiles/TritonAMDGPUTestAnalysis.dir/TestAMDGPUMembar.cpp.o
+[174/463] Building CXX object third_party/amd/test/lib/Analysis/CMakeFiles/TritonAMDGPUTestAnalysis.dir/TestAxisInfo.cpp.o
+[175/463] Building CXX object lib/Conversion/TritonToTritonGPU/CMakeFiles/TritonToTritonGPU.dir/RelayoutTritonGPU.cpp.o
+[176/463] Building CXX object lib/Conversion/TritonToTritonGPU/CMakeFiles/TritonToTritonGPU.dir/TritonGPUConversion.cpp.o
+[177/463] Building CXX object third_party/nvidia/lib/Dialect/NVWS/Transforms/CMakeFiles/NVWSTransforms.dir/HoistTmemStore.cpp.o
+[178/463] Building CXX object third_party/amd/test/lib/Analysis/CMakeFiles/TritonAMDGPUTestAnalysis.dir/TestAMDRangeAnalysis.cpp.o
+[179/463] Building CXX object third_party/nvidia/lib/Dialect/NVWS/Transforms/CMakeFiles/NVWSTransforms.dir/InsertTmemAref.cpp.o
+[180/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/F32DotTC.cpp.o
+[181/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/DecomposeScaledBlocked.cpp.o
+[182/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/CombineTensorSelectAndIf.cpp.o
+[183/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/AccelerateMatmul.cpp.o
+[184/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/Coalesce.cpp.o
+[185/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/DescriptorMemoryLayouts.cpp.o
+[186/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/FuseNestedLoops.cpp.o
+[187/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/ReduceDataDuplication.cpp.o
+[188/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/HoistTMEMAlloc.cpp.o
+[189/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/OptimizeDotOperands.cpp.o
+[190/463] Building CXX object lib/Conversion/TritonToTritonGPU/CMakeFiles/TritonToTritonGPU.dir/TritonToTritonGPUPass.cpp.o
+[191/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/Pipeliner/AssignLatencies.cpp.o
+[192/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/OptimizeAccumulatorInit.cpp.o
+[193/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/Pipeliner/MMAv5PipelineUtility.cpp.o
+[194/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/OptimizeThreadLocality.cpp.o
+[195/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/Pipeliner/ScheduleLoops.cpp.o
+[196/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/Pipeliner/PipelineExpander.cpp.o
+[197/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/Pipeliner/LowerLoops.cpp.o
+[198/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/Pipeliner/TestPipelineLowerLoop.cpp.o
+[199/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/Pipeliner/WGMMAPipeline.cpp.o
+[200/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/Pipeliner/TMAStoresPipeline.cpp.o
+[201/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/Pipeliner/Schedule.cpp.o
+[202/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/Pipeliner/SoftwarePipeliner.cpp.o
+[203/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/Prefetch.cpp.o
+[204/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/ReorderInstructions.cpp.o
+[205/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/Pipeliner/PipeliningUtility.cpp.o
+[206/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/CoalesceAsyncCopy.cpp.o
+[207/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/RemoveLayoutConversions.cpp.o
+[208/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/LayoutPropagationUtility.cpp.o
+[209/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/CoalesceUtils.cpp.o
+[210/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/WarpSpecialization/PartitionBuilder.cpp.o
+[211/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/WarpSpecialization/Partition.cpp.o
+[212/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/WarpSpecialization/AutomaticWarpSpecialization.cpp.o
+[213/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/Utility.cpp.o
+[214/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/WarpSpecialization/PartitionLoops.cpp.o
+[215/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/WarpSpecialization/PartitionScheduling.cpp.o
+[216/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/WarpSpecialization/OptimizePartitionWarps.cpp.o
+[217/463] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/WarpSpecialization/PartitionSchedulingUtility.cpp.o
+[218/463] Building CXX object lib/Dialect/TritonNvidiaGPU/Transforms/CMakeFiles/TritonNvidiaGPUTransforms.dir/CheckMatmulTwoCTAs.cpp.o
+[219/463] Building CXX object lib/Dialect/TritonNvidiaGPU/Transforms/CMakeFiles/TritonNvidiaGPUTransforms.dir/ClusterBarrierMbarAllocator.cpp.o
+[220/463] Building CXX object lib/Dialect/TritonNvidiaGPU/Transforms/CMakeFiles/TritonNvidiaGPUTransforms.dir/FenceInsertion.cpp.o
+[221/463] Building CXX object lib/Dialect/TritonNvidiaGPU/Transforms/CMakeFiles/TritonNvidiaGPUTransforms.dir/ClusterBarrierInsertion.cpp.o
+[222/463] Building CXX object lib/Dialect/TritonNvidiaGPU/Transforms/CMakeFiles/TritonNvidiaGPUTransforms.dir/FuseTMemLoadReduce.cpp.o
+[223/463] Building CXX object lib/Dialect/TritonNvidiaGPU/Transforms/CMakeFiles/TritonNvidiaGPUTransforms.dir/InterleaveTMem.cpp.o
+[224/463] Building CXX object lib/Dialect/TritonNvidiaGPU/Transforms/CMakeFiles/TritonNvidiaGPUTransforms.dir/ConSanNVIDIA.cpp.o
+[225/463] Building CXX object lib/Dialect/TritonNvidiaGPU/Transforms/CMakeFiles/TritonNvidiaGPUTransforms.dir/OptimizeDescriptorEncoding.cpp.o
+[226/463] Building CXX object lib/Dialect/TritonNvidiaGPU/Transforms/CMakeFiles/TritonNvidiaGPUTransforms.dir/MMALowering.cpp.o
+[227/463] Building CXX object lib/Dialect/TritonNvidiaGPU/Transforms/CMakeFiles/TritonNvidiaGPUTransforms.dir/PromoteLHSToTMem.cpp.o
+[228/463] Building CXX object lib/Dialect/TritonNvidiaGPU/Transforms/CMakeFiles/TritonNvidiaGPUTransforms.dir/PlanCTA.cpp.o
+[229/463] Building CXX object lib/Dialect/TritonNvidiaGPU/Transforms/CMakeFiles/TritonNvidiaGPUTransforms.dir/RemoveTMEMTokens.cpp.o
+[230/463] Building CXX object lib/Dialect/TritonNvidiaGPU/Transforms/CMakeFiles/TritonNvidiaGPUTransforms.dir/OptimizeTMemLayouts.cpp.o
+[231/463] Building CXX object lib/Dialect/TritonNvidiaGPU/Transforms/CMakeFiles/TritonNvidiaGPUTransforms.dir/ProxyFenceInsertion.cpp.o
+[232/463] Building CXX object lib/Dialect/TritonNvidiaGPU/Transforms/CMakeFiles/TritonNvidiaGPUTransforms.dir/TMemBarrierInsertion.cpp.o
+[233/463] Building Types.cpp.inc...
+[234/463] Building Types.h.inc...
+[235/463] Building Passes.h.inc...
+[236/463] Building Passes.h.inc...
+[237/463] Building Passes.h.inc...
+[238/463] Building Passes.h.inc...
+[239/463] Building CXX object lib/Dialect/TritonNvidiaGPU/Transforms/CMakeFiles/TritonNvidiaGPUTransforms.dir/TMAUtilities.cpp.o
+[240/463] Building CXX object lib/Dialect/TritonNvidiaGPU/Transforms/CMakeFiles/TritonNvidiaGPUTransforms.dir/TensorMemoryAllocation.cpp.o
+[241/463] Building CXX object lib/Dialect/TritonNvidiaGPU/Transforms/CMakeFiles/TritonNvidiaGPUTransforms.dir/TMALowering.cpp.o
+[242/463] Building CXX object third_party/f2reduce/CMakeFiles/f2reduce.dir/f2reduce.cpp.o
+[243/463] Building CXX object lib/Dialect/TritonInstrument/Transforms/CMakeFiles/TritonInstrumentTransforms.dir/PrepareConSanCaptures.cpp.o
+[244/463] Building CXX object third_party/proton/Dialect/lib/Dialect/Proton/IR/CMakeFiles/ProtonIR.dir/Dialect.cpp.o
+[245/463] Building CXX object lib/Dialect/TritonInstrument/Transforms/CMakeFiles/TritonInstrumentTransforms.dir/GlobalSanitizer.cpp.o
+[246/463] Building CXX object third_party/proton/Dialect/lib/Dialect/Proton/IR/CMakeFiles/ProtonIR.dir/Ops.cpp.o
+[247/463] Building CXX object lib/Dialect/TritonInstrument/Transforms/CMakeFiles/TritonInstrumentTransforms.dir/ConcurrencySanitizer.cpp.o
+[248/463] Building CXX object third_party/proton/Dialect/lib/Analysis/CMakeFiles/ProtonAnalysis.dir/ScopeIdAllocation.cpp.o
+[249/463] Building CXX object test/lib/Dialect/CMakeFiles/TritonTestDialect.dir/TestLoopPeeling.cpp.o
+[250/463] Linking CXX static library lib/libgmock.a
+[251/463] Building CXX object _deps/googletest-build/googlemock/CMakeFiles/gmock_main.dir/src/gmock_main.cc.o
+[252/463] Linking CXX static library lib/libgtest_main.a
+[253/463] Building CXX object test/lib/Analysis/CMakeFiles/TritonTestAnalysis.dir/TestAllocation.cpp.o
+[254/463] Building CXX object test/lib/Analysis/CMakeFiles/TritonTestAnalysis.dir/TestAlias.cpp.o
+[255/463] Building CXX object test/lib/Analysis/CMakeFiles/TritonTestAnalysis.dir/TestBufferRegion.cpp.o
+[256/463] Building CXX object test/lib/Analysis/CMakeFiles/TritonTestAnalysis.dir/TestAxisInfo.cpp.o
+[257/463] Building CXX object lib/Dialect/TritonInstrument/Transforms/CMakeFiles/TritonInstrumentTransforms.dir/FpSanitizer.cpp.o
+[258/463] Building CXX object test/lib/Analysis/CMakeFiles/TritonTestAnalysis.dir/TestMembar.cpp.o
+[259/463] Building CXX object test/lib/Proton/CMakeFiles/TritonTestProton.dir/TestScopeIdAllocation.cpp.o
+[260/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/AllocateSharedMemoryUtility.cpp.o
+[261/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/AllocateWarpGroups.cpp.o
+[262/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/AllocateSharedMemory.cpp.o
+[263/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/DotOpToLLVM/FMA.cpp.o
+[264/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/DotOpToLLVM/FMADotUtility.cpp.o
+[265/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/CanonicalizeLLVMIR.cpp.o
+[266/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/AssertOpToLLVM.cpp.o
+[267/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/Fp4ToFpOpToLLVMBase.cpp.o
+[268/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/ControlFlowOpToLLVM.cpp.o
+[269/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/GlobalScratchMemoryAllocation.cpp.o
+[270/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/ConvertLayoutOpToLLVM.cpp.o
+[271/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/GatherOpToLLVM.cpp.o
+[272/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/HistogramOpToLLVM.cpp.o
+[273/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/FuncOpToLLVM.cpp.o
+[274/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/PrintOpToLLVM.cpp.o
+[275/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/MakeRangeOpToLLVM.cpp.o
+[276/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/MemoryOpToLLVM.cpp.o
+[277/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/ReduceOpToLLVM.cpp.o
+[278/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/ScanOpToLLVM.cpp.o
+[279/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/ElementwiseOpToLLVM.cpp.o
+[280/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/SPMDOpToLLVM.cpp.o
+[281/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/TypeConverter.cpp.o
+[282/463] Building CXX object lib/Dialect/Gluon/Transforms/CMakeFiles/GluonTransforms.dir/Canonicalize.cpp.o
+[283/463] Building CXX object lib/Dialect/Gluon/Transforms/CMakeFiles/GluonTransforms.dir/Inline.cpp.o
+[284/463] Building CXX object lib/Dialect/Gluon/Transforms/CMakeFiles/GluonTransforms.dir/ResolveAutoEncodings.cpp.o
+[285/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/WarpSpecializeUtility.cpp.o
+[286/463] Building CXX object lib/Dialect/Gluon/Transforms/CMakeFiles/GluonTransforms.dir/SimplifyControlFlow.cpp.o
+[287/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/ViewOpToLLVM.cpp.o
+[288/463] Building CXX object lib/Target/LLVMIR/CMakeFiles/TritonLLVMIR.dir/LLVMIRBreakPhiStruct.cpp.o
+[289/463] Building CXX object lib/Conversion/TritonGPUToLLVM/CMakeFiles/TritonGPUToLLVM.dir/Utility.cpp.o
+[290/463] Building CXX object lib/Target/LLVMIR/CMakeFiles/TritonLLVMIR.dir/LLVMDIScope.cpp.o
+[291/463] Building CXX object lib/Dialect/Gluon/Transforms/CMakeFiles/GluonTransforms.dir/InferLayoutUtils.cpp.o
+[292/463] Building CXX object lib/Dialect/Gluon/Transforms/CMakeFiles/GluonTransforms.dir/InferCoalescedEncodings.cpp.o
+[293/463] Building CXX object lib/Target/LLVMIR/CMakeFiles/TritonLLVMIR.dir/LLVMDIUtils.cpp.o
+[294/463] Building CXX object lib/Target/LLVMIR/CMakeFiles/TritonLLVMIR.dir/LLVMDILocalVariable.cpp.o
+[295/463] Building CXX object lib/Conversion/TritonInstrumentToLLVM/CMakeFiles/TritonInstrumentToLLVM.dir/FpSanToLLVM.cpp.o
+[296/463] Building CXX object lib/Conversion/TritonInstrumentToLLVM/CMakeFiles/TritonInstrumentToLLVM.dir/InstrumentationToLLVM.cpp.o
+[297/463] Building CXX object lib/Conversion/TritonInstrumentToLLVM/CMakeFiles/TritonInstrumentToLLVM.dir/GSanToLLVM.cpp.o
+[298/463] Building CXX object third_party/nvidia/lib/Dialect/NVGPU/IR/CMakeFiles/NVGPUIR.dir/Dialect.cpp.o
+[299/463] Building CXX object third_party/nvidia/CMakeFiles/TritonNVIDIA.dir/triton_nvidia.cc.o
+[300/463] Building CXX object third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/CMakeFiles/TritonNVIDIAGPUToLLVM.dir/ConvertLayoutOpToLLVM.cpp.o
+[301/463] Building CXX object third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/CMakeFiles/TritonNVIDIAGPUToLLVM.dir/DotOpToLLVM/MMAv2.cpp.o
+[302/463] Building CXX object third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/CMakeFiles/TritonNVIDIAGPUToLLVM.dir/MemoryOpToLLVM.cpp.o
+[303/463] Building CXX object third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/CMakeFiles/TritonNVIDIAGPUToLLVM.dir/DotOpToLLVM/MMAv5.cpp.o
+[304/463] Building CXX object third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/CMakeFiles/TritonNVIDIAGPUToLLVM.dir/DotOpToLLVM.cpp.o
+[305/463] Building CXX object third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/CMakeFiles/TritonNVIDIAGPUToLLVM.dir/DotOpToLLVM/WGMMA.cpp.o
+[306/463] Building CXX object third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/CMakeFiles/TritonNVIDIAGPUToLLVM.dir/ElementwiseOpToLLVM.cpp.o
+[307/463] Building CXX object third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/CMakeFiles/TritonNVIDIAGPUToLLVM.dir/ConvertWarpSpecializeToLLVM.cpp.o
+[308/463] Building CXX object third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/CMakeFiles/TritonNVIDIAGPUToLLVM.dir/TMAToLLVM.cpp.o
+[309/463] Building CXX object third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/CMakeFiles/TritonNVIDIAGPUToLLVM.dir/BarrierOpToLLVM.cpp.o
+[310/463] Building CXX object third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/CMakeFiles/TritonNVIDIAGPUToLLVM.dir/LoadStoreOpToLLVM.cpp.o
+[311/463] Building CXX object third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/CMakeFiles/TritonNVIDIAGPUToLLVM.dir/TritonGPUToLLVM.cpp.o
+[312/463] Building CXX object third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/CMakeFiles/TritonNVIDIAGPUToLLVM.dir/SPMDOpToLLVM.cpp.o
+[313/463] Building CXX object third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/CMakeFiles/TritonNVIDIAGPUToLLVM.dir/PTXAsmFormat.cpp.o
+[314/463] Building CXX object third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/CMakeFiles/TritonNVIDIAGPUToLLVM.dir/TensorMemoryToLLVM.cpp.o
+[315/463] Building CXX object third_party/nvidia/unittest/Conversion/TritonGPUToLLVM/CMakeFiles/TestPtxAsmFormat.dir/PTXAsmFormatTest.cpp.o
+[316/463] Building CXX object third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/CMakeFiles/TritonNVIDIAGPUToLLVM.dir/Fp4ToFpOpToLLVM.cpp.o
+[317/463] Building CXX object third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/CMakeFiles/TritonNVIDIAGPUToLLVM.dir/ClusterOpsToLLVM.cpp.o
+[318/463] Building CXX object third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/CMakeFiles/TritonNVIDIAGPUToLLVM.dir/Allocation.cpp.o
+[319/463] Building CXX object third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/CMakeFiles/TritonNVIDIAGPUToLLVM.dir/Utility.cpp.o
+[320/463] Building CXX object third_party/nvidia/hopper/lib/Transforms/CMakeFiles/NVHopperTransforms.dir/WarpSpecialization.cpp.o
+[321/463] Building CXX object third_party/nvidia/hopper/lib/Transforms/CMakeFiles/NVHopperTransforms.dir/WarpSpecialization/Utility.cpp.o
+[322/463] Building CXX object third_party/nvidia/hopper/lib/Transforms/CMakeFiles/NVHopperTransforms.dir/WarpSpecialization/TaskIdPropagation.cpp.o
+[323/463] Building CXX object third_party/nvidia/hopper/lib/Transforms/CMakeFiles/NVHopperTransforms.dir/WarpSpecialization/CodePartitionUtility.cpp.o
+[324/463] Building CXX object third_party/nvidia/lib/TritonNVIDIAGPUToLLVM/CMakeFiles/TritonNVIDIAGPUToLLVM.dir/TargetInfo.cpp.o
+[325/463] Building CXX object third_party/nvidia/lib/NVGPUToLLVM/CMakeFiles/NVGPUToLLVM.dir/NVGPUToLLVMPass.cpp.o
+[326/463] Building CXX object third_party/nvidia/hopper/lib/Transforms/CMakeFiles/NVHopperTransforms.dir/WarpSpecialization/WSTaskIdPropagate.cpp.o
+[327/463] Building CXX object third_party/nvidia/hopper/lib/Transforms/CMakeFiles/NVHopperTransforms.dir/WarpSpecialization/WSTaskPartition.cpp.o
+[328/463] Building CXX object third_party/nvidia/hopper/lib/Transforms/CMakeFiles/NVHopperTransforms.dir/WarpSpecialization/WSDataPartition.cpp.o
+[329/463] Building CXX object third_party/nvidia/hopper/lib/Transforms/CMakeFiles/NVHopperTransforms.dir/WarpSpecialization/WSBuffer.cpp.o
+[330/463] Building CXX object third_party/nvidia/hopper/lib/Transforms/CMakeFiles/NVHopperTransforms.dir/WarpSpecialization/WSCodePartition.cpp.o
+[331/463] Building CXX object third_party/nvidia/hopper/lib/Transforms/CMakeFiles/NVHopperTransforms.dir/WarpSpecialization/WSLowerMem.cpp.o
+[332/463] Building CXX object third_party/nvidia/hopper/lib/Transforms/CMakeFiles/NVHopperTransforms.dir/WarpSpecialization/WSSpecialize.cpp.o
+[333/463] Building CXX object third_party/nvidia/hopper/lib/Transforms/CMakeFiles/NVHopperTransforms.dir/WarpSpecialization/WSLowerToken.cpp.o
+[334/463] Building CXX object third_party/amd/lib/Dialect/TritonAMDGPU/IR/CMakeFiles/TritonAMDGPUIR.dir/TargetFeatures.cpp.o
+[335/463] Building CXX object third_party/amd/lib/Dialect/TritonAMDGPU/Utility/CMakeFiles/TritonAMDUtils.dir/CommonUtils.cpp.o
+[336/463] Building CXX object third_party/amd/lib/Analysis/CMakeFiles/TritonAMDAnalysis.dir/AxisInfoExt.cpp.o
+[337/463] Building CXX object third_party/amd/lib/Analysis/CMakeFiles/TritonAMDAnalysis.dir/RangeAnalysis.cpp.o
+[338/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/AsyncUtility.cpp.o
+[339/463] Building CXX object third_party/amd/lib/Analysis/CMakeFiles/TritonAMDAnalysis.dir/AMDGPUAllocation.cpp.o
+[340/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/AllocateSharedMemory.cpp.o
+[341/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/AtomicRMWOpsEmitter.cpp.o
+[342/463] Building CXX object third_party/amd/CMakeFiles/TritonAMD.dir/python/triton_amd.cc.o
+[343/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/BufferOpsEmitter.cpp.o
+[344/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/TensorPtrOpsToLLVM.cpp.o
+[345/463] Building CXX object third_party/amd/lib/Dialect/TritonAMDGPU/IR/CMakeFiles/TritonAMDGPUIR.dir/Dialect.cpp.o
+[346/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/ConvertLayoutOpToLLVM.cpp.o
+[347/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/ConvertWarpPipeline.cpp.o
+[348/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/DotOpToLLVM/FMA.cpp.o
+[349/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/MemoryOpToLLVM.cpp.o
+[350/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/MaskedOpsToLLVM.cpp.o
+[351/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/DotOpToLLVM.cpp.o
+[352/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/DotOpToLLVM/MFMA.cpp.o
+[353/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/DotOpToLLVM/WMMA.cpp.o
+[354/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/FuncOpToLLVM.cpp.o
+[355/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/GCNAsmFormat.cpp.o
+[356/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/ElementwiseOpToLLVM.cpp.o
+[357/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/HistogramOpToLLVM.cpp.o
+[358/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/ConvertWarpSpecializeToLLVM.cpp.o
+[359/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/LoadStoreOpToLLVM.cpp.o
+[360/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/BuiltinFuncToLLVM.cpp.o
+[361/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/Utility.cpp.o
+[362/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/TargetInfo.cpp.o
+[363/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/SPMDOpToLLVM.cpp.o
+[364/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/TritonGPUToLLVM.cpp.o
+[365/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/ScalarizePackedFOps.cpp.o
+[366/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/MembarUtility.cpp.o
+[367/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/Fp4ToFpOpToLLVM.cpp.o
+[368/463] Building CXX object third_party/amd/lib/TritonAMDGPUDialectToLLVM/CMakeFiles/TritonAMDGPUDialectToLLVM.dir/TritonAMDGPUToLLVMPatterns.cpp.o
+[369/463] Building CXX object third_party/amd/lib/TritonAMDGPUDialectToLLVM/CMakeFiles/TritonAMDGPUDialectToLLVM.dir/InThreadTransposeOpToTTG.cpp.o
+[370/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/TDMUtility.cpp.o
+[371/463] Building CXX object third_party/amd/lib/TritonAMDGPUDialectToLLVM/CMakeFiles/TritonAMDGPUDialectToLLVM.dir/ConcatOpToLLVM.cpp.o
+[372/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/BarrierOpToLLVM.cpp.o
+[373/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/WarpIdOpToLLVM.cpp.o
+[374/463] Building CXX object third_party/amd/lib/TritonAMDGPUDialectToLLVM/CMakeFiles/TritonAMDGPUDialectToLLVM.dir/ExtractSliceOpToLLVM.cpp.o
+[375/463] Building CXX object third_party/amd/lib/TritonAMDGPUToLLVM/CMakeFiles/TritonAMDGPUToLLVM.dir/ConvertFpCastOpToLLVM.cpp.o
+[376/463] Building CXX object third_party/amd/lib/TritonAMDGPUDialectToLLVM/CMakeFiles/TritonAMDGPUDialectToLLVM.dir/ScaledUpcastToLLVM.cpp.o
+[377/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/BlockPingpong.cpp.o
+[378/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/CoalesceAsyncCopy.cpp.o
+[379/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/AccelerateAMDMatmul.cpp.o
+[380/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/ConSanAMD.cpp.o
+[381/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/CanonicalizePointers.cpp.o
+[382/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/ConvertToBufferOps.cpp.o
+[383/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/ConvertToTensorOps.cpp.o
+[384/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/OptimizeBufferOpPtr.cpp.o
+[385/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/HoistLayoutConversions.cpp.o
+[386/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/OptimizeEpilogue.cpp.o
+[387/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/OptimizeDescriptorEncoding.cpp.o
+[388/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/OptimizeDotOperands.cpp.o
+[389/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/WmmaGroup.cpp.o
+[390/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/SinkLayoutConversions.cpp.o
+[391/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/PrepareIfCombining.cpp.o
+[392/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/MoveUpPrologueLoads.cpp.o
+[393/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/MfmaGroup.cpp.o
+[394/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/Pipeline.cpp.o
+[395/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/LowerLoops.cpp.o
+[396/463] Linking CXX static library third_party/amd/test/lib/Analysis/libTritonAMDGPUTestAnalysis.a
+[397/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/ScheduleLoops.cpp.o
+[398/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/Utility.cpp.o
+[399/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/FpSanitizer.cpp.o
+[400/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/FoldTrueCmpIOp.cpp.o
+[401/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/InThreadTranspose.cpp.o
+[402/463] Building CXX object CMakeFiles/triton.dir/python/src/main.cc.o
+[403/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/UpdateAsyncWaitCount.cpp.o
+[404/463] Building CXX object CMakeFiles/triton.dir/python/triton/experimental/gsan/src/gsan_testing.cc.o
+[405/463] Building CXX object third_party/amd/lib/TritonAMDGPUTransforms/CMakeFiles/TritonAMDGPUTransforms.dir/WarpPipeliner.cpp.o
+[406/463] Building CXX object CMakeFiles/triton.dir/python/src/interpreter.cc.o
+[407/463] Building CXX object CMakeFiles/triton.dir/python/src/specialize.cc.o
+[408/463] Building CXX object CMakeFiles/triton.dir/python/src/linear_layout.cc.o
+[409/463] Building CXX object third_party/proton/Dialect/lib/Dialect/ProtonGPU/IR/CMakeFiles/ProtonGPUIR.dir/Dialect.cpp.o
+[410/463] Building CXX object third_party/proton/Dialect/lib/Dialect/ProtonGPU/IR/CMakeFiles/ProtonGPUIR.dir/Ops.cpp.o
+[411/463] Building CXX object third_party/proton/Dialect/lib/Dialect/ProtonGPU/IR/CMakeFiles/ProtonGPUIR.dir/Types.cpp.o
+[412/463] Building CXX object CMakeFiles/triton.dir/python/src/llvm.cc.o
+[413/463] Building CXX object third_party/proton/Dialect/CMakeFiles/TritonProton.dir/triton_proton.cc.o
+[414/463] Building CXX object CMakeFiles/triton.dir/python/src/gluon_ir.cc.o
+[415/463] Building CXX object third_party/proton/Dialect/lib/Dialect/ProtonGPU/Transforms/CMakeFiles/ProtonGPUTransforms.dir/ProtonGPUTransformsPass.cpp.o
+[416/463] Building CXX object third_party/proton/Dialect/lib/ProtonGPUToLLVM/CMakeFiles/ProtonGPUToLLVM.dir/AllocateProtonSharedMemory.cpp.o
+[417/463] Building CXX object third_party/proton/Dialect/lib/ProtonGPUToLLVM/CMakeFiles/ProtonGPUToLLVM.dir/PatternProtonGPUOpToLLVM.cpp.o
+[418/463] Building CXX object third_party/proton/Dialect/lib/ProtonToProtonGPU/CMakeFiles/ProtonToProtonGPU.dir/ProtonToProtonGPUPass.cpp.o
+[419/463] Building CXX object CMakeFiles/triton.dir/python/src/passes.cc.o
+[420/463] Building CXX object third_party/proton/Dialect/lib/ProtonGPUToLLVM/CMakeFiles/ProtonGPUToLLVM.dir/Utility.cpp.o
+[421/463] Building CXX object CMakeFiles/triton.dir/python/src/ir.cc.o
+[422/463] Building CXX object third_party/proton/Dialect/lib/ProtonGPUToLLVM/ProtonNvidiaGPUToLLVM/CMakeFiles/ProtonNVIDIAGPUToLLVM.dir/NvidiaPatternProtonGPUOpToLLVM.cpp.o
+[423/463] Building CXX object third_party/proton/Dialect/lib/ProtonGPUToLLVM/ProtonAMDGPUToLLVM/CMakeFiles/ProtonAMDGPUToLLVM.dir/TargetInfo.cpp.o
+[424/463] Building CXX object third_party/proton/Dialect/lib/ProtonGPUToLLVM/ProtonNvidiaGPUToLLVM/CMakeFiles/ProtonNVIDIAGPUToLLVM.dir/TargetInfo.cpp.o
+[425/463] Building CXX object third_party/proton/Dialect/lib/ProtonGPUToLLVM/ProtonAMDGPUToLLVM/CMakeFiles/ProtonAMDGPUToLLVM.dir/AddSchedBarriers.cpp.o
+[426/463] Building CXX object third_party/proton/Dialect/lib/ProtonGPUToLLVM/ProtonAMDGPUToLLVM/CMakeFiles/ProtonAMDGPUToLLVM.dir/AMDPatternProtonGPUOpToLLVM.cpp.o
+[427/463] Building CXX object bin/CMakeFiles/triton-llvm-opt.dir/triton-llvm-opt.cpp.o
+[428/463] Linking CXX static library test/lib/Dialect/libTritonTestDialect.a
+[429/463] Building CXX object third_party/proton/Dialect/lib/ProtonGPUToLLVM/ProtonAMDGPUToLLVM/CMakeFiles/ProtonAMDGPUToLLVM.dir/ConvertProtonGPUToLLVM.cpp.o
+[430/463] Linking CXX static library test/lib/Proton/libTritonTestProton.a
+[431/463] Linking CXX static library test/lib/Analysis/libTritonTestAnalysis.a
+[432/463] Building CXX object test/lib/Instrumentation/CMakeFiles/GPUInstrumentationTestLib.dir/GPUHello.cpp.o
+[433/463] Building CXX object unittest/Analysis/CMakeFiles/TestTritonAnalysis.dir/UtilityTest.cpp.o
+[434/463] Building CXX object unittest/Dialect/TritonGPU/CMakeFiles/TestSwizzling.dir/SwizzleTest.cpp.o
+[435/463] Building CXX object bin/CMakeFiles/triton-opt.dir/triton-opt.cpp.o
+[436/463] Building CXX object third_party/proton/Dialect/lib/ProtonGPUToLLVM/ProtonNvidiaGPUToLLVM/CMakeFiles/ProtonNVIDIAGPUToLLVM.dir/ConvertProtonGPUToLLVM.cpp.o
+[437/463] Building CXX object bin/CMakeFiles/triton-reduce.dir/triton-reduce.cpp.o
+[438/463] Building CXX object unittest/Dialect/TritonGPU/CMakeFiles/Dialect.dir/DialectTest.cpp.o
+[439/463] Building CXX object unittest/Tools/CMakeFiles/LinearLayout.dir/LayoutUtilsTest.cpp.o
+[440/463] Linking CXX static library lib/libgmock_main.a
+[441/463] Building CXX object bin/CMakeFiles/triton-lsp.dir/triton-lsp.cpp.o
+[442/463] Building CXX object unittest/Dialect/TritonGPU/CMakeFiles/DumpLayoutTest.dir/DumpLayoutTest.cpp.o
+[443/463] Building CXX object unittest/Dialect/TritonGPU/CMakeFiles/TestPaddedSharedLayout.dir/PaddedTest.cpp.o
+[444/463] Building CXX object unittest/Dialect/TritonNvidiaGPU/CMakeFiles/NvmmaSmemAttrsTest.dir/NvmmaSmemAttrsTest.cpp.o
+[445/463] Building CXX object unittest/Tools/CMakeFiles/LinearLayout.dir/LinearLayoutTest.cpp.o
+[446/463] Building CXX object bin/CMakeFiles/triton-tensor-layout.dir/triton-tensor-layout.cpp.o
+[447/463] Linking CXX executable third_party/nvidia/unittest/Conversion/TritonGPUToLLVM/TestPtxAsmFormat
+[448/463] Linking CXX shared library lib.linux-x86_64-cpython-312/triton/instrumentation/libGPUInstrumentationTestLib.so
+[449/463] Linking CXX executable bin/triton-llvm-opt
+[450/463] Building CXX object unittest/Dialect/TritonGPU/CMakeFiles/LinearLayoutConversions.dir/LinearLayoutConversionsTest.cpp.o
+[451/463] Linking CXX executable unittest/Analysis/TestTritonAnalysis
+[452/463] Linking CXX shared library lib.linux-x86_64-cpython-312/triton/_C/libtriton.so
+[453/463] Linking CXX executable unittest/Dialect/TritonGPU/TestSwizzling
+[454/463] Linking CXX executable unittest/Dialect/TritonGPU/Dialect
+[455/463] Linking CXX executable bin/triton-opt
+[456/463] Linking CXX executable unittest/Dialect/TritonGPU/LinearLayoutConversions
+[457/463] Linking CXX executable bin/triton-reduce
+[458/463] Linking CXX executable unittest/Tools/LinearLayout
+[459/463] Linking CXX executable unittest/Dialect/TritonGPU/DumpLayoutTest
+[460/463] Linking CXX executable bin/triton-lsp
+[461/463] Linking CXX executable unittest/Dialect/TritonGPU/TestPaddedSharedLayout
+[462/463] Linking CXX executable unittest/Dialect/TritonNvidiaGPU/NvmmaSmemAttrsTest
+[463/463] Linking CXX executable bin/triton-tensor-layout
+[1/42] Building TritonNvidiaGPUDialect.md...
+[2/42] Building GluonDialect.md...
+[3/42] Building TritonGPUDialect.md...
+[4/42] Building TritonDialect.md...
+[5/42] Building TritonInstrumentDialect.md...
+[6/42] Building NVGPUDialect.md...
+[7/42] Building GluonOps.md...
+[8/42] Building NVWSDialect.md...
+[9/42] Building TritonInstrumentOps.md...
+[10/42] Building TritonAMDGPUDialect.md...
+[11/42] Building TritonGPUOps.md...
+[12/42] Building TritonOps.md...
+[13/42] Building ProtonDialect.md...
+[14/42] Generating ../../../../../docs/dialects/TritonOps.md
+[15/42] Building TritonNvidiaGPUOps.md...
+[16/42] Building NVWSOps.md...
+[17/42] Building NVGPUOps.md...
+[18/42] Generating ../../../../../docs/dialects/TritonDialect.md
+[19/42] Generating ../../../../../docs/dialects/TritonGPUDialect.md
+[20/42] Generating ../../../../../docs/dialects/TritonNvidiaGPUDialect.md
+[21/42] Building ProtonGPUDialect.md...
+[22/42] Building ProtonGPUAttrDefs.md...
+[23/42] Generating ../../../../../docs/dialects/TritonGPUOps.md
+[24/42] Generating ../../../../../docs/dialects/TritonInstrumentDialect.md
+[25/42] Building ProtonOps.md...
+[26/42] Generating ../../../../../docs/dialects/GluonOps.md
+[27/42] Building ProtonGPUOps.md...
+[28/42] Generating ../../../../../docs/dialects/TritonNvidiaGPUOps.md
+[29/42] Generating ../../../../../docs/dialects/TritonInstrumentOps.md
+[30/42] Generating ../../../../../docs/dialects/GluonDialect.md
+[31/42] Generating ../../../../../../docs/dialects/NVGPUOps.md
+[32/42] Generating ../../../../../../docs/dialects/NVWSDialect.md
+[33/42] Generating ../../../../../../docs/dialects/NVGPUDialect.md
+[34/42] Generating ../../../../../../docs/dialects/NVWSOps.md
+[35/42] Generating ../../../../../../docs/dialects/TritonAMDGPUDialect.md
+[36/42] Generating ../../../../../../../docs/dialects/ProtonDialect.md
+[37/42] Generating ../../../../../../../docs/dialects/ProtonOps.md
+[38/42] Generating ../../../../../../../docs/dialects/ProtonGPUOps.md
+[39/42] Generating ../../../../../../../docs/dialects/ProtonGPUDialect.md
+[40/42] Generating ../../../../../../../docs/dialects/ProtonGPUAttrDefs.md
+[41/42] Building TritonAMDGPUOps.md...
+[42/42] Generating ../../../../../../docs/dialects/TritonAMDGPUOps.md

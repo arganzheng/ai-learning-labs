@@ -1,0 +1,49 @@
+CMake Deprecation Warning at CMakeLists.txt:6 (cmake_policy):
+  The OLD behavior for policy CMP0116 will be removed from a future version
+  of CMake.
+
+  The cmake-policies(7) manual explains that the OLD behaviors of all
+  policies are deprecated and that a policy should be set to OLD only under
+  specific short-term circumstances.  Projects should be ported to the NEW
+  behavior and not rely on setting a policy to OLD.
+
+
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  1  353M    1 4112k    0     0  4196k      0  0:01:26 --:--:--  0:01:26 4195k  9  353M    9 32.0M    0     0  16.4M      0  0:00:21  0:00:01  0:00:20 16.4M 18  353M   18 64.0M    0     0  21.6M      0  0:00:16  0:00:02  0:00:14 21.6M 27  353M   27 98.2M    0     0  24.8M      0  0:00:14  0:00:03  0:00:11 24.8M 35  353M   35  125M    0     0  25.4M      0  0:00:13  0:00:04  0:00:09 25.4M 42  353M   42  149M    0     0  25.1M      0  0:00:14  0:00:05  0:00:09 29.2M 48  353M   48  171M    0     0  24.5M      0  0:00:14  0:00:06  0:00:08 27.7M 53  353M   53  189M    0     0  23.7M      0  0:00:14  0:00:07  0:00:07 24.9M 58  353M   58  207M    0     0  23.1M      0  0:00:15  0:00:08  0:00:07 21.8M 63  353M   63  225M    0     0  22.6M      0  0:00:15  0:00:09  0:00:06 19.7M 67  353M   67  239M    0     0  21.7M      0  0:00:16  0:00:10  0:00:06 17.8M 71  353M   71  253M    0     0  21.1M      0  0:00:16  0:00:11  0:00:05 16.4M 75  353M   75  268M    0     0  20.6M      0  0:00:17  0:00:12  0:00:05 15.8M 80  353M   80  283M    0     0  20.3M      0  0:00:17  0:00:13  0:00:04 15.2M 84  353M   84  297M    0     0  19.9M      0  0:00:17  0:00:14  0:00:03 14.5M 88  353M   88  313M    0     0  19.5M      0  0:00:18  0:00:15  0:00:03 14.7M 92  353M   92  328M    0     0  19.3M      0  0:00:18  0:00:16  0:00:02 14.8M 97  353M   97  343M    0     0  19.1M      0  0:00:18  0:00:17  0:00:01 15.1M100  353M  100  353M    0     0  18.8M      0  0:00:18  0:00:18 --:--:-- 14.6M
+creating symlink: /home/ubuntu/.triton/llvm/llvm-ubuntu-x64 -> /home/ubuntu/.triton/llvm/llvm-5f07f818-ubuntu-x64-1
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100  292k  100  292k    0     0  1119k      0 --:--:-- --:--:-- --:--:-- 1119k
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  1 77.3M    1 1557k    0     0  2818k      0  0:00:28 --:--:--  0:00:28 2816k 54 77.3M   54 42.0M    0     0  26.8M      0  0:00:02  0:00:01  0:00:01 26.8M100 77.3M  100 77.3M    0     0  34.7M      0  0:00:02  0:00:02 --:--:-- 34.7M
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0 27 30.1M   27 8541k    0     0  12.8M      0  0:00:02 --:--:--  0:00:02 12.8M100 30.1M  100 30.1M    0     0  34.9M      0 --:--:-- --:--:-- --:--:-- 34.9M
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100  257k  100  257k    0     0  1097k      0 --:--:-- --:--:-- --:--:-- 1099k
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100 4056k  100 4056k    0     0  12.0M      0 --:--:-- --:--:-- --:--:-- 12.0M
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0 79624    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100 79624  100 79624    0     0   118k      0 --:--:-- --:--:-- --:--:--  118k
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100 1513k  100 1513k    0     0  2980k      0 --:--:-- --:--:-- --:--:-- 2984k
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0 55 14.6M   55 8286k    0     0  9187k      0  0:00:01 --:--:--  0:00:01 9186k100 14.6M  100 14.6M    0     0  14.7M      0 --:--:-- --:--:-- --:--:-- 14.7M
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0 16.9M    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100 16.9M  100 16.9M    0     0  15.6M      0  0:00:01  0:00:01 --:--:-- 15.6M
+CMake Warning:
+  Manually-specified variables were not used by the project:
+
+    LLVM_ENABLE_WERROR
+
+
+creating symlink: /home/ubuntu/repos/triton-v3.8.0/compile_commands.json -> /home/ubuntu/repos/triton-v3.8.0/build/compile_commands.json

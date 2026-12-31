@@ -1,0 +1,69 @@
+--- good.after.mlir	2026-12-31 03:23:28.604282932 +0000
++++ bad.after.mlir	2026-12-31 03:23:29.857278161 +0000
+@@ -4,14 +4,14 @@
+   tt.func public @backward_remat_reuse(%arg0: !tt.ptr<f16> {tt.divisibility = 16 : i32}, %arg1: !tt.ptr<f32> {tt.divisibility = 16 : i32}) attributes {noinline = false} {
+     %cst = arith.constant dense<1.000000e+00> : tensor<64x8xf32, #blocked>
+     %cst_0 = arith.constant dense<40328> : tensor<64x8xi32, #blocked>
+-    %cst_1 = arith.constant dense<192> : tensor<64x1xi32, #blocked>
++    %cst_1 = arith.constant dense<128> : tensor<64x1xi32, #blocked>
++    %cst_2 = arith.constant dense<192> : tensor<64x1xi32, #blocked>
+     %c64_i32 = arith.constant 64 : i32
+-    %cst_2 = arith.constant dense<0.000000e+00> : tensor<64x8xf16, #blocked>
+-    %cst_3 = arith.constant dense<0.000000e+00> : tensor<64x8xf32, #blocked>
++    %cst_3 = arith.constant dense<0.000000e+00> : tensor<64x8xf16, #blocked>
++    %cst_4 = arith.constant dense<0.000000e+00> : tensor<64x8xf32, #blocked>
+     %c0_i32 = arith.constant 0 : i32
+     %c128_i32 = arith.constant 128 : i32
+     %c8_i32 = arith.constant 8 : i32
+-    %cst_4 = arith.constant dense<128> : tensor<64x1xi32, #blocked>
+     %0 = tt.get_program_id x : i32
+     %1 = arith.muli %0, %c64_i32 : i32
+     %2 = tt.make_range {end = 64 : i32, start = 0 : i32} : tensor<64xi32, #ttg.slice<{dim = 1, parent = #blocked}>>
+@@ -22,26 +22,27 @@
+     %7 = tt.splat %1 : i32 -> tensor<64x1xi32, #blocked>
+     %8 = arith.addi %6, %4 : tensor<64x1xi32, #blocked>
+     %9 = arith.addi %7, %5 : tensor<64x1xi32, #blocked>
+-    %10 = arith.divsi %9, %cst_1 : tensor<64x1xi32, #blocked>
+-    %11 = arith.remsi %8, %cst_1 : tensor<64x1xi32, #blocked>
+-    %12:2 = scf.for %arg2 = %c0_i32 to %c128_i32 step %c8_i32 iter_args(%arg3 = %cst_3, %arg4 = %cst_3) -> (tensor<64x8xf32, #blocked>, tensor<64x8xf32, #blocked>)  : i32 {
+-      %15 = arith.muli %10, %cst_4 : tensor<64x1xi32, #blocked>
+-      %16 = tt.broadcast %15 : tensor<64x1xi32, #blocked> -> tensor<64x8xi32, #blocked>
+-      %17 = arith.cmpi slt, %16, %cst_0 : tensor<64x8xi32, #blocked>
+-      %18 = tt.broadcast %11 : tensor<64x1xi32, #blocked> -> tensor<64x8xi32, #blocked>
+-      %19 = arith.addi %18, %16 : tensor<64x8xi32, #blocked>
+-      %20 = tt.splat %arg0 : !tt.ptr<f16> -> tensor<64x8x!tt.ptr<f16>, #blocked>
+-      %21 = tt.addptr %20, %19 : tensor<64x8x!tt.ptr<f16>, #blocked>, tensor<64x8xi32, #blocked>
+-      %22 = tt.load %21, %17, %cst_2 evictionPolicy = evict_first : tensor<64x8x!tt.ptr<f16>, #blocked>
+-      %23 = arith.extf %22 : tensor<64x8xf16, #blocked> to tensor<64x8xf32, #blocked>
+-      %24 = arith.select %17, %cst, %cst_3 : tensor<64x8xi1, #blocked>, tensor<64x8xf32, #blocked>
+-      %25 = arith.addf %arg4, %24 : tensor<64x8xf32, #blocked>
+-      %26 = arith.mulf %23, %arg4 : tensor<64x8xf32, #blocked>
+-      %27 = arith.mulf %26, %23 : tensor<64x8xf32, #blocked>
+-      %28 = arith.addf %23, %27 : tensor<64x8xf32, #blocked>
+-      %29 = arith.select %17, %28, %arg3 : tensor<64x8xi1, #blocked>, tensor<64x8xf32, #blocked>
+-      %30 = arith.select %17, %25, %arg4 : tensor<64x8xi1, #blocked>, tensor<64x8xf32, #blocked>
+-      scf.yield %29, %30 : tensor<64x8xf32, #blocked>, tensor<64x8xf32, #blocked>
++    %10 = arith.divsi %8, %cst_2 : tensor<64x1xi32, #blocked>
++    %11 = arith.divsi %9, %cst_2 : tensor<64x1xi32, #blocked>
++    %12:2 = scf.for %arg2 = %c0_i32 to %c128_i32 step %c8_i32 iter_args(%arg3 = %cst_4, %arg4 = %cst_4) -> (tensor<64x8xf32, #blocked>, tensor<64x8xf32, #blocked>)  : i32 {
++      %15 = arith.muli %10, %cst_1 : tensor<64x1xi32, #blocked>
++      %16 = arith.muli %11, %cst_1 : tensor<64x1xi32, #blocked>
++      %17 = tt.broadcast %15 : tensor<64x1xi32, #blocked> -> tensor<64x8xi32, #blocked>
++      %18 = tt.broadcast %16 : tensor<64x1xi32, #blocked> -> tensor<64x8xi32, #blocked>
++      %19 = arith.cmpi slt, %18, %cst_0 : tensor<64x8xi32, #blocked>
++      %20 = arith.addi %18, %17 : tensor<64x8xi32, #blocked>
++      %21 = tt.splat %arg0 : !tt.ptr<f16> -> tensor<64x8x!tt.ptr<f16>, #blocked>
++      %22 = tt.addptr %21, %20 : tensor<64x8x!tt.ptr<f16>, #blocked>, tensor<64x8xi32, #blocked>
++      %23 = tt.load %22, %19, %cst_3 evictionPolicy = evict_first : tensor<64x8x!tt.ptr<f16>, #blocked>
++      %24 = arith.extf %23 : tensor<64x8xf16, #blocked> to tensor<64x8xf32, #blocked>
++      %25 = arith.select %19, %cst, %cst_4 : tensor<64x8xi1, #blocked>, tensor<64x8xf32, #blocked>
++      %26 = arith.addf %arg4, %25 : tensor<64x8xf32, #blocked>
++      %27 = arith.mulf %24, %arg4 : tensor<64x8xf32, #blocked>
++      %28 = arith.mulf %27, %24 : tensor<64x8xf32, #blocked>
++      %29 = arith.addf %24, %28 : tensor<64x8xf32, #blocked>
++      %30 = arith.select %19, %29, %arg3 : tensor<64x8xi1, #blocked>, tensor<64x8xf32, #blocked>
++      %31 = arith.select %19, %26, %arg4 : tensor<64x8xi1, #blocked>, tensor<64x8xf32, #blocked>
++      scf.yield %30, %31 : tensor<64x8xf32, #blocked>, tensor<64x8xf32, #blocked>
+     }
+     %13 = ttg.convert_layout %12#0 : tensor<64x8xf32, #blocked> -> tensor<64x8xf32, #blocked1>
+     %14 = tt.splat %arg1 : !tt.ptr<f32> -> tensor<64x8x!tt.ptr<f32>, #blocked1>

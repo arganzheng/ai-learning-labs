@@ -1,0 +1,4 @@
+ninja: Entering directory `/home/ubuntu/builds/triton-v3.8.0/build'
+[1/3] Building CXX object lib/Dialect/TritonGPU/Transforms/CMakeFiles/TritonGPUTransforms.dir/RemoveLayoutConversions.cpp.o
+[2/3] Linking CXX static library test/lib/Analysis/libTritonTestAnalysis.a
+[3/3] Linking CXX executable bin/triton-opt

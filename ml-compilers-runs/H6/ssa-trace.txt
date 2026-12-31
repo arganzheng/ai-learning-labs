@@ -1,0 +1,43 @@
+H6 SSA load-address trace (remsi fixture)
+
+The saved bad.after.mlir is the wrong run selected during the 20-run sweep (see bad.after.selection.txt and runs.tar.gz). The pass itself exits 0.
+
+Good:
+  %cst_1 = arith.constant dense<192> : tensor<64x1xi32, #blocked>
+  %cst_4 = arith.constant dense<128> : tensor<64x1xi32, #blocked>
+  %8 = arith.addi %6, %4 : tensor<64x1xi32, #blocked>
+  %9 = arith.addi %7, %5 : tensor<64x1xi32, #blocked>
+  %10 = arith.divsi %9, %cst_1 : tensor<64x1xi32, #blocked>
+  %11 = arith.remsi %8, %cst_1 : tensor<64x1xi32, #blocked>
+  %15 = arith.muli %10, %cst_4 : tensor<64x1xi32, #blocked>
+  %16 = tt.broadcast %15 : tensor<64x1xi32, #blocked> -> tensor<64x8xi32, #blocked>
+  %18 = tt.broadcast %11 : tensor<64x1xi32, #blocked> -> tensor<64x8xi32, #blocked>
+  %19 = arith.addi %18, %16 : tensor<64x8xi32, #blocked>
+  %20 = tt.splat %arg0 : !tt.ptr<f16> -> tensor<64x8x!tt.ptr<f16>, #blocked>
+  %21 = tt.addptr %20, %19 : tensor<64x8x!tt.ptr<f16>, #blocked>, tensor<64x8xi32, #blocked>
+  %22 = tt.load %21, %17, %cst_2 evictionPolicy = evict_first
+
+Thus tt.load %22 consumes tt.addptr %21, whose offset %19 is
+%18 + %16 = broadcast(%11) + broadcast(%15) =
+(row % 192) + ((row / 192) * 128).
+
+Bad (wrong run):
+  %cst_1 = arith.constant dense<128> : tensor<64x1xi32, #blocked>
+  %cst_2 = arith.constant dense<192> : tensor<64x1xi32, #blocked>
+  %8 = arith.addi %6, %4 : tensor<64x1xi32, #blocked>
+  %9 = arith.addi %7, %5 : tensor<64x1xi32, #blocked>
+  %10 = arith.divsi %8, %cst_2 : tensor<64x1xi32, #blocked>
+  %11 = arith.divsi %9, %cst_2 : tensor<64x1xi32, #blocked>
+  %15 = arith.muli %10, %cst_1 : tensor<64x1xi32, #blocked>
+  %16 = arith.muli %11, %cst_1 : tensor<64x1xi32, #blocked>
+  %17 = tt.broadcast %15 : tensor<64x1xi32, #blocked> -> tensor<64x8xi32, #blocked>
+  %18 = tt.broadcast %16 : tensor<64x1xi32, #blocked> -> tensor<64x8xi32, #blocked>
+  %20 = arith.addi %18, %17 : tensor<64x8xi32, #blocked>
+  %21 = tt.splat %arg0 : !tt.ptr<f16> -> tensor<64x8x!tt.ptr<f16>, #blocked>
+  %22 = tt.addptr %21, %20 : tensor<64x8x!tt.ptr<f16>, #blocked>, tensor<64x8xi32, #blocked>
+  %23 = tt.load %22, %19, %cst_3 evictionPolicy = evict_first
+
+There is no arith.remsi in bad.after.mlir. Both address terms are
+divsi-derived: %20 = broadcast(%11) + broadcast(%10), after each is
+multiplied by 128. The row % 192 term is missing and the (row / 192) * 128
+term is reused.

@@ -1,0 +1,13 @@
+input	setting	binary	wrong_ir	pass_errors	total
+remsi	default	good	0	0	20
+remsi	default	bad	1	0	20
+remsi	disable-threading	good	0	0	20
+remsi	disable-threading	bad	3	0	20
+remsi	print-before-all	good	0	0	20
+remsi	print-before-all	bad	1	0	20
+lit	default	good	0	0	20
+lit	default	bad	2	0	20
+lit	disable-threading	good	0	0	20
+lit	disable-threading	bad	0	0	20
+lit	print-before-all	good	0	0	20
+lit	print-before-all	bad	5	0	20

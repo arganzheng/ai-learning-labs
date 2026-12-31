@@ -1,0 +1,7 @@
+Incremental build directory (du -sh and du -sB1):
+613M	/home/ubuntu/builds/triton-v3.8.0/build
+642592768	/home/ubuntu/builds/triton-v3.8.0/build
+CPU cores: 8
+               total        used        free      shared  buff/cache   available
+Mem:            31Gi       1.1Gi        11Gi        75Mi        18Gi        29Gi
+Swap:             0B          0B          0B

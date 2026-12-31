@@ -1,0 +1,10 @@
+Triton tag: v3.8.0
+Triton commit: c01b6774b1865984607d89d89d3a10833de92037
+Pinned LLVM: 5f07f818b51b786b0a87b4e514882600ecba112f
+Full configure and build wall time: 4:53.84 (293.84 seconds)
+Build directory disk usage: 613M	build
+Build directory disk usage (bytes): 642576384	build
+CPU cores: 8
+               total        used        free      shared  buff/cache   available
+Mem:            31Gi       2.3Gi       9.5Gi        75Mi        19Gi        28Gi
+Swap:             0B          0B          0B

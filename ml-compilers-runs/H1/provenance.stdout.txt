@@ -1,0 +1,3 @@
+Merge 3bb23dde71a3679f0ae3e9c1be6dcae1f4bff462 is an ancestor of v3.8.0 (c01b6774b1865984607d89d89d3a10833de92037).
+PR source and test patch both reverse-apply cleanly.
+33 test/TritonGPU/remove-layout-conversions-backward-remat-reuse.mlir

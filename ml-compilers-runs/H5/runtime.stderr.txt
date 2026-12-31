@@ -1,0 +1,4 @@
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/H5/compile_stride.py:20:22: remark: Warning: vectorization fails vec = 1 origin vec = 1 numElems = 32 mask is -1
+
+        acc = tl.dot(tl.load(a_ptrs), tl.load(b_ptrs), acc)
+                     ^

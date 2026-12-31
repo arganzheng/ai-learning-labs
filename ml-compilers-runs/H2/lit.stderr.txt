@@ -1,0 +1,1 @@
+-c: /home/ubuntu/builds/group-h/lit/lit/llvm/subst.py:130: note: Did not find triton-llvm-opt in /home/ubuntu/builds/triton-v3.8.0/build/bin:/home/ubuntu/.triton/llvm/llvm-5f07f818-ubuntu-x64-1/bin:/home/ubuntu/builds/triton-v3.8.0/build/bin/FileCheck

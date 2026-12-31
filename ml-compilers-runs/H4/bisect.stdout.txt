@@ -1,0 +1,4 @@
+k	FileCheck
+0	PASS
+1	FAIL
+First failing pass: 1, -tritongpu-remove-layout-conversions

@@ -1,0 +1,21 @@
+// -----// IR Dump After SCCPPass: sccp //----- //
+func.func @g(%arg0: i1) -> i32 {
+  %c84_i32 = arith.constant 84 : i32
+  %c12_i32 = arith.constant 12 : i32
+  %c7_i32 = arith.constant 7 : i32
+  %c5_i32 = arith.constant 5 : i32
+  return %c84_i32 : i32
+}
+
+// -----// IR Dump After CanonicalizerPass: canonicalize{cse-between-iterations=false    max-iterations=10 max-num-rewrites=-1 region-simplify=normal test-convergence=false top-down=true} //----- //
+func.func @g(%arg0: i1) -> i32 {
+  %c84_i32 = arith.constant 84 : i32
+  return %c84_i32 : i32
+}
+
+// -----// IR Dump After CSEPass: cse //----- //
+func.func @g(%arg0: i1) -> i32 {
+  %c84_i32 = arith.constant 84 : i32
+  return %c84_i32 : i32
+}
+

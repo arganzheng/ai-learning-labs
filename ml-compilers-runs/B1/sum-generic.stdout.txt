@@ -1,0 +1,18 @@
+"builtin.module"() ({
+  "func.func"() <{function_type = (memref<?xi32>, index) -> i32, sym_name = "sum"}> ({
+  ^bb0(%arg0: memref<?xi32>, %arg1: index):
+    %0 = "arith.constant"() <{value = 0 : index}> : () -> index
+    %1 = "arith.constant"() <{value = 1 : index}> : () -> index
+    %2 = "arith.constant"() <{value = 0 : i32}> : () -> i32
+    %3 = "arith.constant"() <{value = 2 : i32}> : () -> i32
+    %4 = "scf.for"(%0, %arg1, %1, %2) ({
+    ^bb0(%arg2: index, %arg3: i32):
+      %5 = "memref.load"(%arg0, %arg2) : (memref<?xi32>, index) -> i32
+      %6 = "arith.muli"(%5, %3) <{overflowFlags = #arith.overflow<none>}> : (i32, i32) -> i32
+      %7 = "arith.addi"(%arg3, %6) <{overflowFlags = #arith.overflow<none>}> : (i32, i32) -> i32
+      "scf.yield"(%7) : (i32) -> ()
+    }) : (index, index, index, i32) -> i32
+    "func.return"(%4) : (i32) -> ()
+  }) : () -> ()
+}) : () -> ()
+

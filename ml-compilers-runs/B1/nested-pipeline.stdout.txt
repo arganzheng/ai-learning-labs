@@ -1,0 +1,7 @@
+module {
+  func.func @g(%arg0: i1) -> i32 {
+    %c84_i32 = arith.constant 84 : i32
+    return %c84_i32 : i32
+  }
+}
+

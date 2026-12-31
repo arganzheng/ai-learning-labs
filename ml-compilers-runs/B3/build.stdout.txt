@@ -1,0 +1,4 @@
+[1/4] Building CXX object CMakeFiles/MulToShiftWalk.dir/MulToShiftWalk.cpp.o
+[2/4] Linking CXX shared module libMulToShiftWalk.so
+[3/4] Building CXX object CMakeFiles/MulToShift.dir/MulToShift.cpp.o
+[4/4] Linking CXX shared module libMulToShift.so

@@ -1,0 +1,7 @@
+; ModuleID = 'fold.ll'
+source_filename = "fold.ll"
+
+define i32 @f(i32 %x) {
+  %b = shl i32 %x, 3
+  ret i32 %b
+}

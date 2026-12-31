@@ -1,0 +1,8 @@
+; ModuleID = 'inline.ll'
+source_filename = "inline.ll"
+
+define i32 @m(i32 %a) {
+  %r.i = mul i32 %a, %a
+  %t = add i32 %r.i, 1
+  ret i32 %t
+}

@@ -1,0 +1,9 @@
+; ModuleID = 'cse.ll'
+source_filename = "cse.ll"
+
+define i32 @g(i32 %x, i32 %y) {
+  %a = mul i32 %x, %y
+  %b = add i32 %a, 1
+  %e = add i32 %b, %b
+  ret i32 %e
+}

@@ -1,0 +1,33 @@
+*** IR Dump After SimplifyCFGPass on sum ***
+*** IR Dump After SROAPass on sum ***
+*** IR Dump After GlobalOptPass on [module] ***
+*** IR Dump After InstCombinePass on sum ***
+*** IR Dump After PostOrderFunctionAttrsPass on (sum) ***
+*** IR Dump After ReassociatePass on sum ***
+*** IR Dump After LCSSAPass on sum ***
+*** IR Dump After LoopRotatePass on loop %for.body in function sum ***
+*** IR Dump After SimplifyCFGPass on sum ***
+*** IR Dump After InstCombinePass on sum ***
+*** IR Dump After LoopSimplifyPass on sum ***
+*** IR Dump After LCSSAPass on sum ***
+*** IR Dump After IndVarSimplifyPass on loop %for.body in function sum ***
+*** IR Dump After GVNPass on sum ***
+*** IR Dump After SCCPPass on sum ***
+*** IR Dump After InstCombinePass on sum ***
+*** IR Dump After JumpThreadingPass on sum ***
+*** IR Dump After LoopSimplifyPass on sum ***
+*** IR Dump After LCSSAPass on sum ***
+*** IR Dump After SimplifyCFGPass on sum ***
+*** IR Dump After PostOrderFunctionAttrsPass on (sum) ***
+*** IR Dump After LoopSimplifyPass on sum ***
+*** IR Dump After LCSSAPass on sum ***
+*** IR Dump After LoopVectorizePass on sum ***
+*** IR Dump After LoopLoadEliminationPass on sum ***
+*** IR Dump After InstCombinePass on sum ***
+*** IR Dump After SimplifyCFGPass on sum ***
+*** IR Dump After LoopUnrollPass on sum ***
+*** IR Dump After InstCombinePass on sum ***
+*** IR Dump After LCSSAPass on sum ***
+*** IR Dump After InstSimplifyPass on sum ***
+*** IR Dump After TailCallElimPass on sum ***
+*** IR Dump After SimplifyCFGPass on sum ***

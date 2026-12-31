@@ -1,0 +1,9 @@
+vadd.ptx
+2 ld.global.b32
+1 st.global.b32
+vadd-align16.ptx
+2 ld.global.v4.b32
+1 st.global.v4.b32
+vadd-align4.ptx
+8 ld.global.b32
+4 st.global.b32

@@ -1,0 +1,4 @@
+; TotalNumSgprs: 15
+; NumVgprs: 8
+; ScratchSize: 0
+; Occupancy: 8

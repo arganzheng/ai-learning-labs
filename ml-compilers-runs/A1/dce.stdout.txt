@@ -1,0 +1,7 @@
+; ModuleID = 'dce.ll'
+source_filename = "dce.ll"
+
+define i32 @h(i32 %x) {
+  %r = add i32 %x, 1
+  ret i32 %r
+}

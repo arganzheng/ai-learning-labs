@@ -1,0 +1,5 @@
+mma.ttgir:10:5: remark: Warning: vectorization fails vec = 1 origin vec = 1 elemsPerThread = 8 mask is -1
+
+    tt.store %ptrs, %sum : tensor<128x!tt.ptr<f32>, #output>
+    ^
+mma.ttgir:10:5: note: see current operation: "tt.store"(%0, %731) <{cache = 1 : i32, evict = 1 : i32}> : (tensor<128x!tt.ptr<f32>, #ttg.slice<{dim = 1, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>}>>, tensor<128xf32, #ttg.slice<{dim = 1, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>}>>) -> ()

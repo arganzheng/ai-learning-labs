@@ -1,0 +1,24 @@
+source
+  thread: 48 adds; 0 shuffles
+  warp: 64 adds; 64 shuffles
+  cross-warp: 0 adds; 0 shuffles
+  shared stores: 4
+  shared loads: 1
+  barriers: 1
+  PTX butterfly offsets: {1: 16, 2: 16, 4: 16, 8: 16}
+blocked
+  thread: 0 adds; 0 shuffles
+  warp: 320 adds; 320 shuffles
+  cross-warp: 64 adds; 64 shuffles
+  shared stores: 16
+  shared loads: 16
+  barriers: 7
+  PTX butterfly offsets: {1: 128, 2: 64, 4: 64, 8: 64, 16: 64}
+mma
+  thread: 56 adds; 0 shuffles
+  warp: 16 adds; 16 shuffles
+  cross-warp: 8 adds; 8 shuffles
+  shared stores: 2
+  shared loads: 2
+  barriers: 1
+  PTX butterfly offsets: {1: 16, 2: 8}

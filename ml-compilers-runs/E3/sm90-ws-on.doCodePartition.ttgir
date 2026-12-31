@@ -1,0 +1,285 @@
+"builtin.module"() ({
+  "tt.func"() <{arg_attrs = [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {tt.divisibility = 16 : i32}], function_type = (!tt.tensordesc<128x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>>, i32, i32, i64, i64, !tt.tensordesc<32x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>>, i32, i32, i64, i64, !tt.tensordesc<128x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>>, i32, i32, i64, i64, i32) -> (), sym_name = "matmul_tma_kernel", sym_visibility = "public"}> ({
+  ^bb0(%arg0: !tt.tensordesc<128x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>>, %arg1: i32, %arg2: i32, %arg3: i64, %arg4: i64, %arg5: !tt.tensordesc<32x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>>, %arg6: i32, %arg7: i32, %arg8: i64, %arg9: i64, %arg10: !tt.tensordesc<128x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>>, %arg11: i32, %arg12: i32, %arg13: i64, %arg14: i64, %arg15: i32):
+    %0 = "ttg.local_alloc"() {ttg.ws_generated_barrier} : () -> !ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>
+    %1 = "arith.constant"() <{value = 0 : i32}> : () -> i32
+    %2 = "ttg.memdesc_index"(%0, %1) : (!ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>
+    "ttng.init_barrier"(%2) <{count = 1 : i32}> : (!ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>) -> ()
+    %3 = "arith.constant"() <{value = 1 : i32}> : () -> i32
+    %4 = "ttg.memdesc_index"(%0, %3) : (!ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>
+    "ttng.init_barrier"(%4) <{count = 1 : i32}> : (!ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>) -> ()
+    %5 = "arith.constant"() <{value = 2 : i32}> : () -> i32
+    %6 = "ttg.memdesc_index"(%0, %5) : (!ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>
+    "ttng.init_barrier"(%6) <{count = 1 : i32}> : (!ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>) -> ()
+    %7 = "ttg.local_alloc"() {ttg.ws_generated_barrier} : () -> !ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>
+    %8 = "arith.constant"() <{value = 0 : i32}> : () -> i32
+    %9 = "ttg.memdesc_index"(%7, %8) : (!ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>
+    "ttng.init_barrier"(%9) <{count = 1 : i32}> : (!ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>) -> ()
+    %10 = "arith.constant"() <{value = 1 : i32}> : () -> i32
+    %11 = "ttg.memdesc_index"(%7, %10) : (!ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>
+    "ttng.init_barrier"(%11) <{count = 1 : i32}> : (!ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>) -> ()
+    %12 = "arith.constant"() <{value = 2 : i32}> : () -> i32
+    %13 = "ttg.memdesc_index"(%7, %12) : (!ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>
+    "ttng.init_barrier"(%13) <{count = 1 : i32}> : (!ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>) -> ()
+    %14 = "ttg.local_alloc"() {ttg.ws_generated_barrier} : () -> !ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>
+    %15 = "arith.constant"() <{value = 0 : i32}> : () -> i32
+    %16 = "ttg.memdesc_index"(%14, %15) : (!ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>
+    "ttng.init_barrier"(%16) <{count = 1 : i32}> : (!ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>) -> ()
+    %17 = "arith.constant"() <{value = 1 : i32}> : () -> i32
+    %18 = "ttg.memdesc_index"(%14, %17) : (!ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>
+    "ttng.init_barrier"(%18) <{count = 1 : i32}> : (!ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>) -> ()
+    %19 = "arith.constant"() <{value = 2 : i32}> : () -> i32
+    %20 = "ttg.memdesc_index"(%14, %19) : (!ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>
+    "ttng.init_barrier"(%20) <{count = 1 : i32}> : (!ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>) -> ()
+    %21 = "nvws.create_token"() <{loadType = 2 : i32, numBuffers = 3 : i32}> : () -> tensor<3x!nvws.token>
+    %22 = "nvws.create_token"() <{loadType = 2 : i32, numBuffers = 3 : i32}> : () -> tensor<3x!nvws.token>
+    %23 = "nvws.create_token"() <{loadType = 2 : i32, numBuffers = 3 : i32}> : () -> tensor<3x!nvws.token>
+    %24 = "nvws.create_token"() <{loadType = 2 : i32, numBuffers = 3 : i32}> : () -> tensor<3x!nvws.token>
+    %25 = "ttg.local_alloc"() : () -> !ttg.memdesc<3x64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>
+    %26 = "ttg.local_alloc"() : () -> !ttg.memdesc<3x64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>
+    %27 = "ttg.local_alloc"() : () -> !ttg.memdesc<3x32x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>
+    "ttg.warp_specialize"() <{partitionNumWarps = array<i32: 4, 4>, requestedRegisters = array<i32: 232, 232>}> ({
+      %152 = "arith.constant"() <{value = 64 : i32}> {async_task_id = array<i32: 0>} : () -> i32
+      %153 = "arith.constant"() <{value = 128 : i32}> {async_task_id = array<i32: 0>} : () -> i32
+      %154 = "arith.constant"() <{value = 0 : i32}> {async_task_id = array<i32: 0>} : () -> i32
+      %155 = "arith.constant"() <{value = 32 : i32}> {async_task_id = array<i32: 0>} : () -> i32
+      %156 = "tt.get_program_id"() <{axis = 0 : i32}> {async_task_id = array<i32: 0>} : () -> i32
+      %157 = "arith.muli"(%156, %153) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i32, i32) -> i32
+      %158 = "arith.addi"(%157, %152) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i32, i32) -> i32
+      %159 = "tt.get_program_id"() <{axis = 1 : i32}> {async_task_id = array<i32: 0>} : () -> i32
+      %160 = "arith.muli"(%159, %153) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i32, i32) -> i32
+      %161 = "arith.constant"() <{value = 0 : i64}> {async_task_id = array<i32: 0>} : () -> i64
+      %162 = "scf.for"(%154, %arg15, %155, %161) ({
+      ^bb0(%arg46: i32, %arg47: i64):
+        %163 = "arith.constant"() <{value = 3 : i32}> {async_task_id = array<i32: 0>} : () -> i32
+        %164 = "arith.extsi"(%163) {async_task_id = array<i32: 0>} : (i32) -> i64
+        %165 = "arith.divui"(%arg47, %164) {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %166 = "arith.muli"(%165, %164) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %167 = "arith.subi"(%arg47, %166) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %168 = "arith.trunci"(%167) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64) -> i32
+        %169 = "arith.constant"() <{value = 1 : i64}> {async_task_id = array<i32: 0>} : () -> i64
+        %170 = "arith.andi"(%165, %169) {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %171 = "arith.trunci"(%170) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64) -> i1
+        %172 = "arith.constant"() <{value = 3 : i32}> {async_task_id = array<i32: 0>} : () -> i32
+        %173 = "arith.extsi"(%172) {async_task_id = array<i32: 0>} : (i32) -> i64
+        %174 = "arith.divui"(%arg47, %173) {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %175 = "arith.muli"(%174, %173) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %176 = "arith.subi"(%arg47, %175) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %177 = "arith.trunci"(%176) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64) -> i32
+        %178 = "arith.constant"() <{value = 1 : i64}> {async_task_id = array<i32: 0>} : () -> i64
+        %179 = "arith.andi"(%174, %178) {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %180 = "arith.trunci"(%179) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64) -> i1
+        "nvws.producer_acquire"(%21, %177, %180) {async_task_id = array<i32: 0>} : (tensor<3x!nvws.token>, i32, i1) -> ()
+        %181 = "ttg.memdesc_index"(%14, %177) {async_task_id = array<i32: 0>} : (!ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>
+        %182 = "arith.constant"() <{value = true}> {async_task_id = array<i32: 0>} : () -> i1
+        "ttng.barrier_expect"(%181, %182) <{size = 4096 : i32}> {async_task_id = array<i32: 0>} : (!ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i1) -> ()
+        %183 = "ttg.memdesc_index"(%25, %177) {async_task_id = array<i32: 0>} : (!ttg.memdesc<3x64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>
+        "ttng.async_tma_copy_global_to_local"(%arg0, %157, %arg46, %181, %183, %182) <{cache = 1 : i32, evict = 1 : i32, isVolatile = false, operandSegmentSizes = array<i32: 1, 2, 0, 1, 1, 1>}> {async_task_id = array<i32: 0>} : (!tt.tensordesc<128x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>>, i32, i32, !ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, !ttg.memdesc<64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>, i1) -> ()
+        %184 = "arith.constant"() <{value = 3 : i32}> {async_task_id = array<i32: 0>} : () -> i32
+        %185 = "arith.extsi"(%184) {async_task_id = array<i32: 0>} : (i32) -> i64
+        %186 = "arith.divui"(%arg47, %185) {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %187 = "arith.muli"(%186, %185) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %188 = "arith.subi"(%arg47, %187) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %189 = "arith.trunci"(%188) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64) -> i32
+        %190 = "arith.constant"() <{value = 1 : i64}> {async_task_id = array<i32: 0>} : () -> i64
+        %191 = "arith.andi"(%186, %190) {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %192 = "arith.trunci"(%191) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64) -> i1
+        %193 = "arith.constant"() <{value = 3 : i32}> {async_task_id = array<i32: 0>} : () -> i32
+        %194 = "arith.extsi"(%193) {async_task_id = array<i32: 0>} : (i32) -> i64
+        %195 = "arith.divui"(%arg47, %194) {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %196 = "arith.muli"(%195, %194) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %197 = "arith.subi"(%arg47, %196) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %198 = "arith.trunci"(%197) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64) -> i32
+        %199 = "arith.constant"() <{value = 1 : i64}> {async_task_id = array<i32: 0>} : () -> i64
+        %200 = "arith.andi"(%195, %199) {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %201 = "arith.trunci"(%200) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64) -> i1
+        "nvws.producer_acquire"(%24, %198, %201) {async_task_id = array<i32: 0>} : (tensor<3x!nvws.token>, i32, i1) -> ()
+        "nvws.producer_acquire"(%23, %198, %201) {async_task_id = array<i32: 0>} : (tensor<3x!nvws.token>, i32, i1) -> ()
+        %202 = "ttg.memdesc_index"(%0, %198) {async_task_id = array<i32: 0>} : (!ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>
+        %203 = "arith.constant"() <{value = true}> {async_task_id = array<i32: 0>} : () -> i1
+        "ttng.barrier_expect"(%202, %203) <{size = 8192 : i32}> {async_task_id = array<i32: 0>} : (!ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i1) -> ()
+        %204 = "ttg.memdesc_index"(%27, %198) {async_task_id = array<i32: 0>} : (!ttg.memdesc<3x32x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<32x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>
+        "ttng.async_tma_copy_global_to_local"(%arg5, %arg46, %160, %202, %204, %203) <{cache = 1 : i32, evict = 1 : i32, isVolatile = false, operandSegmentSizes = array<i32: 1, 2, 0, 1, 1, 1>}> {async_task_id = array<i32: 0>} : (!tt.tensordesc<32x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>>, i32, i32, !ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, !ttg.memdesc<32x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>, i1) -> ()
+        %205 = "arith.constant"() <{value = 3 : i32}> {async_task_id = array<i32: 0>} : () -> i32
+        %206 = "arith.extsi"(%205) {async_task_id = array<i32: 0>} : (i32) -> i64
+        %207 = "arith.divui"(%arg47, %206) {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %208 = "arith.muli"(%207, %206) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %209 = "arith.subi"(%arg47, %208) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %210 = "arith.trunci"(%209) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64) -> i32
+        %211 = "arith.constant"() <{value = 1 : i64}> {async_task_id = array<i32: 0>} : () -> i64
+        %212 = "arith.andi"(%207, %211) {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %213 = "arith.trunci"(%212) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64) -> i1
+        %214 = "arith.constant"() <{value = 3 : i32}> {async_task_id = array<i32: 0>} : () -> i32
+        %215 = "arith.extsi"(%214) {async_task_id = array<i32: 0>} : (i32) -> i64
+        %216 = "arith.divui"(%arg47, %215) {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %217 = "arith.muli"(%216, %215) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %218 = "arith.subi"(%arg47, %217) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %219 = "arith.trunci"(%218) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64) -> i32
+        %220 = "arith.constant"() <{value = 1 : i64}> {async_task_id = array<i32: 0>} : () -> i64
+        %221 = "arith.andi"(%216, %220) {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        %222 = "arith.trunci"(%221) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64) -> i1
+        "nvws.producer_acquire"(%22, %219, %222) {async_task_id = array<i32: 0>} : (tensor<3x!nvws.token>, i32, i1) -> ()
+        %223 = "ttg.memdesc_index"(%7, %219) {async_task_id = array<i32: 0>} : (!ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>
+        %224 = "arith.constant"() <{value = true}> {async_task_id = array<i32: 0>} : () -> i1
+        "ttng.barrier_expect"(%223, %224) <{size = 4096 : i32}> {async_task_id = array<i32: 0>} : (!ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i1) -> ()
+        %225 = "ttg.memdesc_index"(%26, %219) {async_task_id = array<i32: 0>} : (!ttg.memdesc<3x64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>
+        "ttng.async_tma_copy_global_to_local"(%arg0, %158, %arg46, %223, %225, %224) <{cache = 1 : i32, evict = 1 : i32, isVolatile = false, operandSegmentSizes = array<i32: 1, 2, 0, 1, 1, 1>}> {async_task_id = array<i32: 0>} : (!tt.tensordesc<128x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>>, i32, i32, !ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, !ttg.memdesc<64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>, i1) -> ()
+        %226 = "arith.constant"() <{value = 1 : i64}> {async_task_id = array<i32: 0>} : () -> i64
+        %227 = "arith.addi"(%arg47, %226) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 0>} : (i64, i64) -> i64
+        "scf.yield"(%227) {async_task_id = array<i32: 0>} : (i64) -> ()
+      }) {async_task_id = array<i32: 0>} : (i32, i32, i32, i64) -> i64
+      "ttg.warp_yield"() : () -> ()
+    }, {
+      "ttg.warp_specialize.partitions"(%14, %25, %0, %27, %21, %23, %arg15, %arg10, %7, %26, %22, %24) ({
+      ^bb0(%arg31: !ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, %arg32: !ttg.memdesc<3x64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>, %arg33: !ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, %arg34: !ttg.memdesc<3x32x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>, %arg35: tensor<3x!nvws.token>, %arg36: tensor<3x!nvws.token>, %arg37: i32, %arg38: !tt.tensordesc<128x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>>, %arg39: !ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, %arg40: !ttg.memdesc<3x64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>, %arg41: tensor<3x!nvws.token>, %arg42: tensor<3x!nvws.token>):
+        %91 = "arith.constant"() <{value = 128 : i32}> {async_task_id = array<i32: 1>} : () -> i32
+        %92 = "arith.constant"() <{value = 0 : i32}> {async_task_id = array<i32: 1>} : () -> i32
+        %93 = "arith.constant"() <{value = 32 : i32}> {async_task_id = array<i32: 1>} : () -> i32
+        %94 = "arith.constant"() <{value = dense<0.000000e+00> : tensor<64x128xf32, #ttg.nvidia_mma<{versionMajor = 3, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 128, 16]}>>}> {async_task_id = array<i32: 1>} : () -> tensor<64x128xf32, #ttg.nvidia_mma<{versionMajor = 3, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 128, 16]}>>
+        %95 = "tt.get_program_id"() <{axis = 0 : i32}> {async_task_id = array<i32: 1>} : () -> i32
+        %96 = "arith.muli"(%95, %91) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 1>} : (i32, i32) -> i32
+        %97 = "tt.get_program_id"() <{axis = 1 : i32}> {async_task_id = array<i32: 1>} : () -> i32
+        %98 = "arith.muli"(%97, %91) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 1>} : (i32, i32) -> i32
+        %99 = "arith.constant"() <{value = 0 : i64}> {async_task_id = array<i32: 1>} : () -> i64
+        %100:2 = "scf.for"(%92, %arg37, %93, %94, %99) ({
+        ^bb0(%arg43: i32, %arg44: tensor<64x128xf32, #ttg.nvidia_mma<{versionMajor = 3, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 128, 16]}>>, %arg45: i64):
+          %103 = "arith.constant"() <{value = 3 : i32}> {async_task_id = array<i32: 1>} : () -> i32
+          %104 = "arith.extsi"(%103) {async_task_id = array<i32: 1>} : (i32) -> i64
+          %105 = "arith.divui"(%arg45, %104) {async_task_id = array<i32: 1>} : (i64, i64) -> i64
+          %106 = "arith.muli"(%105, %104) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 1>} : (i64, i64) -> i64
+          %107 = "arith.subi"(%arg45, %106) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 1>} : (i64, i64) -> i64
+          %108 = "arith.trunci"(%107) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 1>} : (i64) -> i32
+          %109 = "arith.constant"() <{value = 1 : i64}> {async_task_id = array<i32: 1>} : () -> i64
+          %110 = "arith.andi"(%105, %109) {async_task_id = array<i32: 1>} : (i64, i64) -> i64
+          %111 = "arith.trunci"(%110) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 1>} : (i64) -> i1
+          %112 = "arith.constant"() <{value = 3 : i32}> {async_task_id = array<i32: 1>} : () -> i32
+          %113 = "arith.extsi"(%112) {async_task_id = array<i32: 1>} : (i32) -> i64
+          %114 = "arith.divui"(%arg45, %113) {async_task_id = array<i32: 1>} : (i64, i64) -> i64
+          %115 = "arith.muli"(%114, %113) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 1>} : (i64, i64) -> i64
+          %116 = "arith.subi"(%arg45, %115) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 1>} : (i64, i64) -> i64
+          %117 = "arith.trunci"(%116) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 1>} : (i64) -> i32
+          %118 = "arith.constant"() <{value = 1 : i64}> {async_task_id = array<i32: 1>} : () -> i64
+          %119 = "arith.andi"(%114, %118) {async_task_id = array<i32: 1>} : (i64, i64) -> i64
+          %120 = "arith.trunci"(%119) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 1>} : (i64) -> i1
+          %121 = "arith.constant"() <{value = 3 : i32}> {async_task_id = array<i32: 1>} : () -> i32
+          %122 = "arith.extsi"(%121) {async_task_id = array<i32: 1>} : (i32) -> i64
+          %123 = "arith.divui"(%arg45, %122) {async_task_id = array<i32: 1>} : (i64, i64) -> i64
+          %124 = "arith.muli"(%123, %122) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 1>} : (i64, i64) -> i64
+          %125 = "arith.subi"(%arg45, %124) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 1>} : (i64, i64) -> i64
+          %126 = "arith.trunci"(%125) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 1>} : (i64) -> i32
+          %127 = "arith.constant"() <{value = 1 : i64}> {async_task_id = array<i32: 1>} : () -> i64
+          %128 = "arith.andi"(%123, %127) {async_task_id = array<i32: 1>} : (i64, i64) -> i64
+          %129 = "arith.trunci"(%128) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 1>} : (i64) -> i1
+          %130 = "arith.constant"() <{value = 3 : i32}> {async_task_id = array<i32: 1>} : () -> i32
+          %131 = "arith.extsi"(%130) {async_task_id = array<i32: 1>} : (i32) -> i64
+          %132 = "arith.divui"(%arg45, %131) {async_task_id = array<i32: 1>} : (i64, i64) -> i64
+          %133 = "arith.muli"(%132, %131) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 1>} : (i64, i64) -> i64
+          %134 = "arith.subi"(%arg45, %133) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 1>} : (i64, i64) -> i64
+          %135 = "arith.trunci"(%134) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 1>} : (i64) -> i32
+          %136 = "arith.constant"() <{value = 1 : i64}> {async_task_id = array<i32: 1>} : () -> i64
+          %137 = "arith.andi"(%132, %136) {async_task_id = array<i32: 1>} : (i64, i64) -> i64
+          %138 = "arith.trunci"(%137) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 1>} : (i64) -> i1
+          %139 = "ttg.memdesc_index"(%arg31, %117) {async_task_id = array<i32: 1>} : (!ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>
+          %140 = "arith.extsi"(%120) {async_task_id = array<i32: 1>} : (i1) -> i32
+          "ttng.wait_barrier"(%139, %140) <{operandSegmentSizes = array<i32: 1, 1, 0, 0>}> {async_task_id = array<i32: 1>} : (!ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i32) -> ()
+          %141 = "ttg.memdesc_index"(%arg32, %117) {async_task_id = array<i32: 1>} : (!ttg.memdesc<3x64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory>
+          %142 = "ttg.local_load"(%141) {async_task_id = array<i32: 1>} : (!ttg.memdesc<64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory>) -> tensor<64x32xbf16, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>>
+          %143 = "ttg.local_alloc"(%142) {async_task_id = array<i32: 1>} : (tensor<64x32xbf16, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>>) -> !ttg.memdesc<64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory>
+          %144 = "ttg.memdesc_index"(%arg33, %135) {async_task_id = array<i32: 1>} : (!ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>
+          %145 = "arith.extsi"(%138) {async_task_id = array<i32: 1>} : (i1) -> i32
+          "ttng.wait_barrier"(%144, %145) <{operandSegmentSizes = array<i32: 1, 1, 0, 0>}> {async_task_id = array<i32: 1>} : (!ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i32) -> ()
+          %146 = "ttg.memdesc_index"(%arg34, %135) {async_task_id = array<i32: 1>} : (!ttg.memdesc<3x32x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<32x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory>
+          %147 = "ttg.local_load"(%146) {async_task_id = array<i32: 1>} : (!ttg.memdesc<32x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory>) -> tensor<32x128xbf16, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>>
+          %148 = "ttg.local_alloc"(%147) {async_task_id = array<i32: 1>} : (tensor<32x128xbf16, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>>) -> !ttg.memdesc<32x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory>
+          %149 = "ttng.warp_group_dot"(%141, %146, %arg44) <{inputPrecision = 0 : i32, isAsync = false, maxNumImpreciseAcc = 0 : i32}> {async_task_id = array<i32: 1>} : (!ttg.memdesc<64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory>, !ttg.memdesc<32x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory>, tensor<64x128xf32, #ttg.nvidia_mma<{versionMajor = 3, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 128, 16]}>>) -> tensor<64x128xf32, #ttg.nvidia_mma<{versionMajor = 3, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 128, 16]}>>
+          "nvws.consumer_release"(%arg35, %117) {async_task_id = array<i32: 1>} : (tensor<3x!nvws.token>, i32) -> ()
+          "nvws.consumer_release"(%arg36, %135) {async_task_id = array<i32: 1>} : (tensor<3x!nvws.token>, i32) -> ()
+          %150 = "arith.constant"() <{value = 1 : i64}> {async_task_id = array<i32: 1>} : () -> i64
+          %151 = "arith.addi"(%arg45, %150) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 1>} : (i64, i64) -> i64
+          "scf.yield"(%149, %151) {async_task_id = array<i32: 1>} : (tensor<64x128xf32, #ttg.nvidia_mma<{versionMajor = 3, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 128, 16]}>>, i64) -> ()
+        }) {async_task_id = array<i32: 1>} : (i32, i32, i32, tensor<64x128xf32, #ttg.nvidia_mma<{versionMajor = 3, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 128, 16]}>>, i64) -> (tensor<64x128xf32, #ttg.nvidia_mma<{versionMajor = 3, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 128, 16]}>>, i64)
+        %101 = "arith.truncf"(%100#0) {async_task_id = array<i32: 1>} : (tensor<64x128xf32, #ttg.nvidia_mma<{versionMajor = 3, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 128, 16]}>>) -> tensor<64x128xbf16, #ttg.nvidia_mma<{versionMajor = 3, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 128, 16]}>>
+        %102 = "ttg.convert_layout"(%101) {async_task_id = array<i32: 1>} : (tensor<64x128xbf16, #ttg.nvidia_mma<{versionMajor = 3, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 128, 16]}>>) -> tensor<64x128xbf16, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>>
+        "tt.descriptor_store"(%arg38, %102, %96, %98) {async_task_id = array<i32: 1>} : (!tt.tensordesc<128x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>>, tensor<64x128xbf16, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>>, i32, i32) -> ()
+        "ttg.warp_return"() : () -> ()
+      }, {
+      ^bb0(%arg16: !ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, %arg17: !ttg.memdesc<3x64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>, %arg18: !ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, %arg19: !ttg.memdesc<3x32x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>, %arg20: tensor<3x!nvws.token>, %arg21: tensor<3x!nvws.token>, %arg22: i32, %arg23: !tt.tensordesc<128x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>>, %arg24: !ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, %arg25: !ttg.memdesc<3x64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>, %arg26: tensor<3x!nvws.token>, %arg27: tensor<3x!nvws.token>):
+        %28 = "arith.constant"() <{value = 64 : i32}> {async_task_id = array<i32: 2>} : () -> i32
+        %29 = "arith.constant"() <{value = 128 : i32}> {async_task_id = array<i32: 2>} : () -> i32
+        %30 = "arith.constant"() <{value = 0 : i32}> {async_task_id = array<i32: 2>} : () -> i32
+        %31 = "arith.constant"() <{value = 32 : i32}> {async_task_id = array<i32: 2>} : () -> i32
+        %32 = "arith.constant"() <{value = dense<0.000000e+00> : tensor<64x128xf32, #ttg.nvidia_mma<{versionMajor = 3, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 128, 16]}>>}> {async_task_id = array<i32: 2>} : () -> tensor<64x128xf32, #ttg.nvidia_mma<{versionMajor = 3, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 128, 16]}>>
+        %33 = "tt.get_program_id"() <{axis = 0 : i32}> {async_task_id = array<i32: 2>} : () -> i32
+        %34 = "arith.muli"(%33, %29) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 2>} : (i32, i32) -> i32
+        %35 = "arith.addi"(%34, %28) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 2>} : (i32, i32) -> i32
+        %36 = "tt.get_program_id"() <{axis = 1 : i32}> {async_task_id = array<i32: 2>} : () -> i32
+        %37 = "arith.muli"(%36, %29) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 2>} : (i32, i32) -> i32
+        %38 = "arith.constant"() <{value = 0 : i64}> {async_task_id = array<i32: 2>} : () -> i64
+        %39:2 = "scf.for"(%30, %arg22, %31, %32, %38) ({
+        ^bb0(%arg28: i32, %arg29: tensor<64x128xf32, #ttg.nvidia_mma<{versionMajor = 3, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 128, 16]}>>, %arg30: i64):
+          %42 = "arith.constant"() <{value = 3 : i32}> {async_task_id = array<i32: 2>} : () -> i32
+          %43 = "arith.extsi"(%42) {async_task_id = array<i32: 2>} : (i32) -> i64
+          %44 = "arith.divui"(%arg30, %43) {async_task_id = array<i32: 2>} : (i64, i64) -> i64
+          %45 = "arith.muli"(%44, %43) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 2>} : (i64, i64) -> i64
+          %46 = "arith.subi"(%arg30, %45) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 2>} : (i64, i64) -> i64
+          %47 = "arith.trunci"(%46) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 2>} : (i64) -> i32
+          %48 = "arith.constant"() <{value = 1 : i64}> {async_task_id = array<i32: 2>} : () -> i64
+          %49 = "arith.andi"(%44, %48) {async_task_id = array<i32: 2>} : (i64, i64) -> i64
+          %50 = "arith.trunci"(%49) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 2>} : (i64) -> i1
+          %51 = "arith.constant"() <{value = 3 : i32}> {async_task_id = array<i32: 2>} : () -> i32
+          %52 = "arith.extsi"(%51) {async_task_id = array<i32: 2>} : (i32) -> i64
+          %53 = "arith.divui"(%arg30, %52) {async_task_id = array<i32: 2>} : (i64, i64) -> i64
+          %54 = "arith.muli"(%53, %52) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 2>} : (i64, i64) -> i64
+          %55 = "arith.subi"(%arg30, %54) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 2>} : (i64, i64) -> i64
+          %56 = "arith.trunci"(%55) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 2>} : (i64) -> i32
+          %57 = "arith.constant"() <{value = 1 : i64}> {async_task_id = array<i32: 2>} : () -> i64
+          %58 = "arith.andi"(%53, %57) {async_task_id = array<i32: 2>} : (i64, i64) -> i64
+          %59 = "arith.trunci"(%58) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 2>} : (i64) -> i1
+          %60 = "arith.constant"() <{value = 3 : i32}> {async_task_id = array<i32: 2>} : () -> i32
+          %61 = "arith.extsi"(%60) {async_task_id = array<i32: 2>} : (i32) -> i64
+          %62 = "arith.divui"(%arg30, %61) {async_task_id = array<i32: 2>} : (i64, i64) -> i64
+          %63 = "arith.muli"(%62, %61) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 2>} : (i64, i64) -> i64
+          %64 = "arith.subi"(%arg30, %63) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 2>} : (i64, i64) -> i64
+          %65 = "arith.trunci"(%64) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 2>} : (i64) -> i32
+          %66 = "arith.constant"() <{value = 1 : i64}> {async_task_id = array<i32: 2>} : () -> i64
+          %67 = "arith.andi"(%62, %66) {async_task_id = array<i32: 2>} : (i64, i64) -> i64
+          %68 = "arith.trunci"(%67) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 2>} : (i64) -> i1
+          %69 = "arith.constant"() <{value = 3 : i32}> {async_task_id = array<i32: 2>} : () -> i32
+          %70 = "arith.extsi"(%69) {async_task_id = array<i32: 2>} : (i32) -> i64
+          %71 = "arith.divui"(%arg30, %70) {async_task_id = array<i32: 2>} : (i64, i64) -> i64
+          %72 = "arith.muli"(%71, %70) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 2>} : (i64, i64) -> i64
+          %73 = "arith.subi"(%arg30, %72) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 2>} : (i64, i64) -> i64
+          %74 = "arith.trunci"(%73) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 2>} : (i64) -> i32
+          %75 = "arith.constant"() <{value = 1 : i64}> {async_task_id = array<i32: 2>} : () -> i64
+          %76 = "arith.andi"(%71, %75) {async_task_id = array<i32: 2>} : (i64, i64) -> i64
+          %77 = "arith.trunci"(%76) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 2>} : (i64) -> i1
+          %78 = "ttg.memdesc_index"(%arg24, %74) {async_task_id = array<i32: 2>} : (!ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>
+          %79 = "arith.extsi"(%77) {async_task_id = array<i32: 2>} : (i1) -> i32
+          "ttng.wait_barrier"(%78, %79) <{operandSegmentSizes = array<i32: 1, 1, 0, 0>}> {async_task_id = array<i32: 2>} : (!ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i32) -> ()
+          %80 = "ttg.memdesc_index"(%arg25, %74) {async_task_id = array<i32: 2>} : (!ttg.memdesc<3x64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory>
+          %81 = "ttg.local_load"(%80) {async_task_id = array<i32: 2>} : (!ttg.memdesc<64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory>) -> tensor<64x32xbf16, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>>
+          %82 = "ttg.local_alloc"(%81) {async_task_id = array<i32: 2>} : (tensor<64x32xbf16, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>>) -> !ttg.memdesc<64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory>
+          %83 = "ttg.memdesc_index"(%arg18, %56) {async_task_id = array<i32: 2>} : (!ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>
+          %84 = "arith.extsi"(%59) {async_task_id = array<i32: 2>} : (i1) -> i32
+          "ttng.wait_barrier"(%83, %84) <{operandSegmentSizes = array<i32: 1, 1, 0, 0>}> {async_task_id = array<i32: 2>} : (!ttg.memdesc<1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, i32) -> ()
+          %85 = "ttg.memdesc_index"(%arg19, %56) {async_task_id = array<i32: 2>} : (!ttg.memdesc<3x32x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>, i32) -> !ttg.memdesc<32x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory>
+          %86 = "ttg.local_load"(%85) {async_task_id = array<i32: 2>} : (!ttg.memdesc<32x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory>) -> tensor<32x128xbf16, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>>
+          %87 = "ttg.local_alloc"(%86) {async_task_id = array<i32: 2>} : (tensor<32x128xbf16, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>>) -> !ttg.memdesc<32x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory>
+          %88 = "ttng.warp_group_dot"(%80, %85, %arg29) <{inputPrecision = 0 : i32, isAsync = false, maxNumImpreciseAcc = 0 : i32}> {async_task_id = array<i32: 2>} : (!ttg.memdesc<64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory>, !ttg.memdesc<32x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory>, tensor<64x128xf32, #ttg.nvidia_mma<{versionMajor = 3, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 128, 16]}>>) -> tensor<64x128xf32, #ttg.nvidia_mma<{versionMajor = 3, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 128, 16]}>>
+          "nvws.consumer_release"(%arg26, %74) {async_task_id = array<i32: 2>} : (tensor<3x!nvws.token>, i32) -> ()
+          "nvws.consumer_release"(%arg27, %56) {async_task_id = array<i32: 2>} : (tensor<3x!nvws.token>, i32) -> ()
+          %89 = "arith.constant"() <{value = 1 : i64}> {async_task_id = array<i32: 2>} : () -> i64
+          %90 = "arith.addi"(%arg30, %89) <{overflowFlags = #arith.overflow<none>}> {async_task_id = array<i32: 2>} : (i64, i64) -> i64
+          "scf.yield"(%88, %90) {async_task_id = array<i32: 2>} : (tensor<64x128xf32, #ttg.nvidia_mma<{versionMajor = 3, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 128, 16]}>>, i64) -> ()
+        }) {async_task_id = array<i32: 2>} : (i32, i32, i32, tensor<64x128xf32, #ttg.nvidia_mma<{versionMajor = 3, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 128, 16]}>>, i64) -> (tensor<64x128xf32, #ttg.nvidia_mma<{versionMajor = 3, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 128, 16]}>>, i64)
+        %40 = "arith.truncf"(%39#0) {async_task_id = array<i32: 2>} : (tensor<64x128xf32, #ttg.nvidia_mma<{versionMajor = 3, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 128, 16]}>>) -> tensor<64x128xbf16, #ttg.nvidia_mma<{versionMajor = 3, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 128, 16]}>>
+        %41 = "ttg.convert_layout"(%40) {async_task_id = array<i32: 2>} : (tensor<64x128xbf16, #ttg.nvidia_mma<{versionMajor = 3, versionMinor = 0, warpsPerCTA = [4, 1], instrShape = [16, 128, 16]}>>) -> tensor<64x128xbf16, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>>
+        "tt.descriptor_store"(%arg23, %41, %35, %37) {async_task_id = array<i32: 2>} : (!tt.tensordesc<128x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>>, tensor<64x128xbf16, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>>, i32, i32) -> ()
+        "ttg.warp_return"() : () -> ()
+      }) : (!ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, !ttg.memdesc<3x64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>, !ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, !ttg.memdesc<3x32x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>, tensor<3x!nvws.token>, tensor<3x!nvws.token>, i32, !tt.tensordesc<128x128xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 128, transposed = false, elementBitWidth = 16}>>, !ttg.memdesc<3x1xi64, #ttg.swizzled_shared<{vec = 1, perPhase = 1, maxPhase = 1, order = [0]}>, #ttg.shared_memory, mutable>, !ttg.memdesc<3x64x32xbf16, #ttg.nvmma_shared<{swizzlingByteWidth = 64, transposed = false, elementBitWidth = 16}>, #ttg.shared_memory, mutable>, tensor<3x!nvws.token>, tensor<3x!nvws.token>) -> ()
+    }) : () -> ()
+    "tt.return"() : () -> ()
+  }) {noinline = false} : () -> ()
+}) {"ttg.num-ctas" = 1 : i32, "ttg.num-warps" = 4 : i32, ttg.target = "cuda:90", "ttg.threads-per-warp" = 32 : i32} : () -> ()
+
+

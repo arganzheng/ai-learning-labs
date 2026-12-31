@@ -1,0 +1,130 @@
+<unknown>:0: remark: %cst = arith.constant dense<1.000000e+00> : tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>> => contiguity = [1, 1], divisibility = [1, 1], constancy = [1, 1], constant_value = <none>
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:21:20: remark: %cst_0 = arith.constant dense<64> : tensor<64x1xi32, #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>> => contiguity = [1, 1], divisibility = [64, 64], constancy = [64, 1], constant_value = 64
+    tl.store(out + m[:, None] * BN + n[None, :], acc)
+                   ^
+<unknown>:0: remark: %cst_1 = arith.constant dense<64> : tensor<32x1xi32, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>> => contiguity = [1, 1], divisibility = [64, 64], constancy = [32, 1], constant_value = 64
+<unknown>:0: remark: %cst_2 = arith.constant dense<2> : tensor<32xi32, #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>}>> => contiguity = [1], divisibility = [2], constancy = [32], constant_value = 2
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:17:5: remark: %c0_i32 = arith.constant 0 : i32 => contiguity = [1], divisibility = [4611686018427387904], constancy = [1], constant_value = 0
+    for i in range(0, depth, BK):
+    ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:17:5: remark: %c32_i32 = arith.constant 32 : i32 => contiguity = [1], divisibility = [32], constancy = [1], constant_value = 32
+    for i in range(0, depth, BK):
+    ^
+/home/ubuntu/venvs/triton/lib/python3.12/site-packages/triton/language/standard.py:129:12: remark: %cst_3 = arith.constant dense<0.000000e+00> : tensor<64x64xf32, #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>> => contiguity = [1, 1], divisibility = [1, 1], constancy = [1, 1], constant_value = <none>
+    return core.full(shape, 0, dtype)
+           ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:16:11: note: called from
+    acc = tl.zeros((BM, BN), tl.float32)
+          ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:14:9: remark: %0 = tt.make_range {end = 32 : i32, start = 0 : i32} : tensor<32xi32, #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>}>> => contiguity = [32], divisibility = [1073741824], constancy = [1], constant_value = <none>
+    k = tl.arange(0, BK)
+        ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:18:23: remark: %1 = tt.splat %arg0 : !tt.ptr<i16> -> tensor<32x!tt.ptr<i16>, #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>}>> => contiguity = [1], divisibility = [16], constancy = [32], constant_value = <none>
+        idx = tl.load(p + (i + k) * 2)
+                      ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:19:21: remark: %2 = tt.splat %arg1 : !tt.ptr<bf16> -> tensor<32x1x!tt.ptr<bf16>, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>> => contiguity = [1, 1], divisibility = [16, 16], constancy = [32, 1], constant_value = <none>
+        x = tl.load(q + idx[:, None].to(tl.int32) * BN + n[None, :])
+                    ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:19:58: remark: %3 = tt.make_range {end = 64 : i32, start = 0 : i32} : tensor<64xi32, #ttg.slice<{dim = 0, parent = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>}>> => contiguity = [64], divisibility = [1073741824], constancy = [1], constant_value = <none>
+        x = tl.load(q + idx[:, None].to(tl.int32) * BN + n[None, :])
+                                                         ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:19:58: remark: %4 = tt.expand_dims %3 {axis = 0 : i32} : tensor<64xi32, #ttg.slice<{dim = 0, parent = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>}>> -> tensor<1x64xi32, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>> => contiguity = [1, 64], divisibility = [1, 1073741824], constancy = [1, 1], constant_value = <none>
+        x = tl.load(q + idx[:, None].to(tl.int32) * BN + n[None, :])
+                                                         ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:19:21: remark: %5 = tt.broadcast %4 : tensor<1x64xi32, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>> -> tensor<32x64xi32, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>> => contiguity = [1, 64], divisibility = [1, 1073741824], constancy = [32, 1], constant_value = <none>
+        x = tl.load(q + idx[:, None].to(tl.int32) * BN + n[None, :])
+                    ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:18:28: remark: %18 = tt.splat %arg4 {loop.cluster = 2 : i32, loop.stage = 0 : i32} : i32 -> tensor<32xi32, #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>}>> => contiguity = [1], divisibility = [32], constancy = [32], constant_value = <none>
+        idx = tl.load(p + (i + k) * 2)
+                           ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:18:28: remark: %19 = arith.addi %18, %0 {loop.cluster = 2 : i32, loop.stage = 0 : i32} : tensor<32xi32, #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>}>> => contiguity = [32], divisibility = [32], constancy = [1], constant_value = <none>
+        idx = tl.load(p + (i + k) * 2)
+                           ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:18:27: remark: %20 = arith.muli %19, %cst_2 {loop.cluster = 2 : i32, loop.stage = 0 : i32} : tensor<32xi32, #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>}>> => contiguity = [1], divisibility = [2], constancy = [1], constant_value = <none>
+        idx = tl.load(p + (i + k) * 2)
+                          ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:18:23: remark: %21 = tt.addptr %1, %20 {loop.cluster = 2 : i32, loop.stage = 0 : i32} : tensor<32x!tt.ptr<i16>, #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>}>>, tensor<32xi32, #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>}>> => contiguity = [1], divisibility = [4], constancy = [1], constant_value = <none>
+        idx = tl.load(p + (i + k) * 2)
+                      ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:18:15: remark: %22 = tt.load %21 {loop.cluster = 2 : i32, loop.stage = 0 : i32} : tensor<32x!tt.ptr<i16>, #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>}>> => contiguity = [1], divisibility = [1], constancy = [1], constant_value = <none>
+        idx = tl.load(p + (i + k) * 2)
+              ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:19:25: remark: %23 = tt.expand_dims %22 {axis = 1 : i32, loop.cluster = 2 : i32, loop.stage = 0 : i32} : tensor<32xi16, #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>}>> -> tensor<32x1xi16, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>> => contiguity = [1, 1], divisibility = [1, 1], constancy = [1, 1], constant_value = <none>
+        x = tl.load(q + idx[:, None].to(tl.int32) * BN + n[None, :])
+                        ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:19:25: remark: %24 = arith.extsi %23 {loop.cluster = 2 : i32, loop.stage = 0 : i32} : tensor<32x1xi16, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>> to tensor<32x1xi32, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>> => contiguity = [1, 1], divisibility = [1, 1], constancy = [1, 1], constant_value = <none>
+        x = tl.load(q + idx[:, None].to(tl.int32) * BN + n[None, :])
+                        ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:19:25: remark: %25 = arith.muli %24, %cst_1 {loop.cluster = 2 : i32, loop.stage = 0 : i32} : tensor<32x1xi32, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>> => contiguity = [1, 1], divisibility = [64, 64], constancy = [1, 1], constant_value = <none>
+        x = tl.load(q + idx[:, None].to(tl.int32) * BN + n[None, :])
+                        ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:19:21: remark: %26 = tt.addptr %2, %25 {loop.cluster = 2 : i32, loop.stage = 0 : i32} : tensor<32x1x!tt.ptr<bf16>, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>>, tensor<32x1xi32, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>> => contiguity = [1, 1], divisibility = [16, 16], constancy = [1, 1], constant_value = <none>
+        x = tl.load(q + idx[:, None].to(tl.int32) * BN + n[None, :])
+                    ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:19:21: remark: %27 = tt.broadcast %26 {loop.cluster = 2 : i32, loop.stage = 0 : i32} : tensor<32x1x!tt.ptr<bf16>, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>> -> tensor<32x64x!tt.ptr<bf16>, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>> => contiguity = [1, 1], divisibility = [16, 16], constancy = [1, 64], constant_value = <none>
+        x = tl.load(q + idx[:, None].to(tl.int32) * BN + n[None, :])
+                    ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:19:21: remark: %28 = tt.addptr %27, %5 {loop.cluster = 2 : i32, loop.stage = 0 : i32} : tensor<32x64x!tt.ptr<bf16>, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>>, tensor<32x64xi32, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>> => contiguity = [1, 64], divisibility = [2, 16], constancy = [1, 1], constant_value = <none>
+        x = tl.load(q + idx[:, None].to(tl.int32) * BN + n[None, :])
+                    ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:19:13: remark: %29 = tt.load %28 {loop.cluster = 2 : i32, loop.stage = 0 : i32} : tensor<32x64x!tt.ptr<bf16>, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>> => contiguity = [1, 1], divisibility = [1, 1], constancy = [1, 1], constant_value = <none>
+        x = tl.load(q + idx[:, None].to(tl.int32) * BN + n[None, :])
+            ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:19:13: remark: %30 = ttg.convert_layout %29 {loop.cluster = 0 : i32, loop.stage = 2 : i32} : tensor<32x64xbf16, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>> => contiguity = [1, 1], divisibility = [1, 1], constancy = [1, 1], constant_value = <none>
+        x = tl.load(q + idx[:, None].to(tl.int32) * BN + n[None, :])
+            ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:20:15: remark: %31 = tt.dot %cst, %30, %arg5, inputPrecision = tf32 {loop.cluster = 0 : i32, loop.stage = 2 : i32} : tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>> * tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>> -> tensor<64x64xf32, #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>> => contiguity = [1, 1], divisibility = [1, 1], constancy = [1, 1], constant_value = <none>
+        acc = tl.dot(a, x, acc)
+              ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:17:5: remark: %6 = scf.for %arg4 = %c0_i32 to %arg3 step %c32_i32 iter_args(%arg5 = %cst_3) -> (tensor<64x64xf32, #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>>)  : i32 {
+  %18 = tt.splat %arg4 {loop.cluster = 2 : i32, loop.stage = 0 : i32} : i32 -> tensor<32xi32, #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>}>>
+  %19 = arith.addi %18, %0 {loop.cluster = 2 : i32, loop.stage = 0 : i32} : tensor<32xi32, #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>}>>
+  %20 = arith.muli %19, %cst_2 {loop.cluster = 2 : i32, loop.stage = 0 : i32} : tensor<32xi32, #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>}>>
+  %21 = tt.addptr %1, %20 {loop.cluster = 2 : i32, loop.stage = 0 : i32} : tensor<32x!tt.ptr<i16>, #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>}>>, tensor<32xi32, #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>}>>
+  %22 = tt.load %21 {loop.cluster = 2 : i32, loop.stage = 0 : i32} : tensor<32x!tt.ptr<i16>, #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>}>>
+  %23 = tt.expand_dims %22 {axis = 1 : i32, loop.cluster = 2 : i32, loop.stage = 0 : i32} : tensor<32xi16, #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>}>> -> tensor<32x1xi16, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>>
+  %24 = arith.extsi %23 {loop.cluster = 2 : i32, loop.stage = 0 : i32} : tensor<32x1xi16, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>> to tensor<32x1xi32, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>>
+  %25 = arith.muli %24, %cst_1 {loop.cluster = 2 : i32, loop.stage = 0 : i32} : tensor<32x1xi32, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>>
+  %26 = tt.addptr %2, %25 {loop.cluster = 2 : i32, loop.stage = 0 : i32} : tensor<32x1x!tt.ptr<bf16>, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>>, tensor<32x1xi32, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>>
+  %27 = tt.broadcast %26 {loop.cluster = 2 : i32, loop.stage = 0 : i32} : tensor<32x1x!tt.ptr<bf16>, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>> -> tensor<32x64x!tt.ptr<bf16>, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>>
+  %28 = tt.addptr %27, %5 {loop.cluster = 2 : i32, loop.stage = 0 : i32} : tensor<32x64x!tt.ptr<bf16>, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>>, tensor<32x64xi32, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>>
+  %29 = tt.load %28 {loop.cluster = 2 : i32, loop.stage = 0 : i32} : tensor<32x64x!tt.ptr<bf16>, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>>
+  %30 = ttg.convert_layout %29 {loop.cluster = 0 : i32, loop.stage = 2 : i32} : tensor<32x64xbf16, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>>
+  %31 = tt.dot %cst, %30, %arg5, inputPrecision = tf32 {loop.cluster = 0 : i32, loop.stage = 2 : i32} : tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>> * tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>> -> tensor<64x64xf32, #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>>
+  scf.yield %31 : tensor<64x64xf32, #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>>
+} {tt.scheduled_max_stage = 2 : i32} => contiguity = [1, 1], divisibility = [1, 1], constancy = [1, 1], constant_value = <none>
+    for i in range(0, depth, BK):
+    ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:21:20: remark: %7 = tt.make_range {end = 64 : i32, start = 0 : i32} : tensor<64xi32, #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>}>> => contiguity = [64], divisibility = [1073741824], constancy = [1], constant_value = <none>
+    tl.store(out + m[:, None] * BN + n[None, :], acc)
+                   ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:21:20: remark: %8 = tt.expand_dims %7 {axis = 1 : i32} : tensor<64xi32, #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>}>> -> tensor<64x1xi32, #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>> => contiguity = [64, 1], divisibility = [1073741824, 1], constancy = [1, 1], constant_value = <none>
+    tl.store(out + m[:, None] * BN + n[None, :], acc)
+                   ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:21:20: remark: %9 = arith.muli %8, %cst_0 : tensor<64x1xi32, #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>> => contiguity = [1, 1], divisibility = [64, 64], constancy = [1, 1], constant_value = <none>
+    tl.store(out + m[:, None] * BN + n[None, :], acc)
+                   ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:21:14: remark: %10 = tt.splat %arg2 : !tt.ptr<f32> -> tensor<64x1x!tt.ptr<f32>, #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>> => contiguity = [1, 1], divisibility = [16, 16], constancy = [64, 1], constant_value = <none>
+    tl.store(out + m[:, None] * BN + n[None, :], acc)
+             ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:21:14: remark: %11 = tt.addptr %10, %9 : tensor<64x1x!tt.ptr<f32>, #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>>, tensor<64x1xi32, #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>> => contiguity = [1, 1], divisibility = [16, 16], constancy = [1, 1], constant_value = <none>
+    tl.store(out + m[:, None] * BN + n[None, :], acc)
+             ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:21:38: remark: %12 = tt.make_range {end = 64 : i32, start = 0 : i32} : tensor<64xi32, #ttg.slice<{dim = 0, parent = #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>}>> => contiguity = [64], divisibility = [1073741824], constancy = [1], constant_value = <none>
+    tl.store(out + m[:, None] * BN + n[None, :], acc)
+                                     ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:21:38: remark: %13 = tt.expand_dims %12 {axis = 0 : i32} : tensor<64xi32, #ttg.slice<{dim = 0, parent = #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>}>> -> tensor<1x64xi32, #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>> => contiguity = [1, 64], divisibility = [1, 1073741824], constancy = [1, 1], constant_value = <none>
+    tl.store(out + m[:, None] * BN + n[None, :], acc)
+                                     ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:21:14: remark: %14 = tt.broadcast %11 : tensor<64x1x!tt.ptr<f32>, #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>> -> tensor<64x64x!tt.ptr<f32>, #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>> => contiguity = [1, 1], divisibility = [16, 16], constancy = [1, 64], constant_value = <none>
+    tl.store(out + m[:, None] * BN + n[None, :], acc)
+             ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:21:14: remark: %15 = tt.broadcast %13 : tensor<1x64xi32, #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>> -> tensor<64x64xi32, #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>> => contiguity = [1, 64], divisibility = [1, 1073741824], constancy = [64, 1], constant_value = <none>
+    tl.store(out + m[:, None] * BN + n[None, :], acc)
+             ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:21:14: remark: %16 = tt.addptr %14, %15 : tensor<64x64x!tt.ptr<f32>, #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>>, tensor<64x64xi32, #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>> => contiguity = [1, 64], divisibility = [4, 16], constancy = [1, 1], constant_value = <none>
+    tl.store(out + m[:, None] * BN + n[None, :], acc)
+             ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/E2/compile_indirect.py:21:5: remark: %17 = ttg.convert_layout %6 : tensor<64x64xf32, #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>> -> tensor<64x64xf32, #ttg.blocked<{sizePerThread = [1, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>> => contiguity = [1, 1], divisibility = [1, 1], constancy = [1, 1], constant_value = <none>
+    tl.store(out + m[:, None] * BN + n[None, :], acc)
+    ^

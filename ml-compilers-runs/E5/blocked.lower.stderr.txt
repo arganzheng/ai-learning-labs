@@ -1,0 +1,5 @@
+blocked.ttgir:10:5: remark: Warning: vectorization fails vec = 1 origin vec = 1 elemsPerThread = 64 mask is -1
+
+    tt.store %ptrs, %sum : tensor<128x!tt.ptr<f32>, #output>
+    ^
+blocked.ttgir:10:5: note: see current operation: "tt.store"(%0, %5443) <{cache = 1 : i32, evict = 1 : i32}> : (tensor<128x!tt.ptr<f32>, #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>}>>, tensor<128xf32, #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>}>>) -> ()

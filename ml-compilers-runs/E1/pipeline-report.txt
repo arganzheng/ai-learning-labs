@@ -1,0 +1,50 @@
+num_stages=1
+after Pipeline
+  prologue: 0 async copies, 0 commit groups, waits=[]
+  loop: 0 async copies, 0 commit groups, waits=[]
+  epilogue: 0 async copies, 0 commit groups, waits=[]
+final TTGIR
+  prologue: 0 async copies, 0 commit groups, waits=[]
+  loop: 0 async copies, 0 commit groups, waits=[]
+      %acc_43 = ttg.local_alloc %acc_42 : (tensor<128x32xbf16, #blocked>) -> !ttg.memdesc<128x32xbf16, #shared, #smem> loc(#loc46)
+      %acc_45 = ttg.local_alloc %acc_44 : (tensor<32x128xbf16, #blocked1>) -> !ttg.memdesc<32x128xbf16, #shared1, #smem> loc(#loc47)
+  epilogue: 0 async copies, 0 commit groups, waits=[]
+num_stages=2
+after Pipeline
+  prologue: 2 async copies, 2 commit groups, waits=[]
+    %acc_33 = ttg.local_alloc : () -> !ttg.memdesc<1x128x32xbf16, #shared, #smem, mutable> loc(#loc49)
+    %acc_34 = ttg.local_alloc : () -> !ttg.memdesc<1x32x128xbf16, #shared1, #smem, mutable> loc(#loc50)
+  loop: 2 async copies, 2 commit groups, waits=['0']
+  epilogue: 0 async copies, 0 commit groups, waits=['0']
+final TTGIR
+  prologue: 2 async copies, 2 commit groups, waits=['0']
+    %acc = ttg.local_alloc : () -> !ttg.memdesc<1x128x32xbf16, #shared, #smem, mutable> loc(#loc45)
+    %acc_33 = ttg.local_alloc : () -> !ttg.memdesc<1x32x128xbf16, #shared1, #smem, mutable> loc(#loc46)
+  loop: 2 async copies, 2 commit groups, waits=['0', '0', '0']
+  epilogue: 0 async copies, 0 commit groups, waits=['0']
+num_stages=3
+after Pipeline
+  prologue: 4 async copies, 4 commit groups, waits=[]
+    %acc_33 = ttg.local_alloc : () -> !ttg.memdesc<2x128x32xbf16, #shared, #smem, mutable> loc(#loc49)
+    %acc_34 = ttg.local_alloc : () -> !ttg.memdesc<2x32x128xbf16, #shared1, #smem, mutable> loc(#loc50)
+  loop: 2 async copies, 2 commit groups, waits=['2']
+  epilogue: 0 async copies, 0 commit groups, waits=['0']
+final TTGIR
+  prologue: 4 async copies, 4 commit groups, waits=['2']
+    %acc = ttg.local_alloc : () -> !ttg.memdesc<2x128x32xbf16, #shared, #smem, mutable> loc(#loc45)
+    %acc_33 = ttg.local_alloc : () -> !ttg.memdesc<2x32x128xbf16, #shared1, #smem, mutable> loc(#loc46)
+  loop: 2 async copies, 2 commit groups, waits=['2', '2', '2']
+  epilogue: 0 async copies, 0 commit groups, waits=['0']
+num_stages=4
+after Pipeline
+  prologue: 6 async copies, 6 commit groups, waits=[]
+    %acc_34 = ttg.local_alloc : () -> !ttg.memdesc<3x128x32xbf16, #shared, #smem, mutable> loc(#loc49)
+    %acc_35 = ttg.local_alloc : () -> !ttg.memdesc<3x32x128xbf16, #shared1, #smem, mutable> loc(#loc50)
+  loop: 2 async copies, 2 commit groups, waits=['4']
+  epilogue: 0 async copies, 0 commit groups, waits=['0']
+final TTGIR
+  prologue: 6 async copies, 6 commit groups, waits=['4']
+    %acc = ttg.local_alloc : () -> !ttg.memdesc<3x128x32xbf16, #shared, #smem, mutable> loc(#loc45)
+    %acc_33 = ttg.local_alloc : () -> !ttg.memdesc<3x32x128xbf16, #shared1, #smem, mutable> loc(#loc46)
+  loop: 2 async copies, 2 commit groups, waits=['4', '4', '4']
+  epilogue: 0 async copies, 0 commit groups, waits=['0']

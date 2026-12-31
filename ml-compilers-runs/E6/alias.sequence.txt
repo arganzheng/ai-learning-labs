@@ -1,0 +1,12 @@
+7:    %0 = ttg.local_alloc {allocation.offset = 0 : i32} : () -> !ttg.memdesc<1x128xf32, #shared, #smem, mutable>
+8:    %1 = ttg.memdesc_index %0[%c0_i32] : !ttg.memdesc<1x128xf32, #shared, #smem, mutable> -> !ttg.memdesc<128xf32, #shared, #smem, mutable>
+9:    %2 = ttg.memdesc_index %0[%c0_i32] : !ttg.memdesc<1x128xf32, #shared, #smem, mutable> -> !ttg.memdesc<128xf32, #shared, #smem, mutable>
+10:    ttg.local_store %arg0, %1 : tensor<128xf32, #blocked> -> !ttg.memdesc<128xf32, #shared, #smem, mutable>
+11:    ttg.barrier local
+12:    ttg.local_store %arg1, %2 : tensor<128xf32, #blocked> -> !ttg.memdesc<128xf32, #shared, #smem, mutable>
+13:    ttg.barrier local
+14:    %3 = ttg.local_load %1 : !ttg.memdesc<128xf32, #shared, #smem, mutable> -> tensor<128xf32, #blocked>
+15:    ttg.barrier local
+16:    ttg.local_store %arg2, %1 : tensor<128xf32, #blocked> -> !ttg.memdesc<128xf32, #shared, #smem, mutable>
+17:    ttg.barrier local
+18:    %4 = ttg.local_load %2 : !ttg.memdesc<128xf32, #shared, #smem, mutable> -> tensor<128xf32, #blocked>

@@ -1,0 +1,56 @@
+=== llir ===
+prologue
+  (@llvm\.nvvm\.barrier\.cta\.sync|bar\.sync)   2
+  shfl\.sync                                    0
+  mma\.sync                                     0
+  ldmatrix                                      8
+  cp\.async                                     21
+  cp\.async\.(ca|cg)\.                          16
+  cp\.async\.commit                             4
+  cp\.async\.wait                               1
+loop
+  (@llvm\.nvvm\.barrier\.cta\.sync|bar\.sync)   3
+  shfl\.sync                                    0
+  mma\.sync                                     64
+  ldmatrix                                      16
+  cp\.async                                     13
+  cp\.async\.(ca|cg)\.                          8
+  cp\.async\.commit                             2
+  cp\.async\.wait                               3
+epilogue
+  (@llvm\.nvvm\.barrier\.cta\.sync|bar\.sync)   4
+  shfl\.sync                                    0
+  mma\.sync                                     0
+  ldmatrix                                      0
+  cp\.async                                     1
+  cp\.async\.(ca|cg)\.                          0
+  cp\.async\.commit                             0
+  cp\.async\.wait                               1
+=== ptx ===
+prologue
+  bar\.sync                                     2
+  shfl\.sync                                    0
+  mma\.sync                                     0
+  ldmatrix                                      8
+  cp\.async                                     21
+  cp\.async\.(ca|cg)\.                          16
+  cp\.async\.commit                             4
+  cp\.async\.wait                               1
+loop
+  bar\.sync                                     3
+  shfl\.sync                                    0
+  mma\.sync                                     64
+  ldmatrix                                      16
+  cp\.async                                     13
+  cp\.async\.(ca|cg)\.                          8
+  cp\.async\.commit                             2
+  cp\.async\.wait                               3
+epilogue
+  bar\.sync                                     4
+  shfl\.sync                                    0
+  mma\.sync                                     0
+  ldmatrix                                      0
+  cp\.async                                     1
+  cp\.async\.(ca|cg)\.                          0
+  cp\.async\.commit                             0
+  cp\.async\.wait                               1

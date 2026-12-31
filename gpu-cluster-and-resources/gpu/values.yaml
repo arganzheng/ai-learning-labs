@@ -1,0 +1,21 @@
+# 只覆盖与默认不同的键；其余取 chart v26.7.3 默认
+driver:
+  enabled: true                 # 节点已自装驱动时改为 false
+  version: "595.91.07"          # chart 默认；改成你要的分支时确认该内核有对应镜像
+toolkit:
+  enabled: true
+  version: v1.20.3              # chart 默认 v1.20.2；换掉的原因见第七章第 1 节
+devicePlugin:
+  enabled: true
+gfd:
+  enabled: true
+dcgmExporter:
+  enabled: true                 # 《GPU 利用率》要用；现在装上不碍事
+migManager:
+  enabled: false                # 单卡云实例没有 MIG；《GPU 共享与切分》再开
+mig:
+  strategy: single
+cdi:
+  enabled: true                 # 默认即 true，显式写出以强调本篇选 CDI 路径
+operator:
+  runtimeClass: nvidia

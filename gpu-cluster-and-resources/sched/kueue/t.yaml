@@ -1,0 +1,26 @@
+# A 团队的 T：4 个节点，每个 8 卡，共 32 卡
+apiVersion: trainer.kubeflow.org/v1alpha1
+kind: TrainJob
+metadata:
+  name: t
+  namespace: team-a
+  labels:
+    kueue.x-k8s.io/queue-name: gpu
+spec:
+  runtimeRef:
+    name: torch-distributed
+  trainer:
+    image: sched-lab/ddp:1
+    numNodes: 4
+    numProcPerNode: 1        # 真有 8 张卡时写 8，或不写，由 torchrun 按可见 GPU 数决定
+    command: ["torchrun", "/ddp.py"]
+    env:
+    - name: HOLD
+      value: "600"
+    resourcesPerNode:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+        nvidia.com/gpu: "8"
+      limits:
+        nvidia.com/gpu: "8"

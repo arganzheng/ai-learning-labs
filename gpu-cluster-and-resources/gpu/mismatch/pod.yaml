@@ -1,0 +1,28 @@
+# gpu/mismatch/pod.yaml
+# 先构建并推送：docker build --target with-compat -t …/cuda-probe:13.0-compat gpu/mismatch
+#              docker build --target no-compat   -t …/cuda-probe:13.0-plain  gpu/mismatch
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mismatch-with-compat
+spec:
+  restartPolicy: Never
+  containers:
+  - name: probe
+    image: registry.example.com/cuda-probe:13.0-compat
+    resources:
+      limits:
+        nvidia.com/gpu: 1
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mismatch-no-compat
+spec:
+  restartPolicy: Never
+  containers:
+  - name: probe
+    image: registry.example.com/cuda-probe:13.0-plain
+    resources:
+      limits:
+        nvidia.com/gpu: 1

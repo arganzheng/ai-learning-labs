@@ -1,0 +1,22 @@
+T5-XXL：4.762B 参数，每卡每步 T = 16384 token，编码 155.0 TFLOPs
+  门槛 T* = η·峰值 / 带宽：NVLink 1319，PCIe 7912
+  每卡一份           常驻  8.87 GiB  NVLink  0.00 GB  PCIe  0.00 GB  编码 0.392 s
+  FSDP 分片        常驻  1.35 GiB  NVLink  8.10 GB  PCIe  0.00 GB  编码 0.393 s
+  FSDP + offload 常驻  0.25 GiB  NVLink  8.10 GB  PCIe  1.19 GB  编码 0.394 s
+  整份 offload     常驻  0.00 GiB  NVLink  0.00 GB  PCIe  9.52 GB  编码 0.400 s
+  编码集群           常驻  0.00 GiB  NVLink  0.00 GB  PCIe  0.00 GB  编码 0.000 s
+  预先算好           常驻  0.00 GiB  NVLink  0.00 GB  PCIe  0.00 GB  编码 0.000 s
+CLIP-L：0.123B 参数，每卡每步 T = 2464 token，编码 0.4 TFLOPs
+  门槛 T* = η·峰值 / 带宽：NVLink 1319，PCIe 7912
+  每卡一份           常驻  0.23 GiB  NVLink  0.00 GB  PCIe  0.00 GB  编码 0.001 s
+  FSDP 分片        常驻  0.10 GiB  NVLink  0.15 GB  PCIe  0.00 GB  编码 0.001 s
+  FSDP + offload 常驻  0.07 GiB  NVLink  0.15 GB  PCIe  0.03 GB  编码 0.001 s
+  整份 offload     常驻  0.00 GiB  NVLink  0.00 GB  PCIe  0.25 GB  编码 0.005 s
+  编码集群           常驻  0.00 GiB  NVLink  0.00 GB  PCIe  0.00 GB  编码 0.000 s
+  预先算好           常驻  0.00 GiB  NVLink  0.00 GB  PCIe  0.00 GB  编码 0.000 s
+编码集群
+  每步编码 0.44 s、训练 3.34 s：1 张编码卡供 7.6 张训练卡
+  每张训练卡从网络读 129 MiB / 步，39 MiB/s
+LoRA（FLUX.1-dev，r = 16）
+  训练 44.8M 参数，0.67 GiB；冻结的主干 22.2 GiB
+  全量训练的参数侧 177 GiB

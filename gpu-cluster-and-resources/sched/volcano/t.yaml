@@ -1,0 +1,65 @@
+# A 团队的 T：4 个 Pod，每个 8 卡，共 32 卡
+apiVersion: batch.volcano.sh/v1alpha1
+kind: Job
+metadata:
+  name: t
+  namespace: team-a
+spec:
+  schedulerName: volcano
+  queue: team-a
+  minAvailable: 4
+  plugins:
+    pytorch: ["--master=master", "--worker=worker", "--port=29500"]
+  policies:
+  - event: PodEvicted
+    action: RestartJob
+  tasks:
+  - name: master
+    replicas: 1
+    policies:
+    - event: TaskCompleted
+      action: CompleteJob
+    template:
+      spec:
+        restartPolicy: OnFailure
+        containers:
+        - name: main
+          image: sched-lab/ddp:1
+          command: ["sh", "-c"]
+          args:
+          - >-
+            torchrun --nnodes=4 --nproc-per-node=1 --node-rank=$RANK
+            --master-addr=$MASTER_ADDR --master-port=$MASTER_PORT /ddp.py
+          env:
+          - name: HOLD
+            value: "600"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+              nvidia.com/gpu: "8"    # 不能省：minResources 只看 requests
+            limits:
+              nvidia.com/gpu: "8"
+  - name: worker
+    replicas: 3
+    template:
+      spec:
+        restartPolicy: OnFailure
+        containers:
+        - name: main
+          image: sched-lab/ddp:1
+          command: ["sh", "-c"]
+          args:
+          - >-
+            torchrun --nnodes=4 --nproc-per-node=1 --node-rank=$RANK
+            --master-addr=$MASTER_ADDR --master-port=$MASTER_PORT /ddp.py
+          env:
+          - name: HOLD
+            value: "600"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+              nvidia.com/gpu: "8"    # 不能省：minResources 只看 requests
+            limits:
+              nvidia.com/gpu: "8"

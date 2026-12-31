@@ -1,0 +1,23 @@
+name: cluster-manifests
+
+# gpu-cluster-and-resources/{cluster,gpu,share}: manifests for a real GPU cluster. No GPU here, so only
+# parse the YAML, check the shell script, and build and start the CUDA probe.
+on:
+  workflow_dispatch:
+  push:
+    paths: ["gpu-cluster-and-resources/cluster/**", "gpu-cluster-and-resources/gpu/**", "gpu-cluster-and-resources/share/**", ".github/workflows/cluster-manifests.yml"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run: {working-directory: gpu-cluster-and-resources}
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 -c "import sys, yaml; [list(yaml.safe_load_all(open(f))) for f in sys.argv[1:]]" $(find cluster gpu share -name '*.yaml')
+      - run: bash -n share/bench.sh
+      - run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+      - run: docker build -q --target no-compat -t probe:plain gpu/mismatch && docker build -q --target with-compat -t probe:compat gpu/mismatch
+      - name: start the probe without a GPU
+        run: docker run --rm probe:plain || true; docker run --rm probe:compat || true; docker run --rm probe:compat ls /usr/local/cuda/compat

@@ -19,13 +19,14 @@
 | [`post-training/`](post-training/) | 后训练：从 SFT 到可验证奖励 | 算法 L5 | PyTorch + transformers / trl / peft；MPS 或 CUDA |
 | [`rl-post-training-infra/`](rl-post-training-infra/) | RL 后训练基础设施：rollout 与训练如何共享一组 GPU | Infra L4（11） | 纯 Python（账本）；后续实验需 verl + 8 卡 |
 | [`diffusion-inference-infra/`](diffusion-inference-infra/) | 多模态与生成模型的推理基础设施：从一张图的编码到一段视频的生成 | Infra L4（12） | 纯 Python（账本） |
+| [`multimodal-training-infra/`](multimodal-training-infra/) | 多模态与生成模型的训练基础设施：从一个 batch 到一次训练 | Infra 11 | 纯 Python（账本）；`measure_tcpu.py` 需 torch（CPU）+ transformers |
 | [`operator-development/`](operator-development/) | 算子开发：从一个 kernel 到接进训练与推理引擎（各篇的最小实现、Triton kernel 与接入代码） | Infra 12 | torch（CPU）；Triton 脚本没有 GPU 时用解释器跑；少数要 NVIDIA GPU 与 vLLM / torchtitan / TE |
 | [`operator-engineering/`](operator-engineering/) | 算子工程：从一个 kernel 到算子库生态（性能门禁、选择点改造前后） | Infra 13 | Python 标准库；`ideal-selection-layer/` 要 torch（CPU） |
-| [`gpu-cluster-and-resources/`](gpu-cluster-and-resources/) | 集群与资源：把一组 GPU 节点变成可调度、可维修的资源池（《集群可靠性》的备机数、熔断上限与检查开销） | Infra 14 | Python 标准库 |
+| [`gpu-cluster-and-resources/`](gpu-cluster-and-resources/) | 集群与资源：把一组 GPU 节点变成可调度、可维修的资源池（备机数与检查开销；kind 里跑 DRA、gang、借用与回收；Soft-RoCE；checkpoint 写法） | Infra 14 | Python 标准库、docker、kind |
 | [`performance-diagnosis/`](performance-diagnosis/) | 全栈性能诊断：从现象追到根因（5 篇正文的诊断脚本，和 CPU 配额限流的复现） | Infra 18 | 多数用 Python 标准库或 CPU 上的 PyTorch；复现要 Linux + Docker；少数要 NVIDIA GPU |
 | [`coding-interview/`](coding-interview/) | 面试手撕代码：从 LeetCode 中等题到 Transformer 组件（19 篇） | 独立系列，不属于三张地图 | `python/` 标准库；`java/` JDK 21；`ai/` numpy + torch（CPU）；`infra/` C++17 + make |
 
-尚未收录代码的系列（PyTorch 深度实践、ML 编译器、通信与互联、vLLM、多模态与生成模型训练、模型服务、模型上线与运维、开源贡献、应用地图）会在有可运行示例时按同样方式加目录。
+尚未收录代码的系列（PyTorch 深度实践、ML 编译器、通信与互联、vLLM、模型服务、模型上线与运维、开源贡献、应用地图）会在有可运行示例时按同样方式加目录。
 
 ## 需要什么硬件
 

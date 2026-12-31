@@ -1,0 +1,11 @@
+baseline: n=98432 BLOCK_SIZE=1024 specialization=[('*fp32', 'D'), ('*fp32', 'D'), ('*fp32', 'D'), ('i32', 'D'), ('constexpr', 1024)]
+source_hash=c81bf590a3030024a9c7a6a22ba525ed45542c30eaa9c7721a3985bd4972ed9e
+cache_hit=False new_directory=False directory=/home/ubuntu/triton-f2.wouX5bLZ/cache/VGGLQFRF353R5A7EXHNBYCEQWUJTDY43WUZX5AOHO52G6MHMP4UQ
+  __grp__add_kernel.json
+  add_kernel.cubin
+  add_kernel.json
+  add_kernel.llir
+  add_kernel.ptx
+  add_kernel.source
+  add_kernel.ttgir
+  add_kernel.ttir

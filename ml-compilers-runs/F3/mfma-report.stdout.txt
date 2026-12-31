@@ -1,0 +1,34 @@
+.LBB0_10: 16 MFMA (lines 276–302)
+.LBB0_13: 16 MFMA (lines 398–421)
+.LBB0_15: 16 MFMA (lines 572–602)
+Total: 48 MFMA
+59:	s_cbranch_scc1 .LBB0_2
+84:	s_cbranch_vccnz .LBB0_5
+124:	s_cbranch_vccnz .LBB0_8
+142:	s_cbranch_vccnz .LBB0_10
+207:	s_cbranch_scc1 .LBB0_14
+329:	s_cbranch_scc1 .LBB0_15
+368:.LBB0_13:                               ; =>This Inner Loop Header: Depth=1
+459:	s_cbranch_scc1 .LBB0_13
+535:	s_cbranch_scc1 .LBB0_17
+631:	s_cbranch_execz .LBB0_19
+702:	s_cbranch_execz .LBB0_21
+768:	s_cbranch_execz .LBB0_23
+833:	s_cbranch_execz .LBB0_25
+906:	s_cbranch_execnz .LBB0_30
+914:	s_cbranch_execnz .LBB0_31
+922:	s_cbranch_execnz .LBB0_32
+930:	s_cbranch_execnz .LBB0_33
+992:	s_cbranch_execz .LBB0_27
+1052:	s_cbranch_execz .LBB0_28
+1111:	s_cbranch_execz .LBB0_29
+#blocked = #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [16, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+#blocked1 = #ttg.blocked<{sizePerThread = [2, 8], threadsPerWarp = [4, 16], warpsPerCTA = [4, 1], order = [1, 0]}>
+#mma = #ttg.amd_mfma<{version = 3, warpsPerCTA = [2, 2], instrShape = [32, 32, 8], isTransposed = true}>
+#shared = #ttg.swizzled_shared<{vec = 4, perPhase = 2, maxPhase = 8, order = [1, 0]}>
+#shared1 = #ttg.amd_rotating_shared<{vec = 4, perPhase = 2, maxPhase = 8, order = [0, 1]}>
+      %acc_71 = ttg.local_load %acc_66 : !ttg.memdesc<128x32xbf16, #shared, #smem, mutable> -> tensor<128x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #mma, kWidth = 4}>> loc(#loc44)
+      %acc_73 = ttg.local_load %acc_67 : !ttg.memdesc<32x128xbf16, #shared1, #smem, mutable> -> tensor<32x128xbf16, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 4}>> loc(#loc48)
+    %acc_52 = ttg.local_load %acc_48#3 : !ttg.memdesc<128x32xbf16, #shared, #smem, mutable> -> tensor<128x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #mma, kWidth = 4}>> loc(#loc44)
+    %acc_53 = ttg.local_load %acc_48#4 : !ttg.memdesc<32x128xbf16, #shared1, #smem, mutable> -> tensor<32x128xbf16, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 4}>> loc(#loc48)
+    tt.store %out_61, %0, %7 : tensor<128x128x!tt.ptr<bf16>, #mma> loc(#loc26)

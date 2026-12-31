@@ -1,0 +1,23 @@
+cuobjdump fatal   : Invalid fatbin header in '/tmp/tmpz7rwy2jk'
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/F2/override_probe.py", line 9, in <module>
+    kernel = request(label, 98432, 1024)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/F1/cache_probe.py", line 57, in request
+    return compile(src, target=target, options=options.__dict__)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venvs/triton/lib/python3.12/site-packages/triton/compiler/compiler.py", line 343, in compile
+    sass = get_sass(next_module)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venvs/triton/lib/python3.12/site-packages/triton/tools/disasm.py", line 72, in get_sass
+    sass = extract(path, fun)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venvs/triton/lib/python3.12/site-packages/triton/tools/disasm.py", line 86, in extract
+    sass_str = subprocess.check_output([cuobjdump, "-sass", file_path])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.pyenv/versions/3.12.16/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/.pyenv/versions/3.12.16/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/ubuntu/venvs/triton/lib/python3.12/site-packages/triton/backends/nvidia/bin/cuobjdump', '-sass', '/tmp/tmpz7rwy2jk']' returned non-zero exit status 1.

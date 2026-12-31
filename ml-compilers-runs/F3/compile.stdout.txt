@@ -1,0 +1,1 @@
+shared scratch: 16384 bytes

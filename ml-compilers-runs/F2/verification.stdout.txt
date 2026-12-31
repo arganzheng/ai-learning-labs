@@ -1,0 +1,4 @@
+Baseline and warm PTX are identical.
+baseline.ptx:8
+warm.ptx:8
+8

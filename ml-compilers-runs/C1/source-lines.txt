@@ -1,0 +1,32 @@
+=== matmul_kernel.source ===
+a_ptrs initializer: %a_ptrs_77
+64:     %a_ptrs = tt.expand_dims %offs_m_22 {axis = 1 : i32} : tensor<128xi32> -> tensor<128x1xi32> loc(#loc49)
+65:     %a_ptrs_46 = tt.splat %stride_am : i32 -> tensor<128x1xi32> loc(#loc49)
+76:     %a_ptrs_57 = arith.muli %a_ptrs, %a_ptrs_46 : tensor<128x1xi32> loc(#loc49)
+77:     %a_ptrs_58 = tt.splat %a_ptr : !tt.ptr<bf16> -> tensor<128x1x!tt.ptr<bf16>> loc(#loc50)
+78:     %a_ptrs_59 = tt.addptr %a_ptrs_58, %a_ptrs_57 : tensor<128x1x!tt.ptr<bf16>>, tensor<128x1xi32> loc(#loc50)
+79:     %a_ptrs_60 = tt.expand_dims %offs_k {axis = 0 : i32} : tensor<32xi32> -> tensor<1x32xi32> loc(#loc51)
+82:     %a_ptrs_63 = arith.constant dense<1> : tensor<1x32xi32> loc(#loc51)
+93:     %a_ptrs_74 = arith.muli %a_ptrs_60, %a_ptrs_63 : tensor<1x32xi32> loc(#loc51)
+94:     %a_ptrs_75 = tt.broadcast %a_ptrs_59 : tensor<128x1x!tt.ptr<bf16>> -> tensor<128x32x!tt.ptr<bf16>> loc(#loc50)
+95:     %a_ptrs_76 = tt.broadcast %a_ptrs_74 : tensor<1x32xi32> -> tensor<128x32xi32> loc(#loc50)
+96:     %a_ptrs_77 = tt.addptr %a_ptrs_75, %a_ptrs_76 : tensor<128x32x!tt.ptr<bf16>>, tensor<128x32xi32> loc(#loc50)
+acc initializer: %acc
+130:     %acc = tt.call @triton.language.standard.zeros__Tc128_c128T_cfp32() : () -> tensor<128x128xf32> loc(#loc55)
+137:     %acc_110:3 = scf.for %k = %0 to %1 step %2 iter_args(%a_ptrs_151 = %a_ptrs_77, %b_ptrs_152 = %b_ptrs_109, %acc_153 = %acc) -> (tensor<128x32x!tt.ptr<bf16>>, tensor<32x128x!tt.ptr<bf16>>, tensor<128x128xf32>)  : i32 {
+
+=== matmul_kernel.ttir ===
+a_ptrs initializer: %a_ptrs_12
+28:     %a_ptrs = tt.expand_dims %offs_m_2 {axis = 1 : i32} : tensor<128xi32> -> tensor<128x1xi32> loc(#loc46)
+29:     %a_ptrs_5 = tt.splat %stride_am : i32 -> tensor<128x1xi32> loc(#loc46)
+30:     %a_ptrs_6 = arith.muli %a_ptrs, %a_ptrs_5 : tensor<128x1xi32> loc(#loc46)
+31:     %a_ptrs_7 = tt.splat %a_ptr : !tt.ptr<bf16> -> tensor<128x1x!tt.ptr<bf16>> loc(#loc47)
+32:     %a_ptrs_8 = tt.addptr %a_ptrs_7, %a_ptrs_6 : tensor<128x1x!tt.ptr<bf16>>, tensor<128x1xi32> loc(#loc47)
+33:     %a_ptrs_9 = tt.expand_dims %offs_k {axis = 0 : i32} : tensor<32xi32> -> tensor<1x32xi32> loc(#loc48)
+34:     %a_ptrs_10 = tt.broadcast %a_ptrs_8 : tensor<128x1x!tt.ptr<bf16>> -> tensor<128x32x!tt.ptr<bf16>> loc(#loc47)
+35:     %a_ptrs_11 = tt.broadcast %a_ptrs_9 : tensor<1x32xi32> -> tensor<128x32xi32> loc(#loc47)
+36:     %a_ptrs_12 = tt.addptr %a_ptrs_10, %a_ptrs_11 : tensor<128x32x!tt.ptr<bf16>>, tensor<128x32xi32> loc(#loc47)
+acc initializer: %acc
+13:     %acc = arith.constant dense<0.000000e+00> : tensor<128x128xf32> loc(#loc65)
+46:     %acc_21:3 = scf.for %k = %c0_i32 to %K step %c32_i32 iter_args(%a_ptrs_34 = %a_ptrs_12, %b_ptrs_35 = %b_ptrs_20, %acc_36 = %acc) -> (tensor<128x32x!tt.ptr<bf16>>, tensor<32x128x!tt.ptr<bf16>>, tensor<128x128xf32>)  : i32 {
+

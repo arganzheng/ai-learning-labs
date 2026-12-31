@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ ${1:-} == --version ]]; then
+  printf '%s\n' 'Cuda compilation tools, release 12.9, V12.9.86'
+  exit 0
+fi
+while (($#)); do
+  if [[ $1 == -o && $# -ge 2 ]]; then
+    : > "$2"
+    exit 0
+  fi
+  shift
+done
+printf '%s\n' 'ptxas stub: missing -o OUTPUT' >&2
+exit 2

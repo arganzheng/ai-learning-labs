@@ -87,4 +87,7 @@ LLVM (http://llvm.org/):
 === tvm.__version__ (apache-tvm) ===
 0.26.0
 
-triton-opt: pending source build; version output will be added afterward.
+=== triton-opt --version (Triton v3.8.0 source build) ===
+LLVM (http://llvm.org/):
+  LLVM version 23.0.0git
+  Optimized build with assertions.

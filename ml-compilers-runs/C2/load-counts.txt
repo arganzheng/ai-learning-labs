@@ -1,0 +1,10 @@
+
+=== marked ===
+1:#blocked = #ttg.blocked<{sizePerThread = [4], threadsPerWarp = [32], warpsPerCTA = [4], order = [0]}>
+15:    %x_4 = tt.load %x_3 : tensor<1024x!tt.ptr<f32>, #blocked> loc(#loc15)
+      2 ld.global.v4.b32
+
+=== unmarked ===
+1:#blocked = #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [32], warpsPerCTA = [4], order = [0]}>
+15:    %x_4 = tt.load %x_3 : tensor<1024x!tt.ptr<f32>, #blocked> loc(#loc15)
+      8 ld.global.b32

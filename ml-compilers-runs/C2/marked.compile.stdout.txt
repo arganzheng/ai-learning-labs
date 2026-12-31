@@ -1,0 +1,2 @@
+N specialization: i32=D
+ASTSource attributes: {(0,): [['tt.divisibility', 16]], (1,): [['tt.divisibility', 16]], (2,): [['tt.divisibility', 16]]}

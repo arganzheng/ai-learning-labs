@@ -1,0 +1,30 @@
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/C2/compile_vector.py:13:11: remark: %0 = tt.get_program_id x : i32 => contiguity = [1], divisibility = [1], constancy = [1], constant_value = <none>
+    pid = tl.program_id(0)
+          ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/C2/compile_vector.py:14:12: remark: %1 = arith.muli %0, %arg2 : i32 => contiguity = [1], divisibility = [16], constancy = [1], constant_value = <none>
+    offs = pid * N + tl.arange(0, BLOCK)
+           ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/C2/compile_vector.py:14:22: remark: %2 = tt.make_range {end = 1024 : i32, start = 0 : i32} : tensor<1024xi32> => contiguity = [1024], divisibility = [1073741824], constancy = [1], constant_value = <none>
+    offs = pid * N + tl.arange(0, BLOCK)
+                     ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/C2/compile_vector.py:14:12: remark: %3 = tt.splat %1 : i32 -> tensor<1024xi32> => contiguity = [1], divisibility = [16], constancy = [1024], constant_value = <none>
+    offs = pid * N + tl.arange(0, BLOCK)
+           ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/C2/compile_vector.py:14:12: remark: %4 = arith.addi %3, %2 : tensor<1024xi32> => contiguity = [1024], divisibility = [16], constancy = [1], constant_value = <none>
+    offs = pid * N + tl.arange(0, BLOCK)
+           ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/C2/compile_vector.py:15:17: remark: %5 = tt.splat %arg0 : !tt.ptr<f32> -> tensor<1024x!tt.ptr<f32>> => contiguity = [1], divisibility = [16], constancy = [1024], constant_value = <none>
+    x = tl.load(x_ptr + offs)
+                ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/C2/compile_vector.py:15:17: remark: %6 = tt.addptr %5, %4 : tensor<1024x!tt.ptr<f32>>, tensor<1024xi32> => contiguity = [1024], divisibility = [16], constancy = [1], constant_value = <none>
+    x = tl.load(x_ptr + offs)
+                ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/C2/compile_vector.py:15:9: remark: %7 = tt.load %6 : tensor<1024x!tt.ptr<f32>> => contiguity = [1], divisibility = [1], constancy = [1], constant_value = <none>
+    x = tl.load(x_ptr + offs)
+        ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/C2/compile_vector.py:16:14: remark: %8 = tt.splat %arg1 : !tt.ptr<f32> -> tensor<1024x!tt.ptr<f32>> => contiguity = [1], divisibility = [16], constancy = [1024], constant_value = <none>
+    tl.store(y_ptr + offs, x)
+             ^
+/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/C2/compile_vector.py:16:14: remark: %9 = tt.addptr %8, %4 : tensor<1024x!tt.ptr<f32>>, tensor<1024xi32> => contiguity = [1024], divisibility = [16], constancy = [1], constant_value = <none>
+    tl.store(y_ptr + offs, x)
+             ^

@@ -1,0 +1,5 @@
+mma2_dot_22_f16.mlir:6:5: remark: Warning: vectorization fails vec = 1 origin vec = 1 elemsPerThread = 128 mask is -1
+
+    tt.store %ptrs, %0 : tensor<128x64x!tt.ptr<f16>, #dst>
+    ^
+mma2_dot_22_f16.mlir:6:5: note: see current operation: "tt.store"(%0, %4121) <{cache = 1 : i32, evict = 1 : i32}> : (tensor<128x64x!tt.ptr<f16>, #ttg.dot_op<{opIdx = 0, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>>, tensor<128x64xf16, #ttg.dot_op<{opIdx = 0, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>>) -> ()

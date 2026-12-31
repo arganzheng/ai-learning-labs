@@ -1,0 +1,5 @@
+mma3_blocked_41_f32_requested.mlir:6:5: remark: Warning: vectorization fails vec = 1 origin vec = 1 elemsPerThread = 64 mask is -1
+
+    tt.store %ptrs, %0 : tensor<128x64x!tt.ptr<f32>, #dst>
+    ^
+mma3_blocked_41_f32_requested.mlir:6:5: note: see current operation: "tt.store"(%0, %1609) <{cache = 1 : i32, evict = 1 : i32}> : (tensor<128x64x!tt.ptr<f32>, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>>, tensor<128x64xf32, #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>>) -> ()

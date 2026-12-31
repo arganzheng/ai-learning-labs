@@ -1,0 +1,541 @@
+01 ConvertTritonToTritonGPU: 16 total, 16 with different encodings
+  %a_ptrs = ttg.convert_layout %offs_m_2 : tensor<64xi32, #blocked2> -> tensor<64xi32, #ttg.slice<{dim = 1, parent = #blocked3}>> loc(#loc46)
+    source: #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [32], warpsPerCTA = [4], order = [0]}>
+    destination: #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [0, 1]}>}>
+  %a_ptrs_6 = ttg.convert_layout %a_ptrs_5 : tensor<64x1xi32, #blocked3> -> tensor<64x1xi32, #blocked4> loc(#loc46)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [0, 1]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %a_ptrs_11 = ttg.convert_layout %offs_k : tensor<32xi32, #blocked2> -> tensor<32xi32, #ttg.slice<{dim = 0, parent = #blocked5}>> loc(#loc48)
+    source: #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [32], warpsPerCTA = [4], order = [0]}>
+    destination: #ttg.slice<{dim = 0, parent = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [1, 4], order = [0, 1]}>}>
+  %a_ptrs_13 = ttg.convert_layout %a_ptrs_12 : tensor<1x32xi32, #blocked5> -> tensor<1x32xi32, #blocked1> loc(#loc47)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [1, 4], order = [0, 1]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %a_ptrs_15 = ttg.convert_layout %a_ptrs_14 : tensor<64x32x!tt.ptr<bf16>, #blocked4> -> tensor<64x32x!tt.ptr<bf16>, #blocked1> loc(#loc47)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %b_ptrs = ttg.convert_layout %offs_k : tensor<32xi32, #blocked2> -> tensor<32xi32, #ttg.slice<{dim = 1, parent = #blocked3}>> loc(#loc49)
+    source: #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [32], warpsPerCTA = [4], order = [0]}>
+    destination: #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [0, 1]}>}>
+  %b_ptrs_19 = ttg.convert_layout %b_ptrs_18 : tensor<32x1xi32, #blocked3> -> tensor<32x1xi32, #blocked4> loc(#loc49)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [0, 1]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %b_ptrs_24 = ttg.convert_layout %offs_n_4 : tensor<64xi32, #blocked2> -> tensor<64xi32, #ttg.slice<{dim = 0, parent = #blocked5}>> loc(#loc51)
+    source: #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [32], warpsPerCTA = [4], order = [0]}>
+    destination: #ttg.slice<{dim = 0, parent = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [1, 4], order = [0, 1]}>}>
+  %b_ptrs_26 = ttg.convert_layout %b_ptrs_25 : tensor<1x64xi32, #blocked5> -> tensor<1x64xi32, #blocked> loc(#loc50)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [1, 4], order = [0, 1]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+  %b_ptrs_28 = ttg.convert_layout %b_ptrs_27 : tensor<32x64x!tt.ptr<bf16>, #blocked4> -> tensor<32x64x!tt.ptr<bf16>, #blocked> loc(#loc50)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+  %a_49 = ttg.convert_layout %a : tensor<64x32xbf16, #blocked1> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #blocked6}>> loc(#loc53)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 0, parent = #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>}>
+  %b_50 = ttg.convert_layout %b : tensor<32x64xbf16, #blocked> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #blocked6}>> loc(#loc54)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 1, parent = #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>}>
+  %acc_51 = ttg.convert_layout %acc_48 : tensor<64x64xf32, #blocked> -> tensor<64x64xf32, #blocked6> loc(#loc67)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %0 = ttg.convert_layout %acc_52 : tensor<64x64xf32, #blocked6> -> tensor<64x64xf32, #blocked> loc(#loc3)
+    source: #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+  %c_ptrs_36 = ttg.convert_layout %c_ptrs_35 : tensor<64x64x!tt.ptr<bf16>, #blocked4> -> tensor<64x64x!tt.ptr<bf16>, #blocked> loc(#loc61)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+  %mask_43 = ttg.convert_layout %mask_42 : tensor<64x64xi1, #blocked4> -> tensor<64x64xi1, #blocked> loc(#loc64)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+02 TritonGPUCoalesce: 23 total, 23 with different encodings
+  %a_ptrs = ttg.convert_layout %offs_m_2 : tensor<64xi32, #blocked2> -> tensor<64xi32, #ttg.slice<{dim = 1, parent = #blocked3}>> loc(#loc46)
+    source: #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [32], warpsPerCTA = [4], order = [0]}>
+    destination: #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [0, 1]}>}>
+  %a_ptrs_6 = ttg.convert_layout %a_ptrs_5 : tensor<64x1xi32, #blocked3> -> tensor<64x1xi32, #blocked4> loc(#loc46)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [0, 1]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %a_ptrs_11 = ttg.convert_layout %offs_k : tensor<32xi32, #blocked2> -> tensor<32xi32, #ttg.slice<{dim = 0, parent = #blocked5}>> loc(#loc48)
+    source: #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [32], warpsPerCTA = [4], order = [0]}>
+    destination: #ttg.slice<{dim = 0, parent = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [1, 4], order = [0, 1]}>}>
+  %a_ptrs_13 = ttg.convert_layout %a_ptrs_12 : tensor<1x32xi32, #blocked5> -> tensor<1x32xi32, #blocked1> loc(#loc47)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [1, 4], order = [0, 1]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %a_ptrs_15 = ttg.convert_layout %a_ptrs_14 : tensor<64x32x!tt.ptr<bf16>, #blocked4> -> tensor<64x32x!tt.ptr<bf16>, #blocked1> loc(#loc47)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %b_ptrs = ttg.convert_layout %offs_k : tensor<32xi32, #blocked2> -> tensor<32xi32, #ttg.slice<{dim = 1, parent = #blocked3}>> loc(#loc49)
+    source: #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [32], warpsPerCTA = [4], order = [0]}>
+    destination: #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [0, 1]}>}>
+  %b_ptrs_19 = ttg.convert_layout %b_ptrs_18 : tensor<32x1xi32, #blocked3> -> tensor<32x1xi32, #blocked4> loc(#loc49)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [0, 1]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %b_ptrs_24 = ttg.convert_layout %offs_n_4 : tensor<64xi32, #blocked2> -> tensor<64xi32, #ttg.slice<{dim = 0, parent = #blocked5}>> loc(#loc51)
+    source: #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [32], warpsPerCTA = [4], order = [0]}>
+    destination: #ttg.slice<{dim = 0, parent = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [1, 4], order = [0, 1]}>}>
+  %b_ptrs_26 = ttg.convert_layout %b_ptrs_25 : tensor<1x64xi32, #blocked5> -> tensor<1x64xi32, #blocked> loc(#loc50)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [1, 4], order = [0, 1]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+  %b_ptrs_28 = ttg.convert_layout %b_ptrs_27 : tensor<32x64x!tt.ptr<bf16>, #blocked4> -> tensor<32x64x!tt.ptr<bf16>, #blocked> loc(#loc50)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+  %a = ttg.convert_layout %a_ptrs_46 : tensor<64x32x!tt.ptr<bf16>, #blocked1> -> tensor<64x32x!tt.ptr<bf16>, #blocked6> loc(#loc53)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %a_50 = ttg.convert_layout %a_49 : tensor<64x32xbf16, #blocked6> -> tensor<64x32xbf16, #blocked1> loc(#loc53)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %b = ttg.convert_layout %b_ptrs_47 : tensor<32x64x!tt.ptr<bf16>, #blocked> -> tensor<32x64x!tt.ptr<bf16>, #blocked7> loc(#loc54)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %b_52 = ttg.convert_layout %b_51 : tensor<32x64xbf16, #blocked7> -> tensor<32x64xbf16, #blocked> loc(#loc54)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+  %a_53 = ttg.convert_layout %a_50 : tensor<64x32xbf16, #blocked1> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #blocked8}>> loc(#loc53)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 0, parent = #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>}>
+  %b_54 = ttg.convert_layout %b_52 : tensor<32x64xbf16, #blocked> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #blocked8}>> loc(#loc54)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 1, parent = #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>}>
+  %acc_55 = ttg.convert_layout %acc_48 : tensor<64x64xf32, #blocked> -> tensor<64x64xf32, #blocked8> loc(#loc67)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %3 = ttg.convert_layout %acc_56 : tensor<64x64xf32, #blocked8> -> tensor<64x64xf32, #blocked> loc(#loc3)
+    source: #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+  %c_ptrs_36 = ttg.convert_layout %c_ptrs_35 : tensor<64x64x!tt.ptr<bf16>, #blocked4> -> tensor<64x64x!tt.ptr<bf16>, #blocked> loc(#loc61)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+  %mask_43 = ttg.convert_layout %mask_42 : tensor<64x64xi1, #blocked4> -> tensor<64x64xi1, #blocked> loc(#loc64)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+  %0 = ttg.convert_layout %c_ptrs_38 : tensor<64x64x!tt.ptr<bf16>, #blocked> -> tensor<64x64x!tt.ptr<bf16>, #blocked7> loc(#loc29)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %1 = ttg.convert_layout %c : tensor<64x64xbf16, #blocked> -> tensor<64x64xbf16, #blocked7> loc(#loc29)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %2 = ttg.convert_layout %mask_45 : tensor<64x64xi1, #blocked> -> tensor<64x64xi1, #blocked7> loc(#loc29)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %a_ptrs: hardware maps match
+  %a_ptrs_6: hardware maps match
+  %a_ptrs_11: hardware maps match
+  %a_ptrs_13: hardware maps match
+  %a_ptrs_15: hardware maps differ
+  %b_ptrs: hardware maps match
+  %b_ptrs_19: hardware maps match
+  %b_ptrs_24: hardware maps match
+  %b_ptrs_26: hardware maps match
+  %b_ptrs_28: hardware maps differ
+  %a: hardware maps differ
+  %a_50: hardware maps differ
+  %b: hardware maps differ
+  %b_52: hardware maps differ
+  %a_53: hardware maps differ
+  %b_54: hardware maps differ
+  %acc_55: hardware maps differ
+  %3: hardware maps differ
+  %c_ptrs_36: hardware maps differ
+  %mask_43: hardware maps differ
+  %0: hardware maps differ
+  %1: hardware maps differ
+  %2: hardware maps differ
+  Coalesce: 15/23 different hardware maps
+03 TritonGPUF32DotTC: 23 total, 23 with different encodings
+  %a_ptrs = ttg.convert_layout %offs_m_2 : tensor<64xi32, #blocked2> -> tensor<64xi32, #ttg.slice<{dim = 1, parent = #blocked3}>> loc(#loc46)
+    source: #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [32], warpsPerCTA = [4], order = [0]}>
+    destination: #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [0, 1]}>}>
+  %a_ptrs_6 = ttg.convert_layout %a_ptrs_5 : tensor<64x1xi32, #blocked3> -> tensor<64x1xi32, #blocked4> loc(#loc46)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [0, 1]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %a_ptrs_11 = ttg.convert_layout %offs_k : tensor<32xi32, #blocked2> -> tensor<32xi32, #ttg.slice<{dim = 0, parent = #blocked5}>> loc(#loc48)
+    source: #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [32], warpsPerCTA = [4], order = [0]}>
+    destination: #ttg.slice<{dim = 0, parent = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [1, 4], order = [0, 1]}>}>
+  %a_ptrs_13 = ttg.convert_layout %a_ptrs_12 : tensor<1x32xi32, #blocked5> -> tensor<1x32xi32, #blocked1> loc(#loc47)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [1, 4], order = [0, 1]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %a_ptrs_15 = ttg.convert_layout %a_ptrs_14 : tensor<64x32x!tt.ptr<bf16>, #blocked4> -> tensor<64x32x!tt.ptr<bf16>, #blocked1> loc(#loc47)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %b_ptrs = ttg.convert_layout %offs_k : tensor<32xi32, #blocked2> -> tensor<32xi32, #ttg.slice<{dim = 1, parent = #blocked3}>> loc(#loc49)
+    source: #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [32], warpsPerCTA = [4], order = [0]}>
+    destination: #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [0, 1]}>}>
+  %b_ptrs_19 = ttg.convert_layout %b_ptrs_18 : tensor<32x1xi32, #blocked3> -> tensor<32x1xi32, #blocked4> loc(#loc49)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [0, 1]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %b_ptrs_24 = ttg.convert_layout %offs_n_4 : tensor<64xi32, #blocked2> -> tensor<64xi32, #ttg.slice<{dim = 0, parent = #blocked5}>> loc(#loc51)
+    source: #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [32], warpsPerCTA = [4], order = [0]}>
+    destination: #ttg.slice<{dim = 0, parent = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [1, 4], order = [0, 1]}>}>
+  %b_ptrs_26 = ttg.convert_layout %b_ptrs_25 : tensor<1x64xi32, #blocked5> -> tensor<1x64xi32, #blocked> loc(#loc50)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [1, 4], order = [0, 1]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+  %b_ptrs_28 = ttg.convert_layout %b_ptrs_27 : tensor<32x64x!tt.ptr<bf16>, #blocked4> -> tensor<32x64x!tt.ptr<bf16>, #blocked> loc(#loc50)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+  %a = ttg.convert_layout %a_ptrs_46 : tensor<64x32x!tt.ptr<bf16>, #blocked1> -> tensor<64x32x!tt.ptr<bf16>, #blocked6> loc(#loc53)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %a_50 = ttg.convert_layout %a_49 : tensor<64x32xbf16, #blocked6> -> tensor<64x32xbf16, #blocked1> loc(#loc53)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %b = ttg.convert_layout %b_ptrs_47 : tensor<32x64x!tt.ptr<bf16>, #blocked> -> tensor<32x64x!tt.ptr<bf16>, #blocked7> loc(#loc54)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %b_52 = ttg.convert_layout %b_51 : tensor<32x64xbf16, #blocked7> -> tensor<32x64xbf16, #blocked> loc(#loc54)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+  %a_53 = ttg.convert_layout %a_50 : tensor<64x32xbf16, #blocked1> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #blocked8}>> loc(#loc53)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 0, parent = #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>}>
+  %b_54 = ttg.convert_layout %b_52 : tensor<32x64xbf16, #blocked> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #blocked8}>> loc(#loc54)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 1, parent = #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>}>
+  %acc_55 = ttg.convert_layout %acc_48 : tensor<64x64xf32, #blocked> -> tensor<64x64xf32, #blocked8> loc(#loc67)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %3 = ttg.convert_layout %acc_56 : tensor<64x64xf32, #blocked8> -> tensor<64x64xf32, #blocked> loc(#loc3)
+    source: #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+  %c_ptrs_36 = ttg.convert_layout %c_ptrs_35 : tensor<64x64x!tt.ptr<bf16>, #blocked4> -> tensor<64x64x!tt.ptr<bf16>, #blocked> loc(#loc61)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+  %mask_43 = ttg.convert_layout %mask_42 : tensor<64x64xi1, #blocked4> -> tensor<64x64xi1, #blocked> loc(#loc64)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+  %0 = ttg.convert_layout %c_ptrs_38 : tensor<64x64x!tt.ptr<bf16>, #blocked> -> tensor<64x64x!tt.ptr<bf16>, #blocked7> loc(#loc29)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %1 = ttg.convert_layout %c : tensor<64x64xbf16, #blocked> -> tensor<64x64xbf16, #blocked7> loc(#loc29)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %2 = ttg.convert_layout %mask_45 : tensor<64x64xi1, #blocked> -> tensor<64x64xi1, #blocked7> loc(#loc29)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+04 TritonGPUPlanCTAPass: 23 total, 23 with different encodings
+  %a_ptrs = ttg.convert_layout %offs_m_2 : tensor<64xi32, #blocked2> -> tensor<64xi32, #ttg.slice<{dim = 1, parent = #blocked3}>> loc(#loc46)
+    source: #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [32], warpsPerCTA = [4], order = [0]}>
+    destination: #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [0, 1]}>}>
+  %a_ptrs_6 = ttg.convert_layout %a_ptrs_5 : tensor<64x1xi32, #blocked3> -> tensor<64x1xi32, #blocked4> loc(#loc46)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [0, 1]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %a_ptrs_11 = ttg.convert_layout %offs_k : tensor<32xi32, #blocked2> -> tensor<32xi32, #ttg.slice<{dim = 0, parent = #blocked5}>> loc(#loc48)
+    source: #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [32], warpsPerCTA = [4], order = [0]}>
+    destination: #ttg.slice<{dim = 0, parent = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [1, 4], order = [0, 1]}>}>
+  %a_ptrs_13 = ttg.convert_layout %a_ptrs_12 : tensor<1x32xi32, #blocked5> -> tensor<1x32xi32, #blocked1> loc(#loc47)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [1, 4], order = [0, 1]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %a_ptrs_15 = ttg.convert_layout %a_ptrs_14 : tensor<64x32x!tt.ptr<bf16>, #blocked4> -> tensor<64x32x!tt.ptr<bf16>, #blocked1> loc(#loc47)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %b_ptrs = ttg.convert_layout %offs_k : tensor<32xi32, #blocked2> -> tensor<32xi32, #ttg.slice<{dim = 1, parent = #blocked3}>> loc(#loc49)
+    source: #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [32], warpsPerCTA = [4], order = [0]}>
+    destination: #ttg.slice<{dim = 1, parent = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [0, 1]}>}>
+  %b_ptrs_19 = ttg.convert_layout %b_ptrs_18 : tensor<32x1xi32, #blocked3> -> tensor<32x1xi32, #blocked4> loc(#loc49)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [0, 1]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %b_ptrs_24 = ttg.convert_layout %offs_n_4 : tensor<64xi32, #blocked2> -> tensor<64xi32, #ttg.slice<{dim = 0, parent = #blocked5}>> loc(#loc51)
+    source: #ttg.blocked<{sizePerThread = [1], threadsPerWarp = [32], warpsPerCTA = [4], order = [0]}>
+    destination: #ttg.slice<{dim = 0, parent = #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [1, 4], order = [0, 1]}>}>
+  %b_ptrs_26 = ttg.convert_layout %b_ptrs_25 : tensor<1x64xi32, #blocked5> -> tensor<1x64xi32, #blocked> loc(#loc50)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [1, 4], order = [0, 1]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+  %b_ptrs_28 = ttg.convert_layout %b_ptrs_27 : tensor<32x64x!tt.ptr<bf16>, #blocked4> -> tensor<32x64x!tt.ptr<bf16>, #blocked> loc(#loc50)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+  %a = ttg.convert_layout %a_ptrs_46 : tensor<64x32x!tt.ptr<bf16>, #blocked1> -> tensor<64x32x!tt.ptr<bf16>, #blocked6> loc(#loc53)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %a_50 = ttg.convert_layout %a_49 : tensor<64x32xbf16, #blocked6> -> tensor<64x32xbf16, #blocked1> loc(#loc53)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %b = ttg.convert_layout %b_ptrs_47 : tensor<32x64x!tt.ptr<bf16>, #blocked> -> tensor<32x64x!tt.ptr<bf16>, #blocked7> loc(#loc54)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %b_52 = ttg.convert_layout %b_51 : tensor<32x64xbf16, #blocked7> -> tensor<32x64xbf16, #blocked> loc(#loc54)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+  %a_53 = ttg.convert_layout %a_50 : tensor<64x32xbf16, #blocked1> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #blocked8}>> loc(#loc53)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 0, parent = #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>}>
+  %b_54 = ttg.convert_layout %b_52 : tensor<32x64xbf16, #blocked> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #blocked8}>> loc(#loc54)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 1, parent = #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>}>
+  %acc_55 = ttg.convert_layout %acc_48 : tensor<64x64xf32, #blocked> -> tensor<64x64xf32, #blocked8> loc(#loc67)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %3 = ttg.convert_layout %acc_56 : tensor<64x64xf32, #blocked8> -> tensor<64x64xf32, #blocked> loc(#loc3)
+    source: #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+  %c_ptrs_36 = ttg.convert_layout %c_ptrs_35 : tensor<64x64x!tt.ptr<bf16>, #blocked4> -> tensor<64x64x!tt.ptr<bf16>, #blocked> loc(#loc61)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+  %mask_43 = ttg.convert_layout %mask_42 : tensor<64x64xi1, #blocked4> -> tensor<64x64xi1, #blocked> loc(#loc64)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [32, 1], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+  %0 = ttg.convert_layout %c_ptrs_38 : tensor<64x64x!tt.ptr<bf16>, #blocked> -> tensor<64x64x!tt.ptr<bf16>, #blocked7> loc(#loc29)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %1 = ttg.convert_layout %c : tensor<64x64xbf16, #blocked> -> tensor<64x64xbf16, #blocked7> loc(#loc29)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %2 = ttg.convert_layout %mask_45 : tensor<64x64xi1, #blocked> -> tensor<64x64xi1, #blocked7> loc(#loc29)
+    source: #ttg.blocked<{sizePerThread = [1, 1], threadsPerWarp = [1, 32], warpsPerCTA = [2, 2], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+05 TritonGPURemoveLayoutConversions: 3 total, 3 with different encodings
+  %a_44 = ttg.convert_layout %a : tensor<64x32xbf16, #blocked1> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #blocked}>> loc(#loc51)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 0, parent = #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>}>
+  %b_45 = ttg.convert_layout %b : tensor<32x64xbf16, #blocked2> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #blocked}>> loc(#loc52)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 1, parent = #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>}>
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #blocked> -> tensor<64x64xbf16, #blocked2> loc(#loc28)
+    source: #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+06 TritonGPUOptimizeThreadLocality: 3 total, 3 with different encodings
+  %a_44 = ttg.convert_layout %a : tensor<64x32xbf16, #blocked1> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #blocked}>> loc(#loc51)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 0, parent = #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>}>
+  %b_45 = ttg.convert_layout %b : tensor<32x64xbf16, #blocked2> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #blocked}>> loc(#loc52)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 1, parent = #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>}>
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #blocked> -> tensor<64x64xbf16, #blocked2> loc(#loc28)
+    source: #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+07 TritonGPUAccelerateMatmul: 7 total, 7 with different encodings
+  %a_44 = ttg.convert_layout %a : tensor<64x32xbf16, #blocked1> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #blocked}>> loc(#loc51)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 0, parent = #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>}>
+  %b_45 = ttg.convert_layout %b : tensor<32x64xbf16, #blocked2> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #blocked}>> loc(#loc52)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 1, parent = #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>}>
+  %acc_46 = ttg.convert_layout %acc_41 : tensor<64x64xf32, #blocked> -> tensor<64x64xf32, #mma> loc(#loc65)
+    source: #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+  %a_47 = ttg.convert_layout %a_44 : tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #blocked}>> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #mma, kWidth = 2}>> loc(#loc51)
+    source: #ttg.dot_op<{opIdx = 0, parent = #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>}>
+    destination: #ttg.dot_op<{opIdx = 0, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %b_48 = ttg.convert_layout %b_45 : tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #blocked}>> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 2}>> loc(#loc52)
+    source: #ttg.dot_op<{opIdx = 1, parent = #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>}>
+    destination: #ttg.dot_op<{opIdx = 1, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %acc_50 = ttg.convert_layout %acc_49 : tensor<64x64xf32, #mma> -> tensor<64x64xf32, #blocked> loc(#loc53)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #blocked> -> tensor<64x64xbf16, #blocked2> loc(#loc28)
+    source: #ttg.blocked<{sizePerThread = [4, 4], threadsPerWarp = [2, 16], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+08 TritonGPURemoveLayoutConversions: 3 total, 3 with different encodings
+  %a_44 = ttg.convert_layout %a : tensor<64x32xbf16, #blocked> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #mma, kWidth = 2}>> loc(#loc51)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 0, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %b_45 = ttg.convert_layout %b : tensor<32x64xbf16, #blocked1> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 2}>> loc(#loc52)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 1, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+09 TritonGPUOptimizeDotOperands: 3 total, 3 with different encodings
+  %a_44 = ttg.convert_layout %a : tensor<64x32xbf16, #blocked> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #mma, kWidth = 2}>> loc(#loc51)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 0, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %b_45 = ttg.convert_layout %b : tensor<32x64xbf16, #blocked1> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 2}>> loc(#loc52)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 1, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+10 CanonicalizerPass: 3 total, 3 with different encodings
+  %a_44 = ttg.convert_layout %a : tensor<64x32xbf16, #blocked> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #mma, kWidth = 2}>> loc(#loc51)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 0, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %b_45 = ttg.convert_layout %b : tensor<32x64xbf16, #blocked1> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 2}>> loc(#loc52)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 1, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+11 TritonNvidiaGPUOptimizeDescriptorEncodingPass: 3 total, 3 with different encodings
+  %a_44 = ttg.convert_layout %a : tensor<64x32xbf16, #blocked> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #mma, kWidth = 2}>> loc(#loc51)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 0, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %b_45 = ttg.convert_layout %b : tensor<32x64xbf16, #blocked1> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 2}>> loc(#loc52)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 1, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+12 TritonLoopAwareCSE: 3 total, 3 with different encodings
+  %a_44 = ttg.convert_layout %a : tensor<64x32xbf16, #blocked> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #mma, kWidth = 2}>> loc(#loc51)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 0, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %b_45 = ttg.convert_layout %b : tensor<32x64xbf16, #blocked1> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 2}>> loc(#loc52)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 1, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+13 TritonGPUFuseNestedLoops: 3 total, 3 with different encodings
+  %a_44 = ttg.convert_layout %a : tensor<64x32xbf16, #blocked> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #mma, kWidth = 2}>> loc(#loc51)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 0, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %b_45 = ttg.convert_layout %b : tensor<32x64xbf16, #blocked1> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 2}>> loc(#loc52)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 1, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+14 CanonicalizerPass: 3 total, 3 with different encodings
+  %a_44 = ttg.convert_layout %a : tensor<64x32xbf16, #blocked> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #mma, kWidth = 2}>> loc(#loc51)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 0, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %b_45 = ttg.convert_layout %b : tensor<32x64xbf16, #blocked1> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 2}>> loc(#loc52)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 1, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+15 TritonLoopInvariantCodeMotion: 3 total, 3 with different encodings
+  %a_46 = ttg.convert_layout %a : tensor<64x32xbf16, #blocked> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #mma, kWidth = 2}>> loc(#loc53)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 0, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %b_47 = ttg.convert_layout %b : tensor<32x64xbf16, #blocked1> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 2}>> loc(#loc54)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 1, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+16 CanonicalizerPass: 3 total, 3 with different encodings
+  %a_46 = ttg.convert_layout %a : tensor<64x32xbf16, #blocked> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #mma, kWidth = 2}>> loc(#loc53)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 0, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %b_47 = ttg.convert_layout %b : tensor<32x64xbf16, #blocked1> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 2}>> loc(#loc54)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 1, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+17 TritonGPUCombineTensorSelectAndIf: 3 total, 3 with different encodings
+  %a_46 = ttg.convert_layout %a : tensor<64x32xbf16, #blocked> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #mma, kWidth = 2}>> loc(#loc53)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 0, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %b_47 = ttg.convert_layout %b : tensor<32x64xbf16, #blocked1> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 2}>> loc(#loc54)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 1, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+18 NVGPUWarpSpecialization: 3 total, 3 with different encodings
+  %a_46 = ttg.convert_layout %a : tensor<64x32xbf16, #blocked> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #mma, kWidth = 2}>> loc(#loc53)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 0, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %b_47 = ttg.convert_layout %b : tensor<32x64xbf16, #blocked1> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 2}>> loc(#loc54)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 1, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+19 TritonGPUAssignLatencies: 3 total, 3 with different encodings
+  %a_46 = ttg.convert_layout %a : tensor<64x32xbf16, #blocked> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #mma, kWidth = 2}>> loc(#loc53)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 0, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %b_47 = ttg.convert_layout %b : tensor<32x64xbf16, #blocked1> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 2}>> loc(#loc54)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 1, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+20 TritonGPUScheduleLoops: 3 total, 3 with different encodings
+  %a_46 = ttg.convert_layout %a {loop.cluster = 0 : i32, loop.stage = 2 : i32} : tensor<64x32xbf16, #blocked> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #mma, kWidth = 2}>> loc(#loc53)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 0, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %b_47 = ttg.convert_layout %b {loop.cluster = 0 : i32, loop.stage = 2 : i32} : tensor<32x64xbf16, #blocked1> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 2}>> loc(#loc54)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 1, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+21 TritonGPUPipeline: 3 total, 3 with different encodings
+  %a_87 = ttg.convert_layout %a_84 : tensor<64x32xbf16, #blocked> -> tensor<64x32xbf16, #ttg.dot_op<{opIdx = 0, parent = #mma, kWidth = 2}>> loc(#loc53)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [8, 4], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 0, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %b_88 = ttg.convert_layout %b_86 : tensor<32x64xbf16, #blocked1> -> tensor<32x64xbf16, #ttg.dot_op<{opIdx = 1, parent = #mma, kWidth = 2}>> loc(#loc54)
+    source: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+    destination: #ttg.dot_op<{opIdx = 1, parent = #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>, kWidth = 2}>
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+22 CanonicalizerPass: 1 total, 1 with different encodings
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+23 TritonLoopAwareCSE: 1 total, 1 with different encodings
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+24 TritonGPUPrefetch: 1 total, 1 with different encodings
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+25 TritonGPUOptimizeDotOperands: 1 total, 1 with different encodings
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+26 CanonicalizerPass: 1 total, 1 with different encodings
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+27 TritonGPUCoalesceAsyncCopy: 1 total, 1 with different encodings
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+28 TritonNvidiaGPUOptimizeTMemLayoutsPass: 1 total, 1 with different encodings
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+29 TritonNvidiaGPUFuseTMEMLoadReducePass: 1 total, 1 with different encodings
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+30 TritonGPURemoveLayoutConversions: 1 total, 1 with different encodings
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+31 TritonNvidiaGPUInterleaveTMemPass: 1 total, 1 with different encodings
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+32 TritonGPUReduceDataDuplication: 1 total, 1 with different encodings
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+33 TritonGPUReorderInstructions: 1 total, 1 with different encodings
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+34 TritonLoopAwareCSE: 1 total, 1 with different encodings
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+35 SymbolDCEPass: 1 total, 1 with different encodings
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+36 TritonGPUFenceInsertion: 1 total, 1 with different encodings
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+37 TritonNvidiaGPUMMALoweringPass: 1 total, 1 with different encodings
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc28)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+38 SCCPPass: 1 total, 1 with different encodings
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc26)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+39 CSEPass: 1 total, 1 with different encodings
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc26)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>
+40 CanonicalizerPass: 1 total, 1 with different encodings
+  %0 = ttg.convert_layout %c : tensor<64x64xbf16, #mma> -> tensor<64x64xbf16, #blocked1> loc(#loc26)
+    source: #ttg.nvidia_mma<{versionMajor = 2, versionMinor = 0, warpsPerCTA = [2, 2], instrShape = [16, 8]}>
+    destination: #ttg.blocked<{sizePerThread = [1, 8], threadsPerWarp = [4, 8], warpsPerCTA = [4, 1], order = [1, 0]}>

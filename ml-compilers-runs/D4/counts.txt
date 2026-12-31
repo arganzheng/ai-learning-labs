@@ -1,0 +1,6 @@
+case	rounds	barriers	shared stores by opcode	shuffles	global stores by opcode
+mma2_blocked_41_f16	2	3	{'st.shared::cta.v4.b32': 8}	0	{'st.global.b16': 64}
+mma2_blocked_41_f32	4	7	{'st.shared::cta.v4.b32': 16}	0	{'st.global.b32': 64}
+mma2_dot_22_f16	8	15	{'st.shared::cta.v4.b32': 8}	0	{'st.global.b16': 128}
+mma2_dot_41_f16	0	0	{}	0	{'st.global.b16': 64}
+mma3_blocked_41_f32_requested	4	7	{'st.shared::cta.v4.b32': 16}	0	{'st.global.b32': 64}

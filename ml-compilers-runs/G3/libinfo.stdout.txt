@@ -1,0 +1,211 @@
+TVM 0.26.0
+{'USE_CUDA': 'ON',
+ 'USE_LLVM': 'ON',
+ 'USE_NCCL': 'ON',
+ 'USE_NVTX': 'ON',
+ 'USE_NVSHMEM': 'OFF',
+ 'USE_HEXAGON': 'OFF',
+ 'USE_CUDNN': 'OFF',
+ 'USE_CUTLASS': 'OFF',
+ 'USE_VULKAN': 'OFF',
+ 'USE_OPENCL': 'OFF',
+ 'USE_METAL': 'OFF',
+ 'USE_ROCM': 'OFF',
+ 'USE_CLML': 'OFF',
+ 'USE_NNAPI_RUNTIME': 'OFF',
+ 'USE_NNAPI_CODEGEN': 'OFF'}
+Wheel package: apache-tvm==0.26.0
+Wheel-Version: 1.0
+Generator: scikit-build-core 1.0.3
+Root-Is-Purelib: false
+Tag: py3-none-manylinux_2_27_x86_64
+Tag: py3-none-manylinux_2_28_x86_64
+
+libinfo implementation: tvm.support.libinfo
+def libinfo():
+    """Returns a dictionary of compile-time info — minimal Python fallback.
+
+    The native ``support.GetLibInfo`` global function is no longer registered
+    after the upstream sync, so we synthesize the values from build-time hints
+    instead.
+    """
+    return {
+        "USE_CUDA": os.environ.get("TVM_USE_CUDA", "ON"),
+        "USE_LLVM": os.environ.get("TVM_USE_LLVM", "ON"),
+        "USE_NCCL": os.environ.get("TVM_USE_NCCL", "ON"),
+        "USE_NVTX": os.environ.get("TVM_USE_NVTX", "ON"),
+        "USE_NVSHMEM": os.environ.get("TVM_USE_NVSHMEM", "OFF"),
+        "USE_HEXAGON": "OFF",
+        "USE_CUDNN": "OFF",
+        "USE_CUTLASS": "OFF",
+        "USE_VULKAN": "OFF",
+        "USE_OPENCL": "OFF",
+        "USE_METAL": "OFF",
+        "USE_ROCM": "OFF",
+        "USE_CLML": "OFF",
+        "USE_NNAPI_RUNTIME": "OFF",
+        "USE_NNAPI_CODEGEN": "OFF",
+    }
+Native support.GetLibInfo registered: False
+Runtime registrations matching MLIR: ['testing.get_mlir_add_one_c_symbol']
+Wheel paths matching MLIR: []
+Dynamic section: /home/ubuntu/venvs/tvm/lib/python3.12/site-packages/tvm/lib/libtvm_compiler.so
+
+Dynamic section at offset 0xf444008 contains 34 entries:
+  Tag        Type                         Name/Value
+ 0x0000000000000001 (NEEDED)             Shared library: [libtvm_runtime.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libtvm_ffi.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libdl.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libpthread.so.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+ 0x000000000000000e (SONAME)             Library soname: [libtvm_compiler.so]
+ 0x000000000000001d (RUNPATH)            Library runpath: [$ORIGIN]
+ 0x000000000000000c (INIT)               0x60a000
+ 0x000000000000000d (FINI)               0xa32f774
+ 0x0000000000000019 (INIT_ARRAY)         0xf1d3cf0
+ 0x000000000000001b (INIT_ARRAYSZ)       18792 (bytes)
+ 0x000000000000001a (FINI_ARRAY)         0xf1d8658
+ 0x000000000000001c (FINI_ARRAYSZ)       8 (bytes)
+ 0x000000006ffffef5 (GNU_HASH)           0x298
+ 0x0000000000000005 (STRTAB)             0x10840
+ 0x0000000000000006 (SYMTAB)             0x34d8
+ 0x000000000000000a (STRSZ)              139409 (bytes)
+ 0x000000000000000b (SYMENT)             24 (bytes)
+ 0x0000000000000003 (PLTGOT)             0xf472fe8
+ 0x0000000000000002 (PLTRELSZ)           31488 (bytes)
+ 0x0000000000000014 (PLTREL)             RELA
+ 0x0000000000000017 (JMPREL)             0x601d80
+ 0x0000000000000007 (RELA)               0x33d60
+ 0x0000000000000008 (RELASZ)             6086688 (bytes)
+ 0x0000000000000009 (RELAENT)            24 (bytes)
+ 0x000000006ffffffe (VERNEED)            0x33a70
+ 0x000000006fffffff (VERNEEDNUM)         7
+ 0x000000006ffffff0 (VERSYM)             0x328d2
+ 0x000000006ffffff9 (RELACOUNT)          227728
+ 0x0000000000000000 (NULL)               0x0
+Dynamic symbols matching MLIR: []
+Binary strings matching MLIR:
+MLIR is not enabled!
+Dynamic section: /home/ubuntu/venvs/tvm/lib/python3.12/site-packages/tvm/lib/libtvm_runtime.so
+
+Dynamic section at offset 0x2c1b40 contains 33 entries:
+  Tag        Type                         Name/Value
+ 0x0000000000000001 (NEEDED)             Shared library: [libtvm_ffi.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libdl.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libpthread.so.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+ 0x000000000000000e (SONAME)             Library soname: [libtvm_runtime.so]
+ 0x000000000000001d (RUNPATH)            Library runpath: [$ORIGIN]
+ 0x000000000000000c (INIT)               0x13000
+ 0x000000000000000d (FINI)               0x238d84
+ 0x0000000000000019 (INIT_ARRAY)         0x2bf870
+ 0x000000000000001b (INIT_ARRAYSZ)       648 (bytes)
+ 0x000000000000001a (FINI_ARRAY)         0x2bfaf8
+ 0x000000000000001c (FINI_ARRAYSZ)       8 (bytes)
+ 0x000000006ffffef5 (GNU_HASH)           0x298
+ 0x0000000000000005 (STRTAB)             0x3580
+ 0x0000000000000006 (SYMTAB)             0xa60
+ 0x000000000000000a (STRSZ)              26268 (bytes)
+ 0x000000000000000b (SYMENT)             24 (bytes)
+ 0x0000000000000003 (PLTGOT)             0x2c1fe8
+ 0x0000000000000002 (PLTRELSZ)           6864 (bytes)
+ 0x0000000000000014 (PLTREL)             RELA
+ 0x0000000000000017 (JMPREL)             0x10a60
+ 0x0000000000000007 (RELA)               0xa1a8
+ 0x0000000000000008 (RELASZ)             26808 (bytes)
+ 0x0000000000000009 (RELAENT)            24 (bytes)
+ 0x000000006ffffffe (VERNEED)            0x9fb8
+ 0x000000006fffffff (VERNEEDNUM)         6
+ 0x000000006ffffff0 (VERSYM)             0x9c1c
+ 0x000000006ffffff9 (RELACOUNT)          756
+ 0x0000000000000000 (NULL)               0x0
+Dynamic symbols matching MLIR: []
+Binary strings matching MLIR:
+Dynamic section: /home/ubuntu/venvs/tvm/lib/python3.12/site-packages/tvm/lib/libtvm_runtime_cuda.so
+
+Dynamic section at offset 0x53c28 contains 35 entries:
+  Tag        Type                         Name/Value
+ 0x0000000000000001 (NEEDED)             Shared library: [libtvm_runtime.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libcudart.so.13]
+ 0x0000000000000001 (NEEDED)             Shared library: [libcuda.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libtvm_ffi.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libpthread.so.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+ 0x000000000000000e (SONAME)             Library soname: [libtvm_runtime_cuda.so]
+ 0x000000000000001d (RUNPATH)            Library runpath: [$ORIGIN]
+ 0x000000000000000c (INIT)               0x6000
+ 0x000000000000000d (FINI)               0x42764
+ 0x0000000000000019 (INIT_ARRAY)         0x53900
+ 0x000000000000001b (INIT_ARRAYSZ)       96 (bytes)
+ 0x000000000000001a (FINI_ARRAY)         0x53960
+ 0x000000000000001c (FINI_ARRAYSZ)       8 (bytes)
+ 0x000000006ffffef5 (GNU_HASH)           0x298
+ 0x0000000000000005 (STRTAB)             0x1868
+ 0x0000000000000006 (SYMTAB)             0x3f8
+ 0x000000000000000a (STRSZ)              7973 (bytes)
+ 0x000000000000000b (SYMENT)             24 (bytes)
+ 0x0000000000000003 (PLTGOT)             0x53fe8
+ 0x0000000000000002 (PLTRELSZ)           3528 (bytes)
+ 0x0000000000000014 (PLTREL)             RELA
+ 0x0000000000000017 (JMPREL)             0x47b0
+ 0x0000000000000007 (RELA)               0x3ad8
+ 0x0000000000000008 (RELASZ)             3288 (bytes)
+ 0x0000000000000009 (RELAENT)            24 (bytes)
+ 0x000000006ffffffe (VERNEED)            0x3948
+ 0x000000006fffffff (VERNEEDNUM)         6
+ 0x000000006ffffff0 (VERSYM)             0x378e
+ 0x000000006ffffff9 (RELACOUNT)          64
+ 0x0000000000000000 (NULL)               0x0
+Dynamic symbols matching MLIR: []
+Binary strings matching MLIR:
+Dynamic section: /home/ubuntu/venvs/tvm/lib/python3.12/site-packages/tvm/lib/libtvm_runtime_extra.so
+
+Dynamic section at offset 0x134320 contains 33 entries:
+  Tag        Type                         Name/Value
+ 0x0000000000000001 (NEEDED)             Shared library: [libtvm_runtime.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libtvm_ffi.so]
+ 0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libpthread.so.0]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+ 0x000000000000000e (SONAME)             Library soname: [libtvm_runtime_extra.so]
+ 0x000000000000001d (RUNPATH)            Library runpath: [$ORIGIN]
+ 0x000000000000000c (INIT)               0x26000
+ 0x000000000000000d (FINI)               0x1032a4
+ 0x0000000000000019 (INIT_ARRAY)         0x1337a0
+ 0x000000000000001b (INIT_ARRAYSZ)       152 (bytes)
+ 0x000000000000001a (FINI_ARRAY)         0x133838
+ 0x000000000000001c (FINI_ARRAYSZ)       8 (bytes)
+ 0x000000006ffffef5 (GNU_HASH)           0x298
+ 0x0000000000000005 (STRTAB)             0x7fd8
+ 0x0000000000000006 (SYMTAB)             0x1c78
+ 0x000000000000000a (STRSZ)              88377 (bytes)
+ 0x000000000000000b (SYMENT)             24 (bytes)
+ 0x0000000000000003 (PLTGOT)             0x134fe8
+ 0x0000000000000002 (PLTRELSZ)           12528 (bytes)
+ 0x0000000000000014 (PLTREL)             RELA
+ 0x0000000000000017 (JMPREL)             0x22178
+ 0x0000000000000007 (RELA)               0x1e320
+ 0x0000000000000008 (RELASZ)             15960 (bytes)
+ 0x0000000000000009 (RELAENT)            24 (bytes)
+ 0x000000006ffffffe (VERNEED)            0x1e160
+ 0x000000006fffffff (VERNEEDNUM)         6
+ 0x000000006ffffff0 (VERSYM)             0x1d912
+ 0x000000006ffffff9 (RELACOUNT)          53
+ 0x0000000000000000 (NULL)               0x0
+Dynamic symbols matching MLIR: []
+Binary strings matching MLIR:

@@ -1,0 +1,6 @@
+define dllexport range(i32 -1, 1) i32 @__tvm_ffi_main(ptr noalias readnone captures(none) %self_handle, ptr noalias readonly captures(address_is_null) %args, i32 %num_args, ptr noalias readnone captures(none) %result) local_unnamed_addr #0 !dbg !5 {
+Module LLVM lines=1203; entry lines=511
+shape=(128, 128) dtype=float32
+max_abs_error=1.33514404e-05
+relu zeros=8251/16384
+NumPy assert_allclose passed (rtol=1e-5, atol=1e-5)

@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/G2/inspect_module.py", line 30, in run_case
+    lib(*args)
+  File "/home/ubuntu/venvs/tvm/lib/python3.12/site-packages/tvm_ffi/module.py", line 299, in __call__
+    return self.main(*args)
+           ^^^^^^^^^^^^^^^^
+  File "python/tvm_ffi/cython/function.pxi", line 1038, in tvm_ffi.core.Function.__call__
+TypeError: Mismatched A.dtype on argument #0 when calling:
+  `main(A: Tensor([128, 128], float32), B: Tensor([128, 128], float32), C: Tensor([128, 128], float32))`,
+  expected float32

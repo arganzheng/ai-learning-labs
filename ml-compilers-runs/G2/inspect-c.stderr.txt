@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/ubuntu/repos/ai-learning-labs/ml-compilers-runs/G2/inspect_module.py", line 18, in inspect
+    source = lib.inspect_source(fmt)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/venvs/tvm/lib/python3.12/site-packages/tvm_ffi/module.py", line 314, in inspect_source
+    return _ffi_api.ModuleInspectSource(self, fmt)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "python/tvm_ffi/cython/function.pxi", line 1038, in tvm_ffi.core.Function.__call__
+  File "/project/src/target/llvm/llvm_module.cc", line 289, in virtual tvm::ffi::String tvm::codegen::LLVMModuleNode::InspectSource(const tvm::ffi::String&) const
+tvm.error.InternalError: Do not know how to get source code with format: c'

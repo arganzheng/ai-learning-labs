@@ -3,7 +3,7 @@
 没有运行过。要 NVIDIA GPU（SM 9.0 以上）、transformer_engine 2.22.0、triton 3.8.0。
 运行：python te_custom_recipe.py
 
-对应文章：《FP8 训练算子：缩放系数从哪来》第十章。
+对应文章：《低精度训练算子：FP8 与 NVFP4》第十一章。
 """
 
 import torch

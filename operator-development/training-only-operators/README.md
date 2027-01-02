@@ -5,7 +5,7 @@
 对应文章：
 
 - [《融合优化器》](https://arganzheng.life/fused-optimizer-operators.html)：`adamw_steps.py`、`adamw_three_ways.py`、`chunk_table.py`、`optimizer_acceptance.py`、`muon_steps.py`、`muon_optimizer.py`、`triton_adamw.py`、`triton_adamw_dtensor.py`、`titan_adamw.py`；
-- [《FP8 训练算子：缩放系数从哪来》](https://arganzheng.life/fp8-training-operators.html)：`fp8_steps.py`、`fake_fp8_linear.py`、`fp8_scaling_recipes.py`、`fp8_linear_backward.py`、`triton_fp8_quant.py`、`triton_fp8_linear.py`、`te_custom_recipe.py`。
+- [《低精度训练算子：FP8 与 NVFP4》](https://arganzheng.life/low-precision-training-operators.html)：`fp8_steps.py`、`fake_fp8_linear.py`、`fp8_scaling_recipes.py`、`fp8_linear_backward.py`、`triton_fp8_quant.py`、`triton_fp8_linear.py`、`te_custom_recipe.py`、`nvfp4_training.py`。
 
 | 脚本 | 内容 | 输出在文章哪里 |
 |---|---|---|
@@ -18,13 +18,14 @@
 | `muon_optimizer.py` | Muon 的最小实现：参数分给两个优化器，同形状叠成一批。第 4 段和 `torch.optim.Muon` 比，要 PyTorch 2.10 及以上 | 《融合优化器》第十一章第 3、4 节 |
 | `triton_adamw_dtensor.py` | 给融合 AdamW 写切分规则，两张卡各更新自己那片。要两个进程、PyTorch 2.6 及以上。**还没有运行过** | 《融合优化器》第八章第 2 节 |
 | `titan_adamw.py` | 接进 torchtitan v0.5.0 的配置类和优化器。要 GPU。**还没有运行过** | 《融合优化器》第八章第 3 节 |
-| `fp8_steps.py` | 文章各张图里的数值：不乘 scale 的结果、一次 FP8 矩阵乘、delayed scaling 走 4 步、突然变大的那一步、按块与 E8M0、重计算、两张卡、行列两份布局 | 《FP8 训练算子》第二至八章的图 |
-| `fake_fp8_linear.py` | 带最大值历史的假 FP8 线性层：delayed scaling 的状态、buffer 与 extra state 两种存法、重计算 | 《FP8 训练算子》：代码对第三章第 3 节；第 2、3 段对第四章第 1 节；第 4 段对第四章第 2 节 |
-| `fp8_scaling_recipes.py` | delayed、current（scale 取不取 2 的幂两种）、按块（1x128 / 128x128）、MXFP8（1x32，E8M0）四种做法与实验：突然变大的一步、每行大小不同、一列特别大、反向梯度的 E5M2 与 E4M3、行列两份布局、无状态 recipe 的 state_dict | 《FP8 训练算子》：第 2 段对第六章第 3 节，第 4、5 段对第六章第 1、2 节，第 6 段对第六章第 4 节，第 7 段对第八章 |
-| `fp8_linear_backward.py` | 带反向的 FP8 线性层（current scaling），和重计算的测试 | 《FP8 训练算子》：第 1、2 段对第八章第 3 节，第 3 段对第十一章第 3 节 |
-| `triton_fp8_quant.py` | 三个 Triton 量化 kernel：给定 scale 转换并记下最大值、只求最大值、MXFP8 每 32 个一块。要 PyTorch 2.4 及以上、Triton 3.8 及以上 | 《FP8 训练算子》第七章 |
-| `triton_fp8_linear.py` | FP8 矩阵乘的 Triton kernel，前向和反向，注册。要 GPU（compute capability 9.0 及以上）、PyTorch 2.4 及以上。**还没有在 GPU 上运行过** | 《FP8 训练算子》第八章第 4、5 节 |
-| `te_custom_recipe.py` | 把量化 kernel 经 `CustomRecipe` 接进 Transformer Engine v2.22.0。要 GPU。**还没有运行过** | 《FP8 训练算子》第十章第 4 节 |
+| `fp8_steps.py` | 文章各张图里的数值：不乘 scale 的结果、一次 FP8 矩阵乘、delayed scaling 走 4 步、突然变大的那一步、按块与 E8M0、重计算、两张卡、行列两份布局 | 《低精度训练算子》第二至八章的图 |
+| `fake_fp8_linear.py` | 带最大值历史的假 FP8 线性层：delayed scaling 的状态、buffer 与 extra state 两种存法、重计算 | 《低精度训练算子》：代码对第三章第 3 节；第 2、3 段对第四章第 1 节；第 4 段对第四章第 2 节 |
+| `fp8_scaling_recipes.py` | delayed、current（scale 取不取 2 的幂两种）、按块（1x128 / 128x128）、MXFP8（1x32，E8M0）四种做法与实验：突然变大的一步、每行大小不同、一列特别大、反向梯度的 E5M2 与 E4M3、行列两份布局、无状态 recipe 的 state_dict | 《低精度训练算子》：第 2 段对第六章第 3 节，第 4、5 段对第六章第 1、2 节，第 6 段对第六章第 4 节，第 7 段对第八章 |
+| `fp8_linear_backward.py` | 带反向的 FP8 线性层（current scaling），和重计算的测试 | 《低精度训练算子》：第 1、2 段对第八章第 3 节，第 3 段对第十二章第 3 节 |
+| `nvfp4_training.py` | NVFP4 训练多做的三件事：权重按行、按列、整块定 scale，梯度就近与随机舍入，随机 Hadamard 变换；合成一个线性层比误差 | 《低精度训练算子》第九章 |
+| `triton_fp8_quant.py` | 三个 Triton 量化 kernel：给定 scale 转换并记下最大值、只求最大值、MXFP8 每 32 个一块。要 PyTorch 2.4 及以上、Triton 3.8 及以上 | 《低精度训练算子》第七章 |
+| `triton_fp8_linear.py` | FP8 矩阵乘的 Triton kernel，前向和反向，注册。要 GPU（compute capability 9.0 及以上）、PyTorch 2.4 及以上。**还没有在 GPU 上运行过** | 《低精度训练算子》第八章第 4、5 节 |
+| `te_custom_recipe.py` | 把量化 kernel 经 `CustomRecipe` 接进 Transformer Engine v2.22.0。要 GPU。**还没有运行过** | 《低精度训练算子》第十一章第 4 节 |
 
 ## 运行
 
@@ -42,6 +43,7 @@ python fp8_steps.py
 python fake_fp8_linear.py
 python fp8_scaling_recipes.py
 python fp8_linear_backward.py
+python nvfp4_training.py
 TRITON_INTERPRET=1 python triton_fp8_quant.py
 ```
 

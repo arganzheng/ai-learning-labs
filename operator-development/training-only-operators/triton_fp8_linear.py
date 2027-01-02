@@ -6,7 +6,7 @@
   没有 GPU：TRITON_INTERPRET=1 python triton_fp8_linear.py
 只对拍，不计时。
 
-对应文章：《FP8 训练算子：缩放系数从哪来》第八章。
+对应文章：《低精度训练算子：FP8 与 NVFP4》第八章。
 """
 
 import torch

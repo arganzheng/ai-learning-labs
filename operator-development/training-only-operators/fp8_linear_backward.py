@@ -4,7 +4,7 @@
 运行：python fp8_linear_backward.py
 
 FP8 的舍入是真的（torch.float8_e4m3fn、torch.float8_e5m2），矩阵乘是 float32 的。
-对应文章：《FP8 训练算子：缩放系数从哪来》第八章、第十一章。
+对应文章：《低精度训练算子：FP8 与 NVFP4》第八章、第十二章。
 """
 
 import torch
